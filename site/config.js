@@ -18,6 +18,9 @@ window.SITE = {
   // redirects to it on GitHub Releases. The same link stays right for every release (RELEASING.md).
   downloadUrl: 'https://tanomu.cucos.zip/download',
   requirements: 'macOS 14 or later · Apple silicon or Intel',
+  // Under the requirements. The build isn't notarized, so macOS stops the first open until
+  // Open Anyway; updates after that install themselves (RELEASING.md, "Signing").
+  firstOpen: 'The first time, click Open Anyway in System Settings › Privacy & Security.',
 
   // The source, public (PolyForm Noncommercial 1.0.0): linked from the nav and the footer.
   githubUrl: 'https://github.com/skiezest/tanomu',

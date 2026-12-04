@@ -316,6 +316,8 @@ button {
   color: var(--fg-quaternary);
   font-size: var(--text-mini);
 }
+.cta small span { display: block; }
+.cta small span + span { margin-top: 4px; }
 
 /* The one loud thing on the page: a capsule, monochrome, close-fitting. The Apple glyph sits a
    size below the label so the two weigh the same. */

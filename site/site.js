@@ -24,8 +24,9 @@
       el.removeAttribute('href')
     }
   }
+  // The requirements, and how to open it the first time, one line each.
   for (const el of document.querySelectorAll('[data-download-note]')) {
-    el.textContent = site.requirements
+    el.replaceChildren(...[site.requirements, site.firstOpen].filter(Boolean).map((text) => Object.assign(document.createElement('span'), { textContent: text })))
   }
   document.querySelector('[data-copyright]').textContent = site.copyright
 
