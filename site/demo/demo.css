@@ -1,12 +1,12 @@
 /*
- * The demo's window: Tanomu's maps at the app's own sizes (TopBar.css, Controls.css, maps.css,
- * GraphIsland.css), on the page's tokens (styles.css). The stage (the stageshow kit) scales it
- * to fit the hero's column.
+ * The demo's window: Tanomu's maps at the app's own sizes (TopBar.css, Controls.css, MapsSidebar.css,
+ * FileTree.css, GraphIsland.css), on the page's tokens (styles.css), laid out as the app's window is.
+ * The stage (the stageshow kit) scales it to fit the hero's column.
  */
 
-/* The stage's box on the page: the window's shadow, and no pointer, since nothing in it is for clicking.
-   It fills the hero's column short of the page's edge, growing a little past its design size on
-   wide screens. */
+/* The stage's box on the page: the window's shadow, as macOS draws it under an active window (a dark
+   hairline, then a wide soft fall), and no pointer, since nothing in it is for clicking. It fills the
+   hero's column short of the page's edge, growing a little past its design size on wide screens. */
 .stage {
   max-width: 1120px;
   padding-right: 32px;
@@ -14,7 +14,7 @@
 .stage .td {
   margin-inline: 0;
   border-radius: var(--window-radius);
-  box-shadow: 0 40px 120px #00000099, 0 0 0 0.5px #00000080;
+  box-shadow: 0 0 0 0.5px #000000cc, 0 24px 48px #00000059, 0 60px 140px #000000a6;
   pointer-events: none;
 }
 
@@ -22,8 +22,11 @@
 .td-window {
   position: absolute;
   inset: 0;
+  /* Where the traffic lights end (ds/tokens.css): x 16, three lights 14px across and 23px apart. */
+  --traffic-lights-end: 76px;
+  --bg-selected: #ffffff0f;
   display: grid;
-  grid-template-columns: 340px minmax(0, 1fr);
+  grid-template-columns: 180px 340px minmax(0, 1fr);
   grid-template-rows: var(--titlebar-height) minmax(0, 1fr);
   gap: 0 8px;
   padding: 0 var(--window-inset) var(--window-inset);
@@ -65,48 +68,54 @@
   color: var(--fg-tertiary);
 }
 .td-tool[data-off] { color: var(--fg-quaternary); }
-.td-tool[data-on] { color: var(--fg-secondary); }
+.td-tool[data-on] { background: var(--bg-active); color: var(--fg-primary); }
 
 /* ── Top bar ─────────────────────────────────────────── */
+/* Back's arrow one --topbar-gap past the lights, as in the app (TopBar.css's padding, less the window's). */
 .td-bar {
   grid-column: 1 / -1;
   display: flex;
   align-items: center;
+  gap: var(--space-1);
   min-width: 0;
-  padding: 0 var(--island-corner-inset) 0 0;
+  padding: 0 var(--island-corner-inset) 0 calc(var(--traffic-lights-end) + var(--topbar-gap) - var(--topbar-glyph-inset) - var(--window-inset));
 }
-/* The traffic lights, as stageshow places them: as far in from the left as their centre is down
-   from the top (half the bar), at its proportions (dots a little more than their gap). */
+/* The traffic lights where the app's window has them (main/window.ts: 16 in from the left), as macOS 26
+   and later draws them in an active window: 14px, 23px apart, on the top bar's centre line. */
 .td-lights {
-  --dot: 10px;
+  position: absolute;
+  top: calc(var(--titlebar-height) / 2 - 7px);
+  left: 16px;
   display: flex;
-  gap: 7px;
-  margin-left: calc(var(--titlebar-height) / 2 - var(--dot) / 2);
+  gap: 9px;
 }
 .td-lights i {
-  width: var(--dot);
-  height: var(--dot);
+  width: 14px;
+  height: 14px;
   border-radius: 50%;
-  background: #ffffff26;
-  box-shadow: inset 0 0 0 0.5px #ffffff14;
+  box-shadow: inset 0 0 0 0.5px #0000002e, inset 0 1px 1px #ffffff2e;
 }
-/* Back's arrow one --topbar-gap past the lights, as in the app. */
+.td-lights i:nth-child(1) { background: #ff5f57; }
+.td-lights i:nth-child(2) { background: #febc2e; }
+.td-lights i:nth-child(3) { background: #28c840; }
 .td-history {
   display: flex;
   gap: var(--space-1);
-  margin-left: calc(var(--topbar-gap) - var(--topbar-glyph-inset));
 }
+/* The project switcher (ProjectSwitcher.css), one --topbar-gap past Forward's arrow as in TopBar.css. */
 .td-switcher {
   display: inline-flex;
   align-items: center;
-  gap: var(--space-3);
+  gap: var(--space-4);
   height: var(--control-height-sm);
-  margin: 0 var(--space-1) 0 var(--space-4);
+  margin-left: calc(var(--topbar-gap) - var(--topbar-glyph-inset) - var(--space-1) - var(--space-3));
   padding: 0 var(--space-3);
   border-radius: var(--radius-sm);
   font-weight: var(--weight-medium);
 }
-.td-switcher .ds-icon { color: var(--fg-tertiary); }
+.td-switcher .ds-icon { color: var(--fg-quaternary); }
+.td-bar__sidebar { margin-left: var(--space-2); }
+.td-bar__trail { display: flex; gap: var(--space-2); }
 .td-pmark {
   display: grid;
   place-items: center;
@@ -120,6 +129,53 @@
 }
 .td-spacer { flex: 1; }
 
+/* ── The maps sidebar, on the window's glass (MapsSidebar.css, FileTree.css) ── */
+.td-sidebar {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 0 var(--space-3) 0 var(--space-1);
+  color: var(--fg-secondary);
+}
+/* The way back to every map, on the line of the islands' headers: ‹, the map's mark and name. */
+.td-back {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: var(--island-header-height);
+  padding: 0 var(--space-4) 0 var(--space-2);
+  flex: none;
+  color: var(--fg-primary);
+  font-weight: var(--weight-medium);
+  white-space: nowrap;
+}
+.td-back__chevron { color: var(--fg-quaternary); }
+.td-back__icon { margin-left: var(--space-1); color: var(--fg-tertiary); }
+/* "Notes" and its actions, quiet at its end. */
+.td-files__bar {
+  display: flex;
+  align-items: center;
+  height: var(--control-height-sm);
+  padding: 0 var(--space-1) 0 var(--space-4);
+  flex: none;
+}
+.td-files__heading { flex: 1; color: var(--fg-quaternary); font-size: var(--text-mini); font-weight: var(--weight-medium); }
+.td-files__bar .td-tool { color: var(--fg-quaternary); }
+/* Labels start where the sidebar's others do, after an item's padding, icon and gap. */
+.td-files { display: flex; flex-direction: column; padding: var(--space-1) 0 var(--space-4); }
+.td-file {
+  display: flex;
+  align-items: center;
+  height: 26px;
+  padding: 0 var(--space-2) 0 calc(var(--space-4) * 2 + 14px);
+  border-radius: var(--radius-sm);
+  color: var(--fg-secondary);
+  white-space: nowrap;
+  transition: background-color var(--duration-fast) var(--ease-out), color var(--duration-fast) var(--ease-out);
+  animation: td-note-in var(--duration-normal) var(--ease-out);
+}
+.td-file[aria-current] { background: var(--bg-selected); color: var(--fg-primary); }
+
 /* ── Islands ─────────────────────────────────────────── */
 .td-island {
   position: relative;
@@ -132,6 +188,8 @@
   box-shadow: 0 0 0 1px var(--border-subtle), var(--shadow-inset-top);
   overflow: hidden;
 }
+/* The note's island lets the [[ menu out over the graph, as the editor's tooltips float over the panes in the app. */
+.td-editor { z-index: 1; overflow: visible; }
 
 /* ── The note: tabs, the title, the note as read, its linked mentions ── */
 .td-tabs {
@@ -183,6 +241,7 @@
   text-decoration-color: var(--fg-quaternary);
   text-underline-offset: 3px;
   text-decoration-thickness: 1px;
+  white-space: nowrap;
 }
 .td-wl[data-missing] { color: var(--fg-tertiary); text-decoration-style: dashed; }
 /* The line being written: an empty line to click into until it has words. */
@@ -325,9 +384,10 @@
 .td-seg__item[data-pressed] { transform: scale(0.96); }
 
 /* Where the cursor waits between beats: over the note, clear of the text. */
-.td-rest { position: absolute; left: 240px; top: 480px; width: 1px; height: 1px; }
+.td-rest { position: absolute; left: 360px; top: 540px; width: 1px; height: 1px; }
 
 /* Compact (a phone's column): the note above the graph, both full width. */
+.ss-stage[data-layout='compact'] .td-sidebar { display: none; }
 .ss-stage[data-layout='compact'] .td-window {
   grid-template-columns: minmax(0, 1fr);
   grid-template-rows: var(--titlebar-height) 300px minmax(0, 1fr);

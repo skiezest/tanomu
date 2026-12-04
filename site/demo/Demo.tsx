@@ -1,5 +1,5 @@
 import { useMemo, type ReactNode } from 'react'
-import { ArrowLeft, ArrowRight, ChevronDown, Focus, GitFork, Link2, Minus, PanelLeft, PanelRight, Plus, Search, SlidersHorizontal, Waypoints, X } from '../../src/renderer/src/ds/icons'
+import { ArrowDownUp, ArrowLeft, ArrowRight, ChevronDown, ChevronLeft, ChevronsDownUp, FilePlus2, Focus, FolderPlus, GitFork, Link2, Minus, PanelLeft, PanelRight, Plus, Search, SlidersHorizontal, Waypoints, X } from '../../src/renderer/src/ds/icons'
 import { GraphCanvas, type GraphCanvasHandle } from '../../src/renderer/src/features/maps/graph/GraphCanvas'
 import type { GraphDisplay, GraphForces } from '../../src/renderer/src/features/maps/graph/engine'
 import { Stage, type Act, type Point, type Rect } from '../../src/renderer/src/features/welcome/kit'
@@ -19,7 +19,9 @@ import './demo.css'
 //
 // The graph is the app's own (GraphCanvas and its engine, the same forces,
 // tree layout and drawing); the script moves it through the engine's scripted
-// pointer. The rest is the app's markup and styles at its real sizes.
+// pointer. The rest is the app's markup and styles at its real sizes, laid
+// out as the app's window is: the traffic lights where the app has them, the
+// maps sidebar, the note and the graph.
 
 type Mode = 'tree' | 'graph'
 
@@ -40,10 +42,13 @@ const LINKED = 'Without a connection, see [[offline-sync]]'
 const initial: S = { open: WRITTEN_IN, editing: false, line: '', mode: 'tree' }
 const poster: S = { open: WRITTEN_IN, editing: false, line: LINKED, mode: 'graph' }
 
-// The window at its design size; the stage scales it to the hero's column. Under 600px of
-// column (phones) it's a narrower window with the note above the graph.
-const W = 960
-const H = 600
+// The window at its design size, a little taller than the app's (main/window.ts, 1320×860) so the
+// graph has room in the hero's column; the stage scales it to fit. Under 600px of column (phones)
+// it's a narrower window with the note above the graph and no sidebar.
+const W = 1000
+const H = 720
+// The open map, as the sidebar names it.
+const MAP = 'iOS playbook'
 const COMPACT = { below: 600, width: 600, height: 780 }
 const REST = { at: 'rest', x: 0.5, y: 0.5 }
 
@@ -166,6 +171,7 @@ function Scene({ s, rect }: { s: S; rect: (name: string) => Rect }) {
   return (
     <div className="td-window">
       <TopBar />
+      <Sidebar open={s.open} notes={notes} />
       <Editor s={s} notes={notes} />
       <aside className="td-island td-graph">
         <header className="td-graph__head">
@@ -207,11 +213,42 @@ function TopBar() {
         Focus app
         <ChevronDown size={12} />
       </span>
-      <span className="td-tool"><PanelLeft size={14} /></span>
+      <span className="td-tool td-bar__sidebar"><PanelLeft size={14} /></span>
       <span className="td-spacer" />
-      <span className="td-tool"><Search size={14} /></span>
-      <span className="td-tool" data-on><PanelRight size={14} /></span>
+      <span className="td-bar__trail">
+        <span className="td-tool"><Search size={14} /></span>
+        <span className="td-tool" data-on><PanelRight size={14} /></span>
+      </span>
     </header>
+  )
+}
+
+/** The maps sidebar (MapsSidebar.css, FileTree.css), on the window's glass: the way back to every map, then the map's notes. */
+function Sidebar({ open, notes }: { open: string; notes: Record<string, string> }) {
+  return (
+    <nav className="td-sidebar">
+      <span className="td-back">
+        <ChevronLeft size={14} className="td-back__chevron" />
+        <Waypoints size={14} className="td-back__icon" />
+        {MAP}
+      </span>
+      <div className="td-files__bar">
+        <span className="td-files__heading">Notes</span>
+        <span className="td-tool"><FilePlus2 size={14} /></span>
+        <span className="td-tool"><FolderPlus size={14} /></span>
+        <span className="td-tool"><ArrowDownUp size={14} /></span>
+        <span className="td-tool"><ChevronsDownUp size={14} /></span>
+      </div>
+      <div className="td-files">
+        {Object.keys(notes)
+          .sort()
+          .map((name) => (
+            <span className="td-file" aria-current={name === open || undefined} key={name}>
+              {name}
+            </span>
+          ))}
+      </div>
+    </nav>
   )
 }
 
