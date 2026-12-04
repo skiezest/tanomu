@@ -1,0 +1,52 @@
+/* The send button: a circle whose fill grows in once there is something to send and drains
+   when the box empties. Glyphs sit on top, clipped to the circle, so an arrow can leave
+   through the top while the next one comes up from the bottom. */
+.ds-send.ds-button {
+  border-radius: var(--radius-full);
+  color: var(--fg-quaternary);
+}
+/* Idle reads as quiet through its colour, so the fill and the arrow can fade in together. */
+.ds-send.ds-button:disabled { opacity: 1; }
+/* Small and round: it presses in a little deeper than a wide button to show the same give. */
+.ds-send.ds-button:active:not(:disabled) { transform: scale(0.95); }
+
+.ds-send::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--primary-bg);
+  opacity: 0;
+  transform: scale(0.6);
+  transition:
+    opacity var(--duration-fast) var(--ease-out),
+    transform var(--duration-fast) var(--ease-out),
+    background-color var(--duration-fast) var(--ease-out);
+}
+.ds-send[data-filled] { color: var(--primary-fg); box-shadow: var(--shadow-sm); }
+.ds-send[data-filled]::before { opacity: 1; transform: none; }
+.ds-send[data-filled]:hover::before { background: var(--primary-bg-hover); }
+
+/* Stopping work looks like a secondary button: present, not loud. */
+.ds-send[data-stopping] {
+  color: var(--fg-primary);
+  background: var(--bg-raised);
+  box-shadow: var(--shadow-inset-top), 0 0 0 1px var(--border-default), var(--shadow-sm);
+}
+.ds-send[data-stopping]:hover { background: var(--bg-active); }
+.ds-send[data-stopping][data-filled] { color: var(--primary-fg); }
+
+/* Its own clip: an animated glyph gets a compositor layer, which a rounded overflow on the
+   button itself doesn't reliably hold in. */
+.ds-send__glyphs {
+  position: absolute;
+  inset: 0;
+  clip-path: circle(50%);
+}
+.ds-send__glyph {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}

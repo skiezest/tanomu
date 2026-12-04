@@ -1,0 +1,124 @@
+/* The maps sidebar sits on the window's background, beside the maps' islands. */
+.sidebar {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-width: 180px;
+  padding: 0 var(--space-3) 0 var(--space-1);
+  color: var(--fg-secondary);
+}
+
+/* The sidebar's empty space drags the window (see base.css). The list only takes the height it needs, so the space below it
+   drags too, and it opts out itself so that scrolling and its scrollbar keep working. */
+.sidebar__scroll { flex: 0 1 auto; min-height: 0; overflow-y: auto; -webkit-app-region: no-drag; }
+/* The splitter's grab area reaches a few pixels into the sidebar; a drag region there would swallow the resize. */
+.sidebar::after { content: ''; position: absolute; inset: 0 0 0 auto; width: var(--space-2); -webkit-app-region: no-drag; }
+.sidebar__section { display: flex; flex-direction: column; gap: 1px; }
+.sidebar__heading {
+  display: flex;
+  align-items: center;
+  /* Lines up with the islands' header beside it. */
+  height: var(--island-header-height);
+  padding: 0 var(--space-4);
+  color: var(--fg-quaternary);
+  font-size: var(--text-mini);
+  font-weight: var(--weight-medium);
+}
+
+.sidebar__item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  height: calc(var(--control-height-sm) + var(--space-1));
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-sm);
+  color: var(--fg-secondary);
+  text-align: left;
+  transition: color var(--duration-fast) var(--ease-out);
+}
+.sidebar__item::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--bg-hover);
+  opacity: 0;
+  transition: opacity var(--duration-fast) var(--ease-out);
+}
+.sidebar__item:hover { color: var(--fg-primary); }
+.sidebar__item:hover::before { opacity: 0.5; }
+/* The selection is the only filled row: hover stays fainter, and never stacks on the current item. */
+.sidebar__item[aria-current='true']::before { opacity: 0; }
+.sidebar__item[aria-current='true'] { color: var(--fg-primary); }
+.sidebar__item[data-quiet] { color: var(--fg-quaternary); }
+.sidebar__item[data-quiet]:hover { color: var(--fg-primary); }
+/* Files held over a row that takes them. */
+.sidebar__item[data-file-over='true'] { color: var(--fg-primary); box-shadow: inset 0 0 0 1px var(--border-focus); }
+.sidebar__item[data-file-over='true']::before { opacity: 1; }
+.sidebar__item-icon { position: relative; display: grid; place-items: center; width: 14px; flex: none; color: var(--fg-tertiary); }
+.sidebar__item[aria-current='true'] .sidebar__item-icon { color: var(--fg-primary); }
+.sidebar__item[data-quiet] .sidebar__item-icon { color: inherit; }
+.sidebar__item-icon > svg { width: 14px; height: 14px; }
+.sidebar__item-label { position: relative; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sidebar__selection { position: absolute; inset: 0; border-radius: var(--radius-sm); background: var(--bg-active); box-shadow: inset 0 0 0 0.5px var(--border-subtle); }
+
+/* One level at a time: every map, or the open map's Graph and notes. The tree scrolls inside its level. */
+.maps-sidebar__level { display: flex; flex-direction: column; flex: 0 1 auto; min-height: 0; }
+.maps-sidebar__level:has(> .maps-tree) { flex: 1 1 auto; }
+
+/* The way back out to every map, on the line of the islands' headers: ‹, the map's mark and name. */
+.maps-sidebar__back {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: var(--island-header-height);
+  padding: 0 var(--space-4) 0 var(--space-2);
+  flex: none;
+  border-radius: var(--radius-sm);
+  color: var(--fg-primary);
+  font-size: var(--text-small);
+  font-weight: var(--weight-medium);
+  text-align: left;
+  -webkit-app-region: no-drag;
+  transition: color var(--duration-fast) var(--ease-out);
+}
+.maps-sidebar__back-chevron { width: 14px; height: 14px; flex: none; color: var(--fg-quaternary); transition: transform var(--duration-fast) var(--ease-out), color var(--duration-fast) var(--ease-out); }
+.maps-sidebar__back-icon { width: 14px; height: 14px; flex: none; margin-left: var(--space-1); color: var(--fg-tertiary); }
+.maps-sidebar__back-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.maps-sidebar__back:hover .maps-sidebar__back-chevron { color: var(--fg-primary); transform: translateX(-2px); }
+.maps-sidebar__back:focus-visible { outline: none; box-shadow: inset 0 0 0 1px var(--border-focus); }
+@media (prefers-reduced-motion: reduce) {
+  .maps-sidebar__back:hover .maps-sidebar__back-chevron { transform: none; }
+}
+
+/* The graph in view: its row reads as on (bright), with no fill, so the open note stays the only selection. */
+.sidebar__item[aria-pressed='true'] { color: var(--fg-primary); }
+.sidebar__item[aria-pressed='true'] .sidebar__item-icon { color: var(--fg-primary); }
+.sidebar__item:focus-visible { outline: none; box-shadow: inset 0 0 0 1px var(--border-focus); }
+
+/* A map row: a level in (the current map's chevron), and on hover its … for Delete, in the chevron's place. */
+.maps-sidebar__row { position: relative; display: flex; flex-direction: column; }
+.maps-sidebar__chevron { position: relative; width: 12px; height: 12px; flex: none; color: var(--fg-quaternary); opacity: 0; transition: opacity var(--duration-fast) var(--ease-out); }
+.sidebar__item[aria-current='true'] .maps-sidebar__chevron { opacity: 1; }
+.maps-sidebar__row:hover .maps-sidebar__chevron,
+.maps-sidebar__row[data-menu] .maps-sidebar__chevron { opacity: 0; }
+.maps-sidebar__more {
+  position: absolute;
+  top: 50%;
+  right: calc(var(--space-4) - var(--space-2));
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: var(--radius-xs);
+  color: var(--fg-tertiary);
+  opacity: 0;
+  transform: translateY(-50%);
+  transition: opacity var(--duration-fast) var(--ease-out);
+}
+.maps-sidebar__more svg { width: 14px; height: 14px; }
+.maps-sidebar__more:hover { background: var(--bg-active); color: var(--fg-primary); }
+.maps-sidebar__row:hover .maps-sidebar__more,
+.maps-sidebar__row[data-menu] .maps-sidebar__more { opacity: 1; }

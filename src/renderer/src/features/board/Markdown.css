@@ -1,0 +1,60 @@
+.board-markdown {
+  color: var(--fg-secondary);
+  font-size: var(--text-small);
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+  user-select: text;
+  -webkit-user-select: text;
+}
+.board-markdown--inline { color: inherit; font-size: inherit; line-height: inherit; }
+.board-markdown--inline code { padding: 0 4px; font-size: 0.86em; }
+.board-markdown > :first-child { margin-top: 0; }
+.board-markdown > :last-child { margin-bottom: 0; }
+.board-markdown p,
+.board-markdown ul,
+.board-markdown ol,
+.board-markdown blockquote,
+.board-markdown table { margin: 0 0 8px; }
+.board-markdown h1,
+.board-markdown h2,
+.board-markdown h3,
+.board-markdown h4 {
+  margin: 16px 0 6px;
+  color: var(--fg-primary);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-title);
+  line-height: var(--leading-tight);
+}
+.board-markdown h1 { font-size: var(--text-title-3); }
+.board-markdown h2 { font-size: var(--text-large); }
+.board-markdown h3,
+.board-markdown h4 { font-size: var(--text-regular); }
+.board-markdown strong { color: var(--fg-primary); font-weight: var(--weight-semibold); }
+.board-markdown ul,
+.board-markdown ol { padding-left: 20px; }
+.board-markdown li + li { margin-top: 2px; }
+.board-markdown li::marker { color: var(--fg-quaternary); }
+.board-markdown a { color: var(--fg-link); }
+.board-markdown a:hover { text-decoration: underline; }
+.board-markdown code {
+  padding: 1px 5px;
+  border-radius: var(--radius-xs);
+  background: var(--bg-active);
+  color: var(--fg-primary);
+  font-family: var(--font-mono);
+  font-size: 0.88em;
+}
+.board-markdown .md-code { margin: 0 0 8px; }
+.board-markdown pre { margin: 0; padding: 10px 12px; overflow-x: auto; }
+.board-markdown pre code { padding: 0; border-radius: 0; background: none; font-size: var(--text-mini); }
+.board-markdown blockquote {
+  padding-left: 12px;
+  border-left: 2px solid var(--border-strong);
+  color: var(--fg-tertiary);
+}
+.board-markdown hr { height: 1px; margin: 12px 0; border: 0; background: var(--border-subtle); }
+.board-markdown img { max-width: 100%; border-radius: var(--radius-md); cursor: zoom-in; }
+.board-markdown table { border-collapse: collapse; }
+.board-markdown th,
+.board-markdown td { padding: 4px 10px; border: 1px solid var(--border-subtle); text-align: left; }
+.board-markdown input[type='checkbox'] { margin: 0 6px 0 0; vertical-align: -1px; }

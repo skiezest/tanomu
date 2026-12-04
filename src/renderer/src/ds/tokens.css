@@ -1,0 +1,478 @@
+/*
+ * Scop design tokens.
+ *
+ * Three layers:
+ *   1. Primitives  (--gray-*, --accent-*-*)   raw values, never used by features
+ *   2. Semantic    (--bg-*, --fg-*, --border-*) what features use
+ *   3. Component   (--button-*, --island-*)   only inside ds components
+ *
+ * Dark is the default. Light overrides only the semantic layer.
+ *
+ * Glass: on macOS the window sits on the native under-window material, and <html data-glass>
+ * swaps the surface tokens (--bg-app, --bg-island, --bg-raised, --bg-overlay) for translucent
+ * ones so the blurred desktop shows faintly through. Without it (web build, other platforms,
+ * Reduce Transparency) every surface stays opaque. Anything that must punch a solid hole in a
+ * filled shape (a check mark cut out of a status dot) uses the *-solid tokens, never a surface.
+ */
+
+:root {
+  /* ── Type ─────────────────────────────────────────── */
+  --font-sans: 'InterVariable', 'Inter', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --font-mono: 'SF Mono', ui-monospace, 'JetBrains Mono', Menlo, monospace;
+
+  --text-micro: 11px;
+  --text-mini: 12px;
+  --text-small: 13px;
+  --text-regular: 14px;
+  --text-large: 16px;
+  --text-title-3: 18px;
+  --text-title-2: 22px;
+  --text-title-1: 28px;
+
+  --leading-tight: 1.25;
+  --leading-normal: 1.5;
+
+  --weight-normal: 450;
+  --weight-medium: 510;
+  --weight-semibold: 590;
+
+  /* Inter 4: liga + calt on explicitly (Chrome drops them once any feature is
+     set), alternate 1, open 4, single-storey a, round quotes and commas. */
+  --font-features: 'liga' 1, 'calt' 1, 'cv01' 1, 'cv02' 1, 'ss03' 1;
+  /* Tracking from rsms's dynamic metrics (-0.0223 + 0.185·e^(-0.1745·px)),
+     eased at title sizes because opsz already tightens the display cut. */
+  --tracking-tight: -0.003em; /* 13px body */
+  --tracking-title: -0.012em; /* 18–28px, display optical size */
+
+  /* ── Space (4px grid) ─────────────────────────────── */
+  --space-0: 0;
+  --space-1: 2px;
+  --space-2: 4px;
+  --space-3: 6px;
+  --space-4: 8px;
+  --space-5: 12px;
+  --space-6: 16px;
+  --space-7: 20px;
+  --space-8: 24px;
+  --space-9: 32px;
+  --space-10: 48px;
+
+  /* ── Radius ───────────────────────────────────────── */
+  /* Rounder than Linear on large surfaces, but a shape is either a rounded rectangle or a true
+     capsule (--radius-full), never in between: a corner stays at or under about a quarter of the
+     element's height. Nested shapes stay concentric: an inner radius is the outer one minus the
+     gap between them (see the calc()s in the components). */
+  --radius-xs: 4px;
+  /* Controls. Equals --radius-island minus --island-corner-inset, so a button in a pane's corner
+     is concentric with the pane. */
+  --radius-sm: 6px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-xl: 26px;
+  --radius-full: 999px;
+
+  /* The window corner chain. macOS draws the window's corner (16pt for this title bar style);
+     each pane sits --window-inset inside it and each corner control --island-corner-inset
+     inside the pane, so every radius is the one outside it minus the gap. */
+  --window-radius: 16px;
+  --window-inset: 4px;
+  --island-corner-inset: 6px;
+  --radius-island: calc(var(--window-radius) - var(--window-inset));
+  /* Menus, dropdowns and popovers, rounder than controls like a macOS menu: a row has
+     --radius-menu-item, and the surface around it is that plus the surface's padding (14). */
+  --menu-padding: 6px;
+  --radius-menu-item: 8px;
+  --radius-menu: calc(var(--radius-menu-item) + var(--menu-padding));
+  /* Segmented controls: 10 outside, the selected segment concentric inside the 2px track. */
+  --radius-segmented: 10px;
+
+  /* ── Motion ───────────────────────────────────────── */
+  /* Linear-style: fast in, long gentle settle. */
+  --ease-out: cubic-bezier(0.19, 1, 0.22, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-spring: cubic-bezier(0.34, 1.36, 0.64, 1);
+  --duration-instant: 80ms;
+  --duration-fast: 140ms;
+  --duration-normal: 220ms;
+  --duration-slow: 360ms;
+  /* The longest single beat of the Stage's agent pointer (a hop, a ripple); ds/motion.ts mirrors it. */
+  --duration-beat: 200ms;
+  /* A highlight that marks something new, then fades (live diff lines). */
+  --duration-flash: 1600ms;
+  /* How long a passing label (a key cap or typed text on the Stage) holds still to be read before
+     it fades. A hold, not motion, so reduced motion keeps it. */
+  --duration-linger: 1400ms;
+  /* One turn of a loading spinner. */
+  --duration-spin: 800ms;
+  /* One breath of a "live" dot (the Stage's control chip while the agent drives). Reduced motion stops it. */
+  --duration-pulse: 1800ms;
+
+  /* ── Media ────────────────────────────────────────── */
+  /* Controls laid over a video (the video player). A picture can be any colour, so these stay light
+     on a dark scrim in both themes, as in QuickTime. */
+  --media-bg: #000000;
+  --media-fg: #ffffff;
+  --media-fg-muted: #ffffffb3;
+  --media-scrim: linear-gradient(to top, #000000c2 0%, #00000066 55%, transparent 100%);
+  --media-surface: #00000073;
+  --media-surface-hover: #0000009e;
+  --media-control-hover: #ffffff26;
+  --media-control-pressed: #ffffff1f;
+  --media-track: #ffffff3d;
+  --media-buffered: #ffffff5c;
+  --media-focus: #ffffffb3;
+  --media-blur: blur(12px) saturate(1.4);
+  --media-shadow: 0 1px 2px #00000066;
+  --media-play-size: 52px;
+  --media-control-size: 28px;
+  --media-track-height: 4px;
+  --media-track-height-hover: 6px;
+  --media-thumb-size: 12px;
+  --media-volume-width: 64px;
+  /* A video playing inside a conversation. */
+  --media-inline-width: 420px;
+
+  /* ── Layout ───────────────────────────────────────── */
+  /* A pane header holds a small control with --island-corner-inset above and below it. The window's
+     top bar lines up with the pane headers, so the traffic lights share their centre line. */
+  --island-header-height: calc(var(--control-height-sm) + 2 * var(--island-corner-inset));
+  --titlebar-height: calc(var(--window-inset) + var(--island-header-height) + 1px);
+  /* The top bar's groups (the traffic lights, Back and Forward, the sections) stand one --topbar-gap apart, measured
+     from the green light's edge to Back's arrow, and from Forward's arrow to the sections' edge. That is the 16px of
+     air the lights have before them, and about what lies between the two arrows. */
+  --topbar-gap: var(--space-6);
+  /* Where the macOS traffic lights end: they start at x 16 (main/window.ts), and on macOS 26 and later they are
+     about 14px across, 23px apart. Older macOS draws them 12px across, 20px apart (data-small-traffic-lights). */
+  --traffic-lights-end: 76px;
+  /* How far an arrow glyph sits inside its small icon button: 26px wide, the arrow 12px with its stroke. Its
+     anti-aliased ends read about 0.75px further in, so on screen every gap is about 16.75, and the arrows 17.5 apart. */
+  --topbar-glyph-inset: 7px;
+  /* Where the top bar's first control starts, so Back's arrow is --topbar-gap past the lights. */
+  --traffic-lights-inset: calc(var(--traffic-lights-end) + var(--topbar-gap) - var(--topbar-glyph-inset));
+  --sidebar-width: 232px;
+  /* Side panes opened over a view too narrow to hold them beside it (ds Peek): the review's conversation and files. */
+  --peek-width-chat: 380px;
+  --peek-width-files: 284px;
+  /* Settings' page list once Settings itself gets narrow. */
+  --settings-nav-width-narrow: 168px;
+  /* Room a bottom bar leaves on its right for the Delegate launcher floating over the window's corner. */
+  --launcher-clearance: 248px;
+  --island-gap: 8px;
+  --row-height: 36px;
+  /* A row in a navigation list (the sidebar, Settings' sections) and the icon beside its label. */
+  --nav-item-height: 28px;
+  --nav-icon-size: 14px;
+  --control-height-sm: 26px;
+  --control-height-md: 30px;
+  --control-height-lg: 36px;
+  /* A control that can't be used right now. */
+  --opacity-disabled: 0.45;
+  /* A project's mark: its picture, or its first letter on its colour. Large as a project rail tile and in the
+     project's settings, medium in the project switcher, small inline with text. */
+  --project-mark-lg: 32px;
+  --project-mark-md: 18px;
+  --project-mark-sm: 14px;
+  /* Something new you haven't seen: the dot on the Delegate launcher and on a project with news. */
+  --dot-size: 6px;
+  /* A status dot pinned to a mark's corner (a project tile's "needs you" or "working"), and the ring of
+     background that cuts it out of the mark under it. */
+  --signal-size: 8px;
+  --signal-cutout: 1.5px;
+  /* A small progress ring beside a label (Getting started, plan usage) and a thin meter bar. */
+  --ring-size: 14px;
+  --meter-height: 4px;
+  /* The machine dropdown, which holds plan usage: wide enough for "Week · Fable  97% left  Resets tomorrow 12:00 AM". */
+  --limits-panel-width: 300px;
+  /* The machine button's ring at the window's bottom left, around the machine's status dot. */
+  --machine-ring-size: 18px;
+  /* A chevron beside a label (a dropdown's button, a row that opens somewhere). */
+  --chevron-size: 12px;
+  /* The board's list view: row and group header heights (no lines between rows, so a little more air than
+     --row-height), its small marks (priority, status) and their glyphs, and the widths its cells keep or give up as it narrows. */
+  --list-row-height: 40px;
+  --list-header-height: 36px;
+  --list-mark-size: 20px;
+  --list-glyph-size: 14px;
+  --list-key-width: 52px;
+  --list-title-min: 80px;
+  --list-activity-width: 320px;
+  --list-activity-width-md: 200px;
+  --list-activity-width-sm: 140px;
+  --list-labels-width: 240px;
+  --list-age-width: 36px;
+
+  /* ── Primitives: neutrals ─────────────────────────── */
+  --gray-0: #050505;
+  --gray-1: #090909;
+  --gray-2: #0f0f0f;
+  --gray-3: #141414;
+  --gray-4: #1b1b1b;
+  --gray-5: #222222;
+  --gray-6: #2b2b2b;
+  --gray-7: #353535;
+  --gray-8: #474747;
+  --gray-9: #666666;
+  --gray-10: #8e8e8e;
+  --gray-11: #b8b8b8;
+  --gray-12: #f7f7f7;
+
+  /* ── Primitives: accents (label / status colors) ──── */
+  --accent-gray: var(--gray-10);
+  --accent-green: #4cb782;
+  --accent-yellow: #f2c94c;
+  --accent-orange: #f2994a;
+  --accent-red: #eb5757;
+  --accent-pink: #e86ea4;
+  /* Monochrome: the foreground itself. Scop's default accent. */
+  --accent-mono: var(--fg-primary);
+
+  /* ── Semantic: dark (default) ─────────────────────── */
+  color-scheme: dark;
+  --bg-app-solid: var(--gray-1);
+  --bg-island-solid: var(--gray-2);
+  --bg-app: var(--bg-app-solid);
+  --bg-island: var(--bg-island-solid);
+  --bg-raised: var(--gray-3);
+  /* Floating surfaces (popovers, toasts, dialogs, the Delegate window) blur what's under them. */
+  --bg-overlay: #151515f2;
+  --blur-overlay: blur(24px) saturate(1.4);
+  /* Menus and popovers: translucent over a strong blur, like a Mac menu, in every build (the
+     content they float over is the page's own, so the blur works without window glass).
+     Reduce Transparency turns --menu-alpha to 100% and the blur off (bottom of this file). */
+  --bg-menu-solid: #1c1c1c;
+  --menu-alpha: 72%;
+  --bg-menu: color-mix(in srgb, var(--bg-menu-solid) var(--menu-alpha), transparent);
+  /* Ends in #ds-opaque-backdrop (index.html): Chromium lays the blurred backdrop over the page rather
+     than in its place, so where the page is see-through (the window's glass) the sharp text under a
+     menu shows through its own blur. Making the blurred copy opaque hides it, as a Mac menu does. */
+  --blur-menu: blur(32px) saturate(1.8) url(#ds-opaque-backdrop);
+  /* The highlighted row, a touch brighter than --bg-active so it holds up on the translucent surface. */
+  --bg-menu-highlight: #ffffff17;
+  /* What sits on an island and should read as the island itself: flat cards, and sticky bars that
+     cover what scrolls under them. Opaque here; clear under glass, where painting the island's
+     colour again would double its tint into a darker box. Don't blur instead: a backdrop-filter
+     renders solid in a vibrant window. Sticky bars fade the content under them (useScrollCover). */
+  --bg-island-flat: var(--bg-island);
+  /* A group header's band across a pane (the list's status groups): a step off the pane in either theme,
+     with a breath of the group's status colour (--band-tint of it) so groups tell apart at a glance. */
+  --bg-band: color-mix(in srgb, var(--fg-primary) 3%, var(--bg-island-solid));
+  --band-tint: 4%;
+  --bg-hover: #ffffff0a;
+  --bg-active: #ffffff12;
+  --bg-selected: #ffffff0f;
+  /* The chosen segment of a segmented control: clearly lit against its track. */
+  --bg-segment: var(--gray-6);
+  --bg-input: #ffffff08;
+  --bg-inverse: var(--gray-12);
+  --bg-scrim: #00000099;
+
+  --fg-primary: var(--gray-12);
+  --fg-secondary: var(--gray-11);
+  --fg-tertiary: var(--gray-10);
+  --fg-quaternary: var(--gray-9);
+  --fg-inverse: var(--gray-1);
+  /* Links are monochrome: underline carries them, not color. */
+  --fg-link: var(--gray-12);
+
+  --border-subtle: #ffffff0d;
+  --border-default: #ffffff14;
+  --border-strong: #ffffff24;
+  --border-focus: #ffffff59;
+
+  --shadow-sm: 0 1px 2px #0000004d;
+  --shadow-md: 0 4px 12px #00000059, 0 0 0 1px var(--border-subtle);
+  --shadow-lg: 0 16px 48px #00000080, 0 0 0 1px var(--border-default);
+  --shadow-inset-top: inset 0 0.5px 0 #ffffff14;
+  /* A menu's edge: a hairline ring, a lit top edge, and a soft two-layer lift. */
+  --shadow-menu: 0 0 0 0.5px #ffffff26, inset 0 0.5px 0 #ffffff1a, 0 2px 8px #00000040, 0 16px 40px #00000073;
+
+  --success: var(--accent-green);
+  --warning: var(--accent-yellow);
+  --danger: var(--accent-red);
+  --info: var(--fg-secondary);
+  --selection: #ffffff2e;
+
+  /* "Black accents": primary actions are monochrome, not colored. */
+  --primary-bg: var(--gray-12);
+  --primary-fg: var(--gray-1);
+  --primary-bg-hover: #ffffff;
+
+  /* The Stage: the well a live surface sits in, and the agent's markers over it.
+     Markers sit on arbitrary page or app pixels, so they're white with a dark
+     halo in both themes. */
+  --bg-stage: var(--gray-0);
+  /* A soft pool of light where the device or window stands, and the shadow it casts on the floor. */
+  --stage-spotlight: #ffffff0f;
+  --stage-floor: #000000d9;
+  --stage-marker: #ffffff;
+  --stage-marker-halo: #000000a6;
+  --stage-badge-bg: #0f0f0fd9;
+  --stage-badge-fg: #e6e6e6;
+  --stage-badge-border: #ffffff1a;
+  /* The agent's pointer, drawn over any pixels: a white arrow with a dark edge (the inverse of the
+     system cursor, so yours and the agent's never mix up), and a fingertip on the simulator. */
+  --stage-pointer-fill: #ffffff;
+  --stage-pointer-edge: #0b0b0b;
+  --stage-pointer-shadow: #00000059;
+  --stage-touch: #ffffffa6;
+  --stage-touch-pressed: #ffffffe0;
+  --stage-touch-edge: #0000004d;
+  --stage-flash: #ffffff;
+  /* The browser window a page stands in. */
+  --stage-window-bg: var(--gray-3);
+  --stage-window-border: #ffffff17;
+  --stage-window-radius: 12px;
+
+  /* Diffs (Review): the one place the app uses colour for meaning. Green for
+     added, red for removed, kept soft so the code on top stays the loudest thing. */
+  --diff-add-bg: #4cb7821a;
+  --diff-add-gutter: #4cb7822b;
+  --diff-del-bg: #eb57571a;
+  --diff-del-gutter: #eb57572b;
+  --diff-add-sign: #6fd3a0;
+  --diff-del-sign: #ff8a8a;
+  --diff-del-fg: var(--fg-secondary);
+  --diff-hunk-bg: #6e9bff12;
+  --diff-hunk-fg: #8fb1ff;
+  --diff-selected: #ffffff1c;
+  --diff-flash: #ffffff38;
+  /* The edited words inside a changed line. */
+  --diff-word-add: #4cb78252;
+  --diff-word-del: #eb575752;
+  /* Syntax, close to Xcode's dark theme so Swift reads the way it does there. */
+  --syntax-keyword: #ff7ab2;
+  --syntax-type: #6bdfff;
+  --syntax-call: #67b7a4;
+  --syntax-string: #f2a86f;
+  --syntax-number: #d9c97c;
+  --syntax-comment: #7f8c98;
+  /* The agent's notes on a diff, by kind. */
+  --note-explain: #8fb1ff;
+  --note-why: #c7a6ff;
+  --note-risk: #f2b45c;
+  --note-check: #6fd3a0;
+
+  /* The device frame around simulator screens (ds/DeviceFrame). The glass is black
+     in both themes, like the hardware; only the metal edge and shadow follow the theme. */
+  --device-glass: #050505;
+  --device-metal: #4a4a4e;
+  --device-metal-highlight: #ffffff1f;
+  --device-shadow: 0 1px 2px #00000066, 0 12px 32px #00000073;
+}
+
+/* macOS before 26: smaller traffic lights end sooner (16 + 2 × 20 + 12). */
+:root[data-small-traffic-lights] { --traffic-lights-end: 68px; }
+
+:root[data-theme='light'] {
+  color-scheme: light;
+  --device-metal: #b9babf;
+  --device-metal-highlight: #ffffff8c;
+  --device-shadow: 0 1px 2px #0000001f, 0 12px 32px #00000026;
+  --bg-app-solid: #f4f4f4;
+  --bg-island-solid: #ffffff;
+  --bg-raised: #ffffff;
+  --bg-overlay: #fffffff5;
+  --bg-menu-solid: #fbfbfb;
+  --menu-alpha: 76%;
+  --bg-menu-highlight: #0000000f;
+  --bg-hover: #0000000a;
+  --bg-active: #00000012;
+  --bg-selected: #0000000d;
+  --bg-segment: #ffffff;
+  --bg-input: #00000005;
+  --bg-inverse: #0b0b0b;
+  --bg-scrim: #0000004d;
+
+  --fg-primary: #0b0b0b;
+  --fg-secondary: #3e3e3e;
+  --fg-tertiary: #6e6e6e;
+  --fg-quaternary: #9e9e9e;
+  --fg-inverse: #ffffff;
+  --fg-link: #0b0b0b;
+
+  --border-subtle: #0000000d;
+  --border-default: #00000017;
+  --border-strong: #00000026;
+  --border-focus: #00000059;
+
+  --shadow-sm: 0 1px 2px #0000000f;
+  --shadow-md: 0 4px 12px #00000014, 0 0 0 1px var(--border-default);
+  --shadow-lg: 0 16px 48px #0000001f, 0 0 0 1px var(--border-default);
+  --shadow-inset-top: inset 0 0.5px 0 #ffffff;
+  --shadow-menu: 0 0 0 0.5px #00000029, inset 0 0.5px 0 #ffffff, 0 2px 8px #00000014, 0 16px 40px #00000029;
+
+  --primary-bg: #0b0b0b;
+  --primary-fg: #ffffff;
+  --primary-bg-hover: #282828;
+  --selection: #0000001f;
+  /* The dark theme's yellow is unreadable as text on white: a deeper amber here. */
+  --warning: #9a6a00;
+
+  --bg-stage: #ebebeb;
+  --stage-spotlight: #ffffffd9;
+  --stage-floor: #00000038;
+  --stage-window-bg: #f6f6f6;
+  --stage-window-border: #00000017;
+
+  --diff-add-bg: #1f9d5517;
+  --diff-add-gutter: #1f9d5528;
+  --diff-del-bg: #d1242f14;
+  --diff-del-gutter: #d1242f24;
+  --diff-add-sign: #1a7f37;
+  --diff-del-sign: #cf222e;
+  --diff-hunk-bg: #0969da0d;
+  --diff-hunk-fg: #0a5bc4;
+  --diff-selected: #00000014;
+  --diff-flash: #00000024;
+  --diff-word-add: #1f9d5540;
+  --diff-word-del: #d1242f36;
+  --syntax-keyword: #ad3da4;
+  --syntax-type: #0b4f79;
+  --syntax-call: #326d74;
+  --syntax-string: #b4520e;
+  --syntax-number: #272ad8;
+  --syntax-comment: #6c7986;
+  --note-explain: #2f6fd6;
+  --note-why: #7a4fd0;
+  --note-risk: #b8650a;
+  --note-check: #1a7f37;
+}
+
+/* ── Glass (macOS window vibrancy) ─────────────────────
+   Alphas are tuned as a stack: the window tint (--bg-app) sits under every island, so an island
+   reads about 86% opaque and the sidebar, which sits straight on the tint, about 50–55%. */
+@media (prefers-reduced-transparency: no-preference) {
+  :root[data-glass] {
+    --bg-app: rgb(9 9 9 / 0.5);
+    --bg-island: rgb(15 15 15 / 0.72);
+    --bg-raised: rgb(24 24 24 / 0.88);
+    --bg-overlay: rgb(21 21 21 / 0.8);
+    --bg-island-flat: transparent;
+  }
+  :root[data-glass][data-theme='light'] {
+    --bg-app: rgb(244 244 244 / 0.55);
+    --bg-island: rgb(255 255 255 / 0.7);
+    --bg-raised: rgb(255 255 255 / 0.9);
+    --bg-overlay: rgb(255 255 255 / 0.8);
+  }
+}
+
+/* Reduce Transparency: menus and popovers turn solid, with nothing blurred behind them. */
+@media (prefers-reduced-transparency: reduce) {
+  /* Both selectors: the light theme sets its own --menu-alpha at :root[data-theme='light']. */
+  :root,
+  :root[data-theme] {
+    --menu-alpha: 100%;
+    --blur-menu: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-fast: 0ms;
+    --duration-normal: 0ms;
+    --duration-slow: 0ms;
+    --duration-beat: 0ms;
+    --duration-flash: 0ms;
+  }
+}

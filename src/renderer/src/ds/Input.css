@@ -1,0 +1,29 @@
+.ds-input {
+  width: 100%;
+  height: var(--control-height-lg);
+  padding: 0 10px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: var(--bg-input);
+  box-shadow: inset 0 0 0 1px var(--border-default);
+  color: var(--fg-primary);
+  font-size: var(--text-small);
+  transition: box-shadow var(--duration-fast) var(--ease-out), background-color var(--duration-fast);
+}
+.ds-input:hover { box-shadow: inset 0 0 0 1px var(--border-strong); }
+.ds-input:focus { box-shadow: inset 0 0 0 1px var(--border-focus); background: var(--bg-hover); }
+.ds-input:focus-visible { outline: none; }
+.ds-input::placeholder { color: var(--fg-quaternary); }
+
+/* Borderless inputs for titles and descriptions, the Linear way. */
+.ds-input--bare,
+.ds-input--bare:hover,
+.ds-input--bare:focus { padding: 0; height: auto; background: transparent; box-shadow: none; }
+
+.ds-textarea { height: auto; min-height: 80px; padding: 8px 10px; resize: none; line-height: var(--leading-normal); }
+
+.ds-field { display: flex; flex-direction: column; gap: 6px; }
+.ds-field__label { color: var(--fg-tertiary); font-size: var(--text-mini); font-weight: var(--weight-medium); }
+.ds-field__hint { color: var(--fg-quaternary); font-size: var(--text-mini); }
+
+.ds-input--bare.ds-textarea { padding: 0; min-height: 0; }

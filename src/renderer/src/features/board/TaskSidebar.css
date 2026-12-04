@@ -1,0 +1,78 @@
+.task-sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  width: 300px;
+  flex: none;
+  padding: 20px 16px;
+  border-left: 1px solid var(--border-subtle);
+  overflow-y: auto;
+}
+
+.task-sidebar__section { display: flex; flex-direction: column; gap: 2px; }
+.task-sidebar__heading {
+  margin: 0 0 4px;
+  color: var(--fg-tertiary);
+  font-size: var(--text-mini);
+  font-weight: var(--weight-medium);
+}
+.task-sidebar__row {
+  display: grid;
+  grid-template-columns: 76px minmax(0, 1fr);
+  align-items: start;
+  gap: 8px;
+}
+.task-sidebar__label {
+  padding-top: 6px;
+  color: var(--fg-tertiary);
+  font-size: var(--text-small);
+}
+.task-sidebar__control { min-width: 0; padding-left: 8px; }
+.task-sidebar__value { display: flex; align-items: center; gap: 4px; min-height: var(--control-height-md); }
+.task-sidebar__none { display: block; padding-top: 6px; color: var(--fg-quaternary); }
+
+.task-sidebar__chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  max-width: 100%;
+  height: 20px;
+  padding: 0 7px;
+  border-radius: var(--radius-full);
+  box-shadow: inset 0 0 0 1px var(--border-default);
+  color: var(--fg-secondary);
+  font-size: var(--text-mini);
+  white-space: nowrap;
+}
+.task-sidebar__chip svg { flex: none; }
+.task-sidebar__chip-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.task-sidebar__branch {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  flex: 1;
+  color: var(--fg-secondary);
+  font-family: var(--font-mono);
+  font-size: var(--text-mini);
+  letter-spacing: 0;
+}
+.task-sidebar__branch svg { flex: none; color: var(--fg-tertiary); }
+
+
+/* ───────── Agent ───────── */
+
+.task-sidebar__stat { color: var(--fg-secondary); font-variant-numeric: tabular-nums; }
+.task-sidebar__muted { color: var(--fg-quaternary); }
+
+.task-agent { gap: 6px; }
+.task-agent__name { color: var(--fg-primary); }
+.task-agent__state { color: var(--fg-tertiary); }
+.task-agent[data-state='error'] .task-agent__state { color: var(--danger); }
+.task-agent[data-state='waiting'] .task-agent__state { color: var(--accent-orange); }
+.task-agent[data-state='done'] .task-agent__state { color: var(--success); }
+.task-sidebar__control > .board-activity { color: var(--fg-secondary); font-size: var(--text-small); }
+
+.task-agent__action { padding-top: 8px; }
+.task-agent__action .ds-button { width: 100%; }

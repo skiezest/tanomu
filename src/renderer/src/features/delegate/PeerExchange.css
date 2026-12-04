@@ -1,0 +1,88 @@
+/* Another project's Delegate, writing to this one: its mark and name, then its words on a quiet surface.
+   The mark is centred in the 16px the Delegate's own avatar takes, so names line up down the thread. */
+.delegate-peer__mark { margin: 0 calc((var(--space-6) - var(--project-mark-sm)) / 2); }
+
+/* Room for the focus ring, taken back with the margin so the name stays in line. */
+.delegate-peer__name {
+  padding: 0 var(--space-1);
+  margin: 0 calc(-1 * var(--space-1));
+  border-radius: var(--radius-xs);
+  transition: color var(--duration-fast) var(--ease-out);
+}
+.delegate-peer__name:hover { color: var(--fg-secondary); text-decoration: underline; text-decoration-color: var(--border-strong); text-underline-offset: 2px; }
+.delegate-peer__name:focus-visible { outline: none; box-shadow: 0 0 0 1px var(--border-focus); }
+
+/* A task's key, then its title, quieter, cut to fit; the time keeps its line. */
+.delegate-task__name {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--space-3);
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.delegate-task__key { flex: none; }
+.delegate-task__time { flex: none; white-space: nowrap; }
+.delegate-task__title {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--fg-tertiary);
+  font-weight: var(--weight-normal);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.delegate-peer__bubble.board-markdown {
+  margin-left: var(--space-8);
+  padding: var(--space-3) var(--space-5);
+  border-radius: var(--radius-sm);
+  background: var(--bg-input);
+  box-shadow: inset 0 0 0 1px var(--border-subtle);
+  color: var(--fg-primary);
+}
+
+/* What this Delegate asked other Delegates, under its reply. */
+.delegate-exchanges {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: var(--space-1) 0 0 var(--space-8);
+}
+
+.delegate-exchange {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-4) var(--space-5);
+  border-radius: var(--radius-sm);
+  background: var(--bg-input);
+  box-shadow: inset 0 0 0 1px var(--border-subtle);
+}
+
+.delegate-exchange__header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 18px;
+  color: var(--fg-tertiary);
+  font-size: var(--text-mini);
+}
+.delegate-exchange__icon { flex: none; width: 12px; height: 12px; color: var(--fg-tertiary); }
+.delegate-exchange__to { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.delegate-exchange__to .delegate-message__name { font-size: var(--text-mini); }
+.delegate-exchange__state { flex: none; color: var(--fg-quaternary); }
+
+.delegate-exchange__sent.board-markdown { color: var(--fg-secondary); font-size: var(--text-mini); }
+
+.delegate-exchange__reply {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-4);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--border-subtle);
+}
+/* The mark sits on the first line of the answer. */
+.delegate-exchange__mark { margin-top: var(--space-1); }
+.delegate-exchange__answer.board-markdown { flex: 1; min-width: 0; color: var(--fg-primary); }
+.delegate-exchange__activity { flex: 1; color: var(--fg-tertiary); font-size: var(--text-small); }
+.delegate-exchange__error { flex: 1; margin: 0; color: var(--fg-tertiary); font-size: var(--text-small); }

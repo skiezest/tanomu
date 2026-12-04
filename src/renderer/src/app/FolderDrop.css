@@ -1,0 +1,29 @@
+.folder-drop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, var(--bg-app) 70%, transparent);
+  backdrop-filter: blur(3px);
+  pointer-events: none;
+}
+.folder-drop__card {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  padding: 24px 32px;
+  border-radius: var(--radius-lg);
+  background: var(--bg-raised);
+  box-shadow: inset 0 0 0 1.5px var(--border-focus), var(--shadow-lg);
+  color: var(--fg-primary);
+  text-align: center;
+}
+.folder-drop__title { font-size: var(--text-regular); font-weight: var(--weight-medium); }
+.folder-drop__body {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--fg-tertiary);
+  font-size: var(--text-small);
+}

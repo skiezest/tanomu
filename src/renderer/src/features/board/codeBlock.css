@@ -1,0 +1,109 @@
+/* Fenced code blocks: rendered markdown (.md-code) and the note editor share the
+   syntax colours and the copy button. */
+
+.code-tok--keyword { color: var(--syntax-keyword); font-weight: var(--weight-medium); }
+.code-tok--type { color: var(--syntax-type); }
+.code-tok--call { color: var(--syntax-call); }
+.code-tok--string { color: var(--syntax-string); }
+.code-tok--number { color: var(--syntax-number); }
+.code-tok--comment { color: var(--syntax-comment); font-style: italic; }
+
+.md-code {
+  --code-inset: 4px;
+  position: relative;
+  border-radius: var(--radius-md);
+  background: var(--bg-input);
+  box-shadow: inset 0 0 0 1px var(--border-subtle);
+  overflow: hidden;
+}
+.md-code__bar {
+  display: flex;
+  align-items: center;
+  height: 32px;
+  padding: 0 12px;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.md-code__lang {
+  color: var(--fg-quaternary);
+  font-size: var(--text-micro);
+  font-weight: var(--weight-medium);
+  line-height: 1;
+}
+.md-code__bar + .code-copy + pre { padding-top: 0; }
+.md-code pre { color: var(--fg-primary); line-height: 1.6; tab-size: 4; }
+
+/* The copy button: out of the way until the block is hovered or focused. */
+.code-copy {
+  position: absolute;
+  top: var(--code-inset, 4px);
+  right: var(--code-inset, 4px);
+  display: inline-flex;
+  align-items: center;
+  height: 24px;
+  min-width: 24px;
+  padding: 0 5px;
+  border: 0;
+  /* Concentric with the block's corner. */
+  border-radius: calc(var(--radius-md) - var(--code-inset, 4px));
+  background: transparent;
+  color: var(--fg-tertiary);
+  font-family: var(--font-sans);
+  font-size: var(--text-micro);
+  font-weight: var(--weight-medium);
+  line-height: 1;
+  cursor: default;
+  opacity: 0;
+  user-select: none;
+  -webkit-user-select: none;
+  transition:
+    opacity var(--duration-fast) var(--ease-out),
+    background-color var(--duration-instant) linear,
+    color var(--duration-instant) linear;
+}
+.md-code:hover > .code-copy,
+.code-copy:focus-visible,
+.code-copy[data-copied] { opacity: 1; }
+.code-copy:hover { background: var(--bg-hover); color: var(--fg-primary); }
+.code-copy:active { background: var(--bg-active); }
+.code-copy[data-copied] { color: var(--fg-primary); }
+/* With no header, the button floats over the code: give it a surface of its own. */
+.md-code--bare > .code-copy {
+  background: var(--bg-raised);
+  box-shadow: 0 0 0 1px var(--border-default);
+}
+.md-code--bare > .code-copy:hover { background: color-mix(in srgb, var(--fg-primary) 6%, var(--bg-raised)); }
+@media (hover: none) {
+  .code-copy { opacity: 1; }
+}
+
+/* Copy and check share one cell; the check draws itself as the copy icon steps back. */
+.code-copy__icons { display: grid; place-items: center; width: 14px; height: 14px; }
+.code-copy__icons > svg {
+  grid-area: 1 / 1;
+  transition:
+    opacity var(--duration-fast) var(--ease-out),
+    transform var(--duration-normal) var(--ease-out);
+}
+.code-copy__icons > svg:last-child { opacity: 0; transform: scale(0.6); }
+.code-copy__icons > svg:last-child path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset var(--duration-normal) var(--ease-out);
+}
+.code-copy[data-copied] .code-copy__icons > svg:first-child { opacity: 0; transform: scale(0.6); }
+.code-copy[data-copied] .code-copy__icons > svg:last-child { opacity: 1; transform: none; }
+.code-copy[data-copied] .code-copy__icons > svg:last-child path { stroke-dashoffset: 0; transition-delay: var(--duration-instant); }
+
+/* "Copied" opens beside the check and closes again. */
+.code-copy__label {
+  display: grid;
+  grid-template-columns: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-columns var(--duration-normal) var(--ease-out),
+    opacity var(--duration-fast) var(--ease-out);
+}
+.code-copy__label > span { min-width: 0; overflow: hidden; white-space: nowrap; padding-left: 0; transition: padding var(--duration-normal) var(--ease-out); }
+.code-copy[data-copied] .code-copy__label { grid-template-columns: 1fr; opacity: 1; }
+.code-copy[data-copied] .code-copy__label > span { padding-left: 5px; padding-right: 2px; }

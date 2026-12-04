@@ -1,0 +1,67 @@
+/*
+ * A subagent nests one step in from its parent's text. Its body hangs off a
+ * neutral hairline that drops from the centre of its avatar.
+ */
+.task-subagent { margin: 8px 0 12px 30px; }
+
+.task-subagent__head { display: flex; align-items: center; gap: 10px; height: 24px; }
+.task-subagent__name { color: var(--fg-primary); font-size: var(--text-small); font-weight: var(--weight-medium); white-space: nowrap; }
+.task-subagent__model {
+  margin-left: -4px;
+  padding: 1px var(--space-2);
+  background: var(--bg-hover);
+  border-radius: var(--radius-xs);
+  color: var(--fg-secondary);
+  font-size: var(--text-mini);
+  white-space: nowrap;
+}
+.task-subagent__state {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: -2px;
+  color: var(--fg-tertiary);
+  font-size: var(--text-mini);
+}
+.task-subagent__state[data-state='done'] svg { color: var(--success); }
+.task-subagent__state[data-state='error'] { color: var(--danger); }
+.task-subagent__meta {
+  margin-left: auto;
+  color: var(--fg-quaternary);
+  font-size: var(--text-mini);
+  font-variant-numeric: tabular-nums;
+}
+
+.task-subagent__body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  margin: 4px 0 0 9.5px;
+  padding: 0 0 4px 20px;
+  border-left: 1px solid var(--border-default);
+}
+.task-subagent__body > * { align-self: stretch; }
+.task-subagent__task { margin: 0; color: var(--fg-secondary); font-size: var(--text-small); line-height: var(--leading-normal); }
+
+.task-subagent__body > .task-subagent__toggle { align-self: flex-start; }
+.task-subagent__toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 24px;
+  margin-left: -6px;
+  padding: 0 8px 0 4px;
+  border-radius: var(--radius-sm);
+  color: var(--fg-tertiary);
+  font-size: var(--text-mini);
+  transition:
+    background-color var(--duration-instant) var(--ease-out),
+    color var(--duration-fast) var(--ease-out);
+}
+.task-subagent__toggle:hover { background: var(--bg-hover); color: var(--fg-secondary); }
+.task-subagent__toggle:hover .task-chevron { color: var(--fg-secondary); }
+.task-subagent__body .task-tools__list { padding: 0 0 0 0; margin-left: -6px; }
+
+.task-subagent__result { overflow: hidden; }
+.task-subagent__result .board-markdown { padding-top: 4px; font-size: var(--text-mini); }

@@ -1,0 +1,29 @@
+/* The dropdown: the machines, then plan usage under a hairline. As wide as the usage
+   needs, with each row's text on one line from top to bottom. */
+.machine-popover { max-width: none; max-height: calc(100vh - var(--titlebar-height) - var(--space-5)); overflow-y: auto; overscroll-behavior: contain; }
+.machine-menu { display: flex; flex-direction: column; gap: var(--space-1); width: var(--limits-panel-width); }
+.machine-menu__label { padding: var(--space-3) var(--space-4) var(--space-2); color: var(--fg-quaternary); font-size: var(--text-mini); }
+.machine-menu__item {
+  display: grid;
+  grid-template-columns: var(--ring-size) minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: var(--space-4);
+  row-gap: var(--space-1);
+  min-height: var(--row-height);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-menu-item);
+  text-align: left;
+  color: var(--fg-secondary);
+  transition: background-color var(--duration-instant) var(--ease-out), color var(--duration-instant) var(--ease-out);
+}
+.machine-menu__item:hover,
+.machine-menu__item:focus-visible { outline: none; background: var(--bg-menu-highlight); color: var(--fg-primary); }
+.machine-menu__item svg { width: var(--ring-size); height: var(--ring-size); }
+.machine-menu__name { color: var(--fg-primary); font-weight: var(--weight-medium); }
+.machine-menu__sub { grid-column: 2; color: var(--fg-quaternary); font-size: var(--text-mini); }
+.machine-menu__separator { height: 1px; margin: var(--space-3) var(--space-4); background: var(--border-default); }
+
+@media (prefers-reduced-motion: reduce) {
+  .machine,
+  .machine-menu__item { transition: none; }
+}

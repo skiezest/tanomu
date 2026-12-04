@@ -1,0 +1,9 @@
+Scop 0.1.0 (universal: Apple silicon and Intel, macOS 14 or later)
+Download: https://scop.cucos.zip/download
+
+SHA-256
+3a603380de95b1e610272fc5407df6b73ee81fa4721d9c9b828efe1092bbde69  Scop.dmg (same file as Scop-0.1.0-universal.dmg)
+8e75a92688435dc406e99c8f7f14bc0011c2bf69dd0d6ff3e0ae3e819b201376  Scop-0.1.0-universal.zip (the update payload)
+
+Size: Scop.dmg 239,416,856 bytes (228 MB)
+Signed: Developer ID Application (the team certificate), notarized and stapled

@@ -1,0 +1,76 @@
+/* Settings › About › Install from source. */
+
+.install__sha {
+  font-family: var(--font-mono);
+  font-size: var(--text-mini);
+  color: var(--fg-secondary);
+}
+
+.install__step {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+/* The tools' own output under the step: one line, cut short rather than wrapping the row taller. */
+.install__output {
+  display: block;
+  overflow: hidden;
+  font-family: var(--font-mono);
+  font-size: var(--text-micro);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.install__error { color: var(--danger); }
+
+.install__commits {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  list-style: none;
+}
+.install__commit {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-4);
+  min-width: 0;
+  font-size: var(--text-mini);
+}
+.install__commit .install__sha { flex: none; color: var(--fg-tertiary); }
+.install__subject {
+  overflow: hidden;
+  color: var(--fg-secondary);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.install__more { color: var(--fg-tertiary); font-size: var(--text-mini); }
+
+/* Checks · Build · Restart: a bar per phase, the current one solid. */
+.install__phases {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-2);
+  margin: 0;
+  list-style: none;
+}
+.install__phase {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  color: var(--fg-quaternary);
+  font-size: var(--text-micro);
+  transition: color var(--duration-fast) var(--ease-out);
+}
+.install__phase::before {
+  content: '';
+  height: var(--space-1);
+  border-radius: var(--radius-full);
+  background: var(--border-default);
+  transition: background-color var(--duration-fast) var(--ease-out);
+}
+.install__phase[data-state='done'] { color: var(--fg-tertiary); }
+.install__phase[data-state='done']::before { background: var(--fg-tertiary); }
+.install__phase[data-state='active'] { color: var(--fg-primary); }
+.install__phase[data-state='active']::before { background: var(--fg-primary); }

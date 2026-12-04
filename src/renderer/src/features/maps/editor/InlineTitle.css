@@ -1,0 +1,21 @@
+.maps-title,
+.maps-title.ds-input {
+  display: block;
+  width: 100%;
+  min-height: 0;
+  height: auto;
+  margin: 0 0 var(--space-6);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--fg-primary);
+  font-size: var(--text-title-1);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-title);
+  line-height: var(--leading-tight);
+  resize: none;
+  overflow: hidden;
+  outline: none;
+}
+.maps-title::placeholder { color: var(--fg-quaternary); }

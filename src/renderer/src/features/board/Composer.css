@@ -1,0 +1,53 @@
+/* Sticks to the foot of the task's scroll area so a reply is always one keystroke away. */
+.task-composer {
+  position: sticky;
+  bottom: 0;
+  z-index: 4;
+  padding: 24px 0 16px;
+  isolation: isolate;
+}
+/* The thread fades out under the reply box: the island colour masked in over the top 24px.
+   Under glass this is clear and the thread masks itself instead (see useScrollCover). */
+.task-composer::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--bg-island-flat);
+  mask-image: linear-gradient(to bottom, transparent, #000 24px);
+}
+
+.task-composer__box {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 8px 8px 16px;
+  border-radius: var(--radius-lg);
+  background: var(--bg-raised);
+  box-shadow: var(--shadow-inset-top), 0 0 0 1px var(--border-default), var(--shadow-sm);
+  cursor: text;
+  transition: box-shadow var(--duration-fast) var(--ease-out);
+}
+.task-composer__box:focus-within { box-shadow: var(--shadow-inset-top), 0 0 0 1px var(--border-strong), var(--shadow-sm); }
+
+.task-composer__input.ds-textarea {
+  min-height: 20px;
+  max-height: 240px;
+  padding: 0 8px 0 0;
+  overflow-y: auto;
+  outline: none;
+  color: var(--fg-primary);
+}
+.task-composer__files { padding: 4px 0 0; }
+
+/* Attach on the left, the agent's live line in the middle while it works, send on the right. */
+.task-composer__bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: -8px;
+  cursor: default;
+}
+.task-composer__send.ds-button { margin-left: auto; }
+.task-composer__tools { display: flex; align-items: center; gap: 2px; }

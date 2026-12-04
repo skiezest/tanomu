@@ -1,0 +1,66 @@
+.delegate-window {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  width: 384px;
+  height: min(580px, calc(100vh - 80px));
+  border-radius: var(--window-radius);
+  background: var(--bg-overlay);
+  backdrop-filter: var(--blur-overlay);
+  box-shadow: var(--shadow-lg);
+  overflow: hidden;
+  transform-origin: bottom right;
+}
+
+.delegate-launcher {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 12px;
+  border-radius: var(--radius-full);
+  background: var(--bg-raised);
+  box-shadow: var(--shadow-md), var(--shadow-inset-top);
+  color: var(--fg-primary);
+  font-weight: var(--weight-medium);
+  transform-origin: bottom right;
+}
+.delegate-launcher:hover { background: var(--bg-active); }
+/* The Delegate said something on its own since you last opened it: a dot on the pill's top corner. */
+.delegate-launcher__unread {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 7px;
+  height: 7px;
+  border-radius: var(--radius-full);
+  background: var(--fg-primary);
+  box-shadow: 0 0 0 2px var(--bg-raised);
+}
+.delegate-launcher:hover .delegate-launcher__unread { box-shadow: 0 0 0 2px var(--bg-active); }
+.delegate-launcher__count {
+  display: grid;
+  place-items: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: var(--radius-full);
+  background: var(--accent-orange);
+  color: var(--gray-1);
+  font-size: var(--text-micro);
+  font-weight: var(--weight-semibold);
+}
+
+.delegate-dock__body {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}

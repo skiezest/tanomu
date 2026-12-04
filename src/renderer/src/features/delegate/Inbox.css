@@ -1,0 +1,177 @@
+/* What's waiting on you: pinned above the conversation, stepped through with J/K. */
+.delegate-inbox {
+  flex: none;
+  max-height: 52%;
+  margin: 0 8px 4px;
+  padding: 4px;
+  overflow-y: auto;
+  border-radius: calc(var(--radius-sm) + 4px);
+  background: var(--bg-input);
+  box-shadow: inset 0 0 0 1px var(--border-subtle);
+  overscroll-behavior: contain;
+  outline: none;
+  transition: box-shadow var(--duration-fast) var(--ease-out);
+}
+.delegate-inbox:focus-visible,
+.delegate-inbox:focus-within { box-shadow: inset 0 0 0 1px var(--border-strong); }
+
+.delegate-inbox__head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  height: 24px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--fg-tertiary);
+  font: inherit;
+  font-size: var(--text-mini);
+  text-align: left;
+  cursor: default;
+  outline: none;
+  transition: background-color var(--duration-fast) var(--ease-out);
+}
+.delegate-inbox__head:hover,
+.delegate-inbox__head:focus-visible { background: var(--bg-hover); }
+.delegate-inbox__chevron {
+  flex: none;
+  color: var(--fg-quaternary);
+  transition: transform var(--duration-fast) var(--ease-out), color var(--duration-fast) var(--ease-out);
+}
+.delegate-inbox__head[aria-expanded='true'] .delegate-inbox__chevron { transform: rotate(90deg); }
+.delegate-inbox__head:hover .delegate-inbox__chevron { color: var(--fg-secondary); }
+/* The fold clips the rows while its height travels. */
+.delegate-inbox__fold { overflow: hidden; }
+.delegate-inbox__title { color: var(--fg-secondary); font-weight: var(--weight-medium); }
+.delegate-inbox__count {
+  display: grid;
+  place-items: center;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: var(--radius-full);
+  background: var(--bg-active);
+  color: var(--fg-primary);
+  font-size: var(--text-micro);
+  font-weight: var(--weight-semibold);
+  font-variant-numeric: tabular-nums;
+}
+.delegate-inbox__keys {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  margin-left: auto;
+  color: var(--fg-quaternary);
+  opacity: 0;
+  transition: opacity var(--duration-fast) var(--ease-out);
+}
+.delegate-inbox:focus-within .delegate-inbox__keys,
+.delegate-inbox:hover .delegate-inbox__keys { opacity: 1; }
+.delegate-inbox__keys > span { margin-left: 3px; }
+
+.delegate-inbox__list {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.delegate-inbox__item {
+  overflow: hidden;
+  border-radius: var(--radius-sm);
+  cursor: default;
+  transition: background-color var(--duration-fast) var(--ease-out);
+}
+.delegate-inbox__item:hover { background: var(--bg-hover); }
+.delegate-inbox__item--selected,
+.delegate-inbox__item--selected:hover { background: var(--bg-active); }
+
+.delegate-inbox__row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 30px;
+  padding: 0 8px;
+  min-width: 0;
+  font-size: var(--text-small);
+}
+.delegate-inbox__key {
+  flex: none;
+  color: var(--fg-secondary);
+  font-family: var(--font-mono);
+  font-size: var(--text-micro);
+}
+.delegate-inbox__what { flex: none; color: var(--fg-tertiary); font-size: var(--text-mini); }
+.delegate-inbox__text {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--fg-primary);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.delegate-inbox__item:not(.delegate-inbox__item--selected) .delegate-inbox__text { color: var(--fg-secondary); }
+.delegate-inbox__time { flex: none; color: var(--fg-quaternary); font-size: var(--text-mini); }
+
+.delegate-inbox__detail {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 0 8px 8px 28px;
+}
+.delegate-inbox__body.board-markdown {
+  display: -webkit-box;
+  max-height: 84px;
+  overflow: hidden;
+  color: var(--fg-primary);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+}
+
+.delegate-inbox__reply {
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+  padding: 4px 4px 4px 10px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-raised);
+  box-shadow: inset 0 0 0 1px var(--border-default);
+}
+.delegate-inbox__reply:focus-within { box-shadow: inset 0 0 0 1px var(--border-strong); }
+.delegate-inbox__input.ds-textarea {
+  flex: 1;
+  min-height: 20px;
+  max-height: 120px;
+  padding: 3px 0;
+  overflow-y: auto;
+  outline: none;
+  color: var(--fg-primary);
+}
+
+/* Permissions: the command itself is the row, the risk is said in words. */
+.delegate-inbox__command.delegate-inbox__text {
+  font-family: var(--font-mono);
+  font-size: var(--text-micro);
+}
+.delegate-inbox__what--risk { color: var(--warning); }
+.delegate-inbox__task {
+  margin: 0;
+  overflow: hidden;
+  color: var(--fg-tertiary);
+  font-size: var(--text-mini);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.delegate-inbox__item .delegate-inbox__body.board-markdown:has(pre) {
+  display: block;
+  max-height: 180px;
+  overflow: auto;
+  -webkit-line-clamp: unset;
+}
+
+.delegate-inbox__choices .choice { padding: 5px 8px; font-size: var(--text-mini); gap: 8px; }
+.delegate-inbox__choices .choice__key { width: 16px; height: 16px; }
+.delegate-inbox__choices .choice__description { font-size: var(--text-micro); }

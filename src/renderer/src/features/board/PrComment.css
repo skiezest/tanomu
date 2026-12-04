@@ -1,0 +1,81 @@
+/* A reviewer's comment on the task's PR: a quiet card like a note proposal, its state as a small badge. */
+
+.pr-comment {
+  display: grid;
+  gap: 8px;
+  margin: 12px 0;
+  padding: 12px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  background: var(--bg-input);
+  transition: border-color var(--duration-normal) var(--ease-out), opacity var(--duration-normal) var(--ease-out);
+}
+.pr-comment--asking { border-color: var(--border-default); }
+.pr-comment[data-state='resolved'] { opacity: 0.72; }
+.pr-comment[data-state='resolved']:hover { opacity: 1; }
+
+.pr-comment__head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  font-size: var(--text-small);
+}
+.pr-comment__who {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+  min-width: 0;
+  flex: 1;
+  color: var(--fg-secondary);
+}
+.pr-comment__author { color: var(--fg-primary); font-weight: var(--weight-medium); }
+.pr-comment__on { color: var(--fg-tertiary); }
+.pr-comment__where {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--fg-secondary);
+  font-family: var(--font-mono);
+  font-size: var(--text-mini);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  text-decoration: none;
+  border-radius: var(--radius-xs);
+  transition: color var(--duration-fast) var(--ease-out);
+}
+.pr-comment__where--plain { font-family: var(--font-sans); font-size: var(--text-small); }
+.pr-comment__where:hover { color: var(--fg-primary); text-decoration: underline; text-underline-offset: 3px; }
+.pr-comment__where:focus-visible { outline: none; box-shadow: 0 0 0 1px var(--border-focus); }
+.pr-comment__ref {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  flex: none;
+  color: var(--fg-quaternary);
+  font-family: var(--font-mono);
+  font-size: var(--text-mini);
+}
+
+.pr-comment__body {
+  padding-left: 28px;
+  color: var(--fg-primary);
+  font-size: var(--text-regular);
+}
+
+.pr-comment__reply {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  margin-left: 28px;
+  padding: 6px 8px;
+  border-radius: var(--radius-md);
+  background: var(--bg-island);
+  color: var(--fg-secondary);
+  font-size: var(--text-small);
+  line-height: var(--leading-normal);
+}
+.pr-comment__reply svg { flex: none; color: var(--fg-tertiary); transform: translateY(1px); }
+.pr-comment[data-state='resolved'] .pr-comment__reply svg { color: var(--accent-green); }
+
+.pr-comment__actions { display: flex; align-items: center; gap: 6px; padding-left: 28px; }
+.pr-comment__hint { margin-left: auto; color: var(--fg-quaternary); font-size: var(--text-mini); }

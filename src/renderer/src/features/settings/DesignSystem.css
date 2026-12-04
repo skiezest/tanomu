@@ -1,0 +1,19 @@
+.ds-gallery__section { margin-bottom: 40px; }
+.ds-gallery__heading { display: flex; align-items: baseline; gap: 10px; margin: 0 0 12px; font-size: var(--text-regular); font-weight: var(--weight-medium); }
+.ds-gallery__heading span { color: var(--fg-quaternary); font-size: var(--text-mini); font-weight: var(--weight-normal); }
+.ds-gallery__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+.ds-gallery__swatch { display: flex; flex-direction: column; gap: 8px; }
+.ds-gallery__chip { height: 52px; border-radius: var(--radius-md); box-shadow: inset 0 0 0 1px var(--border-default); }
+.ds-gallery__token { color: var(--fg-secondary); font-family: var(--font-mono); font-size: var(--text-micro); }
+.ds-gallery__panel { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 20px; border-radius: var(--radius-lg); background: var(--bg-raised); box-shadow: 0 0 0 1px var(--border-subtle); }
+.ds-gallery__panel + .ds-gallery__panel { margin-top: 10px; }
+.ds-gallery__type { display: flex; align-items: baseline; gap: 16px; padding: 6px 0; }
+.ds-gallery__type-meta { width: 120px; color: var(--fg-quaternary); font-family: var(--font-mono); font-size: var(--text-micro); flex: none; }
+.ds-gallery__space { display: flex; align-items: center; gap: 12px; height: 22px; }
+.ds-gallery__space-bar { height: 8px; border-radius: 2px; background: var(--fg-tertiary); }
+.ds-gallery__radius { width: 56px; height: 56px; background: var(--bg-active); box-shadow: inset 0 0 0 1px var(--border-strong); }
+.ds-gallery__motion-track { position: relative; flex: 1; height: 28px; border-radius: var(--radius-full); background: var(--bg-input); }
+.ds-gallery__motion-dot { position: absolute; top: 4px; left: 4px; width: 20px; height: 20px; border-radius: 50%; background: var(--fg-primary); }
+.ds-gallery__morph { font-size: var(--text-title-3); font-weight: var(--weight-medium); min-width: 160px; }
+
+.ds-gallery__snippets { display: flex; flex-direction: column; gap: var(--space-6); max-width: 640px; }

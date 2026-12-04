@@ -1,0 +1,31 @@
+.shortcut-settings__row { position: relative; display: flex; align-items: center; gap: var(--space-5); min-height: calc(var(--row-height) + var(--space-2)); padding: var(--space-3) var(--space-4) var(--space-3) var(--space-6); }
+.shortcut-settings__row + .shortcut-settings__row::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: var(--space-6);
+  left: var(--space-6);
+  height: 1px;
+  background: var(--border-subtle);
+}
+.shortcut-settings__title { flex: 1; color: var(--fg-secondary); line-height: var(--leading-tight); text-wrap: pretty; }
+/* The project a "Switch to project N" shortcut goes to today. */
+.shortcut-settings__hint { margin-left: var(--space-4); color: var(--fg-quaternary); }
+.shortcut-settings__binding {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  /* One hit area per row, wide enough for a chord like "G then P". */
+  min-width: calc(2.5 * var(--space-10));
+  height: var(--control-height-sm);
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-sm);
+  transition: background-color var(--duration-instant), box-shadow var(--duration-instant);
+}
+.shortcut-settings__binding:hover { background: var(--bg-hover); }
+.shortcut-settings__binding[data-recording='true'] { box-shadow: inset 0 0 0 1px var(--border-focus); color: var(--fg-tertiary); }
+.shortcut-settings__none { color: var(--fg-quaternary); font-size: var(--text-mini); }
+/* Narrow, a shortcut takes only its keys' width, so the command's name keeps one line. */
+@container settings-content (max-width: 560px) {
+  .shortcut-settings__binding { min-width: 0; }
+}

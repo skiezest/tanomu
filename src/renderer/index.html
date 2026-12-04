@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob: scop-file:; media-src 'self' blob: scop-file:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; connect-src 'self' ws: http://localhost:* scop-file: data: blob:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'" />
+    <title>Tanomu</title>
+  </head>
+  <body>
+    <!-- A blur over a see-through window only adds a blurred copy on top of the sharp page, which still shows
+         through it. Menus end their backdrop-filter with this (--blur-menu): it makes the blurred copy opaque. -->
+    <svg class="ds-backdrop-filters" width="0" height="0" style="position: absolute" aria-hidden="true" focusable="false">
+      <filter id="ds-opaque-backdrop" color-interpolation-filters="sRGB">
+        <feColorMatrix type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 0 1" />
+      </filter>
+    </svg>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

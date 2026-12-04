@@ -1,0 +1,31 @@
+.maps-editor { --maps-prose-size: 15px; --maps-measure: 700px; }
+
+.maps-editor__header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  height: var(--island-header-height);
+  padding: 0 var(--island-corner-inset) 0 var(--space-4);
+  flex: none;
+}
+
+.maps-editor__scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  scroll-padding-bottom: 48px;
+}
+.maps-editor__page {
+  display: flex;
+  flex-direction: column;
+  max-width: calc(var(--maps-measure) + 2 * var(--space-10));
+  min-height: 100%;
+  margin: 0 auto;
+  padding: var(--space-9) var(--space-10) 64px;
+}
+.maps-editor__folder {
+  margin-bottom: var(--space-3);
+  color: var(--fg-quaternary);
+  font-size: var(--text-mini);
+}
+.maps-editor__empty { height: 100%; }

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Embedded into the scop-dictate binary (__TEXT,__info_plist): a command-line tool needs its own usage descriptions, or macOS kills it when it asks for the microphone or speech recognition. -->
+<plist version="1.0">
+<dict>
+  <key>CFBundleIdentifier</key>
+  <string>app.tanomu.desktop.dictate</string>
+  <key>CFBundleName</key>
+  <string>Tanomu Dictation</string>
+  <key>NSMicrophoneUsageDescription</key>
+  <string>Tanomu listens while you dictate a message to your agents.</string>
+  <key>NSSpeechRecognitionUsageDescription</key>
+  <string>Tanomu turns your speech into text on this Mac while you dictate.</string>
+</dict>
+</plist>

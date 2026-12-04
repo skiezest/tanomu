@@ -1,0 +1,105 @@
+/* An agent's proposed note update: a quiet card in the thread, monochrome diff. */
+
+.note-proposal {
+  display: grid;
+  gap: 8px;
+  margin: 12px 0;
+  padding: 12px;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-lg);
+  background: var(--bg-input);
+}
+.note-proposal__head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  font-size: var(--text-small);
+}
+.note-proposal__icon { flex: none; color: var(--fg-tertiary); }
+.note-proposal__title {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  min-width: 0;
+  flex: 1;
+  color: var(--fg-secondary);
+  font-weight: var(--weight-medium);
+}
+.note-proposal__note {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--fg-primary);
+  font-family: var(--font-mono);
+  font-size: var(--text-mini);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  border-radius: var(--radius-xs);
+  transition: color var(--duration-fast) var(--ease-out);
+}
+.note-proposal__note:enabled:hover { text-decoration: underline; text-underline-offset: 3px; }
+.note-proposal__note:focus-visible { outline: none; box-shadow: 0 0 0 1px var(--border-focus); }
+.note-proposal__note:disabled { cursor: default; }
+.note-proposal__map { color: var(--fg-tertiary); font-family: var(--font-sans); }
+.note-proposal__sep { margin: 0 4px; color: var(--fg-quaternary); }
+.note-proposal__reason {
+  margin: 0;
+  color: var(--fg-secondary);
+  font-size: var(--text-small);
+  line-height: var(--leading-normal);
+}
+.note-proposal__actions { display: flex; align-items: center; gap: 6px; }
+.note-proposal__hint { margin-left: auto; color: var(--fg-quaternary); font-size: var(--text-mini); }
+.note-proposal--compact { margin: 0; padding: 10px; }
+.note-proposal--compact .note-proposal__hint { display: none; }
+
+/* Decided: one row, with the diff behind a toggle. */
+.note-proposal-done .note-proposal__note { vertical-align: baseline; }
+.note-proposal-done__toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  margin-left: 8px;
+  color: var(--fg-quaternary);
+  font-size: var(--text-mini);
+  border-radius: var(--radius-xs);
+}
+.note-proposal-done__toggle:hover { color: var(--fg-secondary); }
+.note-proposal-done__toggle svg { transition: transform var(--duration-fast) var(--ease-out); }
+.note-proposal-done__toggle svg.is-open { transform: rotate(90deg); }
+.note-proposal-done__diff { overflow: hidden; padding-left: 30px; }
+.note-proposal-done__diff .note-diff { margin: 4px 0 8px; }
+
+/* ───────── Diff ───────── */
+
+.note-diff {
+  overflow: hidden;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--bg-island-flat);
+  font-family: var(--font-mono);
+  font-size: var(--text-mini);
+  line-height: 18px;
+}
+.note-diff__stats {
+  display: flex;
+  gap: 8px;
+  padding: 4px 10px;
+  border-bottom: 1px solid var(--border-subtle);
+  color: var(--fg-tertiary);
+  font-variant-numeric: tabular-nums;
+}
+.note-diff__body { max-height: 280px; overflow: auto; padding: 4px 0; }
+.note-diff__row { display: flex; padding: 0 10px; color: var(--fg-tertiary); }
+.note-diff__sign { flex: none; width: 14px; color: var(--fg-quaternary); user-select: none; }
+.note-diff__text { min-width: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.note-diff__row[data-op='add'] { background: var(--bg-selected); color: var(--fg-primary); }
+.note-diff__row[data-op='add'] .note-diff__sign { color: var(--fg-secondary); }
+.note-diff__row[data-op='del'] { color: var(--fg-quaternary); }
+.note-diff__row[data-op='del'] .note-diff__text { text-decoration: line-through; text-decoration-color: var(--border-strong); }
+.note-diff__skip,
+.note-diff__more {
+  padding: 2px 10px 2px 24px;
+  color: var(--fg-quaternary);
+  font-family: var(--font-sans);
+}

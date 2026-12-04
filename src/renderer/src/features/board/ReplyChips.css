@@ -1,0 +1,71 @@
+.reply-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.reply-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  height: 28px;
+  padding: 0 6px 0 10px;
+  border-radius: var(--radius-sm);
+    box-shadow: inset 0 0 0 1px var(--border-default);
+  color: var(--fg-primary);
+  font-size: var(--text-mini);
+  font-weight: var(--weight-medium);
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    box-shadow var(--duration-fast) var(--ease-out),
+    transform var(--duration-fast) var(--ease-out);
+}
+.reply-chip:not(:has(.reply-chip__key)) { padding-right: 10px; }
+.reply-chip:has(.reply-chip__icon) { padding-left: 8px; }
+.reply-chip:hover { background: var(--bg-hover); box-shadow: inset 0 0 0 1px var(--border-strong); }
+.reply-chip:focus-visible { outline: none; box-shadow: inset 0 0 0 1px var(--border-focus); }
+.reply-chip:active { background: var(--bg-active); transform: scale(0.97); }
+
+.reply-chip--primary {
+  background: var(--primary-bg);
+  box-shadow: none;
+  color: var(--primary-fg);
+}
+.reply-chip--primary:hover { background: var(--primary-bg-hover); box-shadow: none; }
+.reply-chip--primary:active { background: var(--primary-bg); }
+
+.reply-chip__icon { display: inline-flex; flex: none; color: var(--fg-tertiary); }
+.reply-chip__icon > svg { width: 14px; height: 14px; }
+.reply-chip--primary .reply-chip__icon { color: inherit; opacity: 0.7; }
+
+.reply-chip__label {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* The key that does the same, as a small keycap after the label. */
+.reply-chip__key {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  margin-left: auto;
+  padding: 0 4px;
+  border-radius: 4px;
+  background: var(--bg-active);
+  color: var(--fg-tertiary);
+  font-family: var(--font-sans);
+  font-size: var(--text-micro);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+.reply-chip--primary .reply-chip__key {
+  background: color-mix(in srgb, var(--primary-fg) 14%, transparent);
+  color: inherit;
+  opacity: 0.75;
+}

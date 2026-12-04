@@ -1,0 +1,49 @@
+.crash {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: var(--bg-app-solid);
+  color: var(--fg-primary);
+  font-size: var(--text-small);
+}
+
+.crash__card {
+  width: min(440px, 100%);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.crash__title {
+  margin: 0;
+  font-size: var(--text-large);
+  font-weight: var(--weight-semibold);
+}
+
+.crash__body {
+  margin: 0;
+  color: var(--fg-secondary);
+  line-height: var(--leading-normal);
+}
+
+.crash__detail {
+  margin: 4px 0;
+  padding: 10px 12px;
+  max-height: 140px;
+  overflow: auto;
+  border-radius: var(--radius-sm, 8px);
+  background: var(--bg-input);
+  border: 1px solid var(--border-subtle);
+  color: var(--fg-tertiary);
+  font-family: var(--font-mono);
+  font-size: var(--text-mini);
+  white-space: pre-wrap;
+}
+
+.crash__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}

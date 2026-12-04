@@ -1,0 +1,17 @@
+/* The button under a problem that fixes it, and what it says while it runs and once it worked. */
+.fix {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4);
+  min-height: var(--control-height-sm);
+  color: var(--fg-secondary);
+  font-size: var(--text-mini);
+  line-height: var(--leading-normal);
+}
+
+.fix__check { color: var(--success); }
+
+.fix--done .ds-button { margin-left: var(--space-2); }
+
+.fix__failed { color: var(--danger); }

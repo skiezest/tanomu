@@ -1,0 +1,36 @@
+.maps-view {
+  position: relative;
+  display: flex;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+}
+.maps-view__layout { flex: 1; min-width: 0; height: 100%; }
+.maps-view__content { display: flex; min-width: 0; min-height: 0; }
+.maps-view__content > .maps-view__empty { flex: 1; }
+.maps-view__panels { flex: 1; min-width: 0; height: 100%; }
+/* The sidebar keeps its width while its panel narrows, so it slides out of view instead of reflowing. */
+.maps-view__sidebar { overflow: hidden; }
+
+[data-panel]:has(> .maps-view__sidebar) + .ds-splitter { transition: width var(--duration-normal) var(--ease-out); }
+/* Collapsed, its gap goes too, so the first pane starts where the board's does. Dragging that edge still brings it back. */
+.maps-view[data-sidebar='collapsed'] [data-panel]:has(> .maps-view__sidebar) + .ds-splitter { width: 0; }
+
+.maps-view[data-sliding] .maps-view__layout > [data-panel] {
+  transition: flex-grow var(--duration-normal) var(--ease-out);
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-panel]:has(> .maps-view__sidebar) + .ds-splitter,
+  .maps-view[data-sliding] .maps-view__layout > [data-panel] { transition: none; }
+}
+/* Maps too narrow for the sidebar beside a map open it over the map, from the maps' left edge. */
+.maps-view__sidebar-peek { top: 0; left: 0; width: var(--sidebar-width); }
+.maps-view__sidebar-peek > .sidebar { flex: 1; min-height: 0; min-width: 0; }
+.maps-view__workspace { position: relative; display: flex; flex: 1; min-width: 0; min-height: 0; }
+/* A pane over the editor (ds Peek) is still its own island: it brings its border and corners, the sheet only lifts it. */
+/* Under the editor's tab row, like a task's or a review's panes, so the window's controls and the toggles stay in reach. */
+.maps-view__peek { top: var(--island-header-height); background: none; backdrop-filter: none; overflow: visible; }
+.maps-view__peek > .ds-island { flex: 1; min-height: 0; background: var(--bg-island-solid); }
+/* About the editor's width, so the files stay in view beside it. */
+.maps-view__peek--graph { width: 62%; }

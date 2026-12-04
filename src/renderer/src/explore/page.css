@@ -1,0 +1,40 @@
+/* The page around the explore demos (ExplorePage). */
+body { overflow: auto; }
+
+.xp-capture { width: 960px; }
+
+.xp-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-10);
+  max-width: 960px;
+  margin: 0 auto;
+  padding: var(--space-10) var(--space-8);
+  color: var(--fg-primary);
+  font-family: var(--font-sans);
+}
+
+.xp-page__head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-6); }
+.xp-page__title { font-size: var(--text-title-2); font-weight: var(--weight-semibold); letter-spacing: var(--tracking-title); }
+.xp-page__sub,
+.xp-page__demo-caption { margin-top: var(--space-2); color: var(--fg-tertiary); font-size: var(--text-small); line-height: var(--leading-normal); }
+.xp-page__demo-caption { margin-bottom: var(--space-6); }
+.xp-page__demo-title { font-size: var(--text-large); font-weight: var(--weight-medium); }
+
+.xp-page__theme {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  height: var(--control-height-sm);
+  padding: 0 var(--space-5);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: var(--bg-hover);
+  color: var(--fg-secondary);
+  font: inherit;
+  font-size: var(--text-small);
+  transition: background-color var(--duration-fast) var(--ease-out);
+}
+.xp-page__theme:hover { background: var(--bg-active); }
+.xp-page__theme:focus-visible { outline: 2px solid var(--border-focus); outline-offset: 2px; }
+.xp-page__theme kbd { color: var(--fg-tertiary); font-family: var(--font-sans); font-size: var(--text-micro); }

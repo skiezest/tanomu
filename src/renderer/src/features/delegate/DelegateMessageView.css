@@ -1,0 +1,61 @@
+.delegate-message {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+/* Yours: a quiet bubble on the right. */
+.delegate-message--user {
+  align-items: flex-end;
+  padding-left: 48px;
+}
+.delegate-message__bubble.board-markdown {
+  max-width: 100%;
+  padding: 6px 12px;
+  border-radius: var(--radius-lg);
+  background: var(--bg-active);
+  color: var(--fg-primary);
+}
+
+/* The Delegate's: plain text under a small byline, like a person writing back. */
+.delegate-message__byline {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 20px;
+  min-width: 0;
+}
+.delegate-message__name {
+  color: var(--fg-primary);
+  font-size: var(--text-small);
+  font-weight: var(--weight-medium);
+}
+.delegate-message__time {
+  color: var(--fg-quaternary);
+  font-size: var(--text-mini);
+}
+.delegate-message__activity { flex: 1; color: var(--fg-tertiary); font-size: var(--text-small); }
+
+.delegate-message__body.board-markdown,
+.delegate-message__fix,
+.delegate-message__tickets { margin-left: var(--space-8); }
+/* The button that fixes why the reply couldn't finish (Sign in…), left-aligned under the text. */
+.delegate-message__fix { align-self: flex-start; margin-top: var(--space-1); }
+.delegate-message__body.board-markdown { color: var(--fg-primary); }
+
+.delegate-message__tickets {
+  display: flex;
+  flex-direction: column;
+  margin-top: 2px;
+}
+
+/* A question the Delegate asks with answers to pick from. */
+.delegate-ask {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 2px;
+}
+.delegate-ask__question.board-markdown { color: var(--fg-primary); font-weight: var(--weight-medium); }
+.delegate-ask--settled .delegate-ask__question.board-markdown { color: var(--fg-secondary); font-weight: var(--weight-regular, 400); }

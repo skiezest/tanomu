@@ -1,0 +1,51 @@
+.board-running {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-right: 8px;
+  color: var(--fg-tertiary);
+  font-size: var(--text-mini);
+  font-weight: var(--weight-medium);
+}
+
+/* One scroll area for the whole board, so cards gliding between columns are never clipped. */
+.board-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+.board-columns {
+  display: flex;
+  gap: 8px;
+  min-width: min-content;
+  min-height: 100%;
+  padding: 0 12px;
+}
+
+.board-options {
+  display: flex;
+  flex-direction: column;
+  min-width: 220px;
+  padding: 4px;
+}
+.board-options__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  height: 32px;
+  padding: 0 8px;
+  border-radius: var(--radius-sm);
+  color: var(--fg-secondary);
+  transition: background-color var(--duration-fast) var(--ease-out);
+}
+.board-options__row:hover { background: var(--bg-hover); color: var(--fg-primary); }
+
+/* The empty board is one drop zone: files dropped on it start the first task. */
+.board-empty {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}

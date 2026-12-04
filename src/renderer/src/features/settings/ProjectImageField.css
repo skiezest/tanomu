@@ -1,0 +1,22 @@
+/* The image well: the project's mark at rail size, a button and a drop target. */
+.project-image-field {
+  display: grid;
+  place-items: center;
+  flex: none;
+  border-radius: calc(var(--radius-sm) + 2px);
+  transition:
+    box-shadow var(--duration-instant) var(--ease-out),
+    transform var(--duration-fast) var(--ease-out);
+}
+/* Hover: a soft halo of the hover fill around the mark, no movement. */
+.project-image-field:hover { box-shadow: 0 0 0 var(--space-2) var(--bg-hover); }
+.project-image-field:active { transform: scale(0.94); }
+.project-image-field:focus-visible { outline: 1.5px solid var(--border-focus); outline-offset: 2px; }
+/* A picture held over it: it lifts and rings, saying it will take the drop. */
+.project-image-field[data-dropping] { transform: scale(1.06); outline: 1.5px solid var(--border-focus); outline-offset: 2px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .project-image-field { transition: none; }
+  .project-image-field:active,
+  .project-image-field[data-dropping] { transform: none; }
+}

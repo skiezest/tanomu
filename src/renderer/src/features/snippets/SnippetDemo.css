@@ -1,0 +1,130 @@
+/*
+ * The snippet demo, on the stageshow kit, in the app's own tokens: the stage
+ * follows the app's theme, and the snippet inside is the real one.
+ */
+.snippet-demo {
+  & .ss-stage[data-theme] {
+    --ss-font: var(--font-sans);
+    --ss-mono: var(--font-mono);
+    --ss-canvas: var(--bg-stage);
+    --ss-well: var(--bg-stage);
+    --ss-surface: var(--bg-island-solid);
+    --ss-chrome: var(--bg-island-solid);
+    --ss-raised: var(--bg-raised);
+    --ss-line: var(--border-default);
+    --ss-line-faint: var(--border-subtle);
+    --ss-text-strong: var(--fg-primary);
+    --ss-text: var(--fg-secondary);
+    --ss-text-faint: var(--fg-tertiary);
+    --ss-icon: var(--fg-tertiary);
+    --ss-icon-faint: var(--fg-quaternary);
+    --ss-accent: var(--fg-primary);
+    --ss-radius-window: var(--radius-lg);
+
+    overflow: hidden;
+    border-radius: var(--radius-md);
+    background: var(--bg-stage);
+    font-feature-settings: var(--font-features);
+  }
+
+  /* Inset top and left, off the right; the thread fills it from the bottom up, like the app's. */
+  & .snippet-demo__win {
+    position: absolute;
+    top: var(--space-8);
+    left: var(--space-8);
+    width: 640px;
+    height: 412px;
+    box-shadow: 0 0 0 1px var(--border-default), var(--shadow-md);
+  }
+
+  & .snippet-demo__body {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    background: var(--bg-island-solid);
+  }
+
+  & .snippet-demo__crumbs {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    color: var(--fg-primary);
+    font-size: var(--text-small);
+    font-weight: var(--weight-medium);
+    letter-spacing: var(--tracking-tight);
+  }
+  & .snippet-demo__muted { color: var(--fg-tertiary); font-weight: var(--weight-normal); }
+  & .snippet-demo__sep { color: var(--fg-quaternary); }
+  & .snippet-demo__key { color: var(--fg-tertiary); font-family: var(--font-mono); font-size: var(--text-mini); }
+
+  & .snippet-demo__status {
+    position: absolute;
+    top: calc(-1 * var(--space-9));
+    right: calc(var(--space-8) * 2);
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    height: var(--space-9);
+    color: var(--fg-secondary);
+    font-size: var(--text-mini);
+  }
+
+  /* Newest at the bottom; older entries rise out of the top as the thread grows. */
+  & .snippet-demo__thread {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    justify-content: flex-end;
+    min-height: 0;
+    overflow: hidden;
+    padding: var(--space-6) calc(var(--space-8) * 2 + var(--space-6)) var(--space-8) var(--space-8);
+    /* Older entries fade out under the title bar instead of being cut. */
+    mask-image: linear-gradient(to bottom, transparent, black var(--space-9));
+    transition: opacity var(--duration-normal) var(--ease-out);
+  }
+  & .snippet-demo__thread[data-leaving] { opacity: 0; }
+
+  & .snippet-demo__activity { display: flex; flex-direction: column; gap: var(--space-6); padding: 0 0 var(--space-6) var(--space-1); }
+  & .snippet-demo__line { display: flex; align-items: center; gap: var(--space-6); }
+  & .snippet-demo__dot { flex: none; width: var(--space-4); height: var(--space-4); border-radius: var(--radius-full); box-shadow: inset 0 0 0 1px var(--fg-quaternary); }
+
+  & .snippet-demo__entry { display: flex; gap: var(--space-4); padding-top: var(--space-5); }
+  /* Your answer gets the thread's whisper of tone, as in the app. */
+  & .snippet-demo__entry--you {
+    margin: var(--space-5) calc(-1 * var(--space-5)) 0;
+    padding: var(--space-4) var(--space-5) var(--space-5);
+    border-radius: var(--radius-lg);
+    background: var(--bg-input);
+  }
+  & .snippet-demo__content { display: flex; flex: 1; flex-direction: column; gap: var(--space-2); min-width: 0; }
+  & .snippet-demo__byline { color: var(--fg-primary); font-size: var(--text-small); font-weight: var(--weight-medium); }
+  & .snippet-demo__text { margin: 0; color: var(--fg-primary); font-size: var(--text-small); }
+  & .snippet-demo__text strong { font-weight: var(--weight-semibold); }
+  & .snippet-demo__reply { display: flex; align-items: center; gap: var(--space-3); }
+  & .snippet-demo__snippet { margin-top: var(--space-4); }
+
+  /* The stage's cursor marks what it hovers and presses; show them the way :hover and :active do. */
+  & .snippet-row[data-hover] { background: var(--bg-hover); }
+  & .snippet-row[data-pressed] { background: var(--bg-active); }
+  & .ds-button--danger[data-hover] { background: color-mix(in srgb, var(--danger) 24%, transparent); }
+  & .ds-button[data-pressed] { transform: scale(0.97); }
+
+  & .snippet-demo__rest { position: absolute; right: calc(var(--space-8) * 3); bottom: var(--space-10); width: 1px; height: 1px; }
+}
+
+/*
+ * The kit rolls a host's element rules back to the browser's inside a stage;
+ * the real snippet is built on the app's own (base.css), so they come back
+ * here. One type more than the kit's guard, still below any class rule.
+ */
+:where(.snippet-demo) :is(button, input):not(html):not(body):not(svg) {
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+}
+:where(.snippet-demo) :is(button):not(html):not(body):not(svg) {
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: default;
+}

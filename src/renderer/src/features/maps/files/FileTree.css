@@ -1,0 +1,160 @@
+/* Labels start where the sidebar's other labels do (after an item's padding, icon and gap), so notes line up under Graph. */
+.maps-tree { --tree-indent: 16px; --tree-pad: calc(var(--space-4) * 2 + 14px); display: flex; flex-direction: column; flex: 1; min-height: 0; -webkit-app-region: no-drag; }
+
+/* "Notes" and its actions, like a section heading in a Mac sidebar: the actions sit quiet at its end. */
+.maps-tree__bar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: var(--control-height-sm);
+  padding: 0 var(--space-1) 0 var(--space-4);
+  flex: none;
+}
+.maps-tree__heading {
+  flex: 1;
+  min-width: 0;
+  color: var(--fg-quaternary);
+  font-size: var(--text-mini);
+  font-weight: var(--weight-medium);
+}
+.maps-tree__toolbar { display: flex; align-items: center; gap: 0; flex: none; }
+.maps-tree__toolbar .ds-button { color: var(--fg-quaternary); }
+.maps-tree__toolbar .ds-button:hover,
+.maps-tree__toolbar .ds-button[data-active='true'] { color: var(--fg-primary); }
+
+.maps-tree__list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: var(--space-1) 0 var(--space-4);
+  outline: none;
+}
+.maps-tree__loading { display: grid; place-items: center; padding: var(--space-8); }
+
+.maps-tree__row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: 26px;
+  padding: 0 var(--space-2) 0 calc(var(--tree-pad) + var(--depth) * var(--tree-indent));
+  border-radius: var(--radius-sm);
+  color: var(--fg-secondary);
+  font-size: var(--text-small);
+  outline: none;
+  transition: background-color var(--duration-fast) var(--ease-out), color var(--duration-fast) var(--ease-out);
+}
+.maps-tree__row:hover,
+.maps-tree__row--menu { background: var(--bg-hover); color: var(--fg-primary); }
+.maps-tree__row:focus-visible { box-shadow: inset 0 0 0 1px var(--border-focus); }
+.maps-tree__row--active { color: var(--fg-primary); }
+.maps-tree__row--active:hover { background: transparent; }
+.maps-tree__row > :not(.maps-tree__selection, .maps-tree__guides) { position: relative; }
+
+.maps-tree__selection {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-sm);
+  background: var(--bg-selected);
+}
+
+/* One hairline per ancestor folder, under that folder's chevron. */
+.maps-tree__guides {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(var(--tree-pad) - 10px);
+  width: calc(var(--depth) * var(--tree-indent));
+  background: repeating-linear-gradient(to right, var(--border-subtle) 0 1px, transparent 1px var(--tree-indent));
+  pointer-events: none;
+}
+
+.maps-tree__chevron {
+  width: 12px;
+  height: 12px;
+  flex: none;
+  margin-left: -16px;
+  margin-right: var(--space-1);
+  color: var(--fg-quaternary);
+  transition: transform var(--duration-normal) var(--ease-out);
+}
+.maps-tree__chevron--open { transform: rotate(90deg); }
+
+.maps-tree__label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.maps-tree__label--folder { color: var(--fg-secondary); font-weight: var(--weight-medium); }
+
+/* Backlink counts and the actions button only come out on hover. */
+.maps-tree__count {
+  display: none;
+  flex: none;
+  min-width: 18px;
+  color: var(--fg-quaternary);
+  font-size: var(--text-micro);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.maps-tree__more {
+  display: none;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  flex: none;
+  border-radius: var(--radius-xs);
+  color: var(--fg-tertiary);
+}
+.maps-tree__more svg { width: 14px; height: 14px; }
+.maps-tree__more:hover { background: var(--bg-active); color: var(--fg-primary); }
+.maps-tree__row:hover .maps-tree__count,
+.maps-tree__row--menu .maps-tree__count { display: block; }
+.maps-tree__row:hover .maps-tree__more,
+.maps-tree__row--menu .maps-tree__more { display: grid; }
+
+.maps-tree__rename {
+  flex: 1;
+  min-width: 0;
+  height: 22px;
+  margin: 0 0 0 -4px;
+  padding: 0 4px;
+  border: 0;
+  border-radius: var(--radius-xs);
+  background: var(--bg-input);
+  box-shadow: 0 0 0 1px var(--border-focus);
+  color: var(--fg-primary);
+  outline: none;
+}
+
+.maps-tree__root {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  height: 28px;
+  margin: 0 0 var(--space-3);
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-sm);
+  color: var(--fg-quaternary);
+  font-family: var(--font-mono);
+  font-size: var(--text-micro);
+  flex: none;
+  transition: background-color var(--duration-fast) var(--ease-out), color var(--duration-fast) var(--ease-out);
+}
+.maps-tree__root:hover { background: var(--bg-hover); color: var(--fg-secondary); }
+.maps-tree__root svg { width: 13px; height: 13px; flex: none; }
+.maps-tree__root span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+
+/* Drag and drop: the folder a drop lands in lights up; the root is the whole list. */
+.maps-tree__row[data-drop-target='true'] {
+  background: var(--bg-selected);
+  box-shadow: inset 0 0 0 1px var(--border-focus);
+  color: var(--fg-primary);
+}
+.maps-tree__row[data-dragging='true'] { opacity: 0.45; }
+.maps-tree__list[data-drop-root='true'] {
+  border-radius: var(--radius-md);
+  box-shadow: inset 0 0 0 1px var(--border-focus);
+}

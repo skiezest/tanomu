@@ -1,0 +1,127 @@
+.ds-switch {
+  position: relative;
+  width: 28px;
+  height: 16px;
+  border-radius: var(--radius-full);
+  background: var(--bg-active);
+  box-shadow: inset 0 0 0 1px var(--border-default);
+  transition: background-color var(--duration-normal) var(--ease-out);
+  flex: none;
+}
+.ds-switch[aria-checked='true'] { background: var(--primary-bg); }
+.ds-switch__thumb {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--fg-primary);
+  box-shadow: var(--shadow-sm);
+}
+.ds-switch[aria-checked='true'] .ds-switch__thumb { background: var(--primary-fg); }
+
+.ds-segmented {
+  position: relative;
+  display: inline-flex;
+  padding: 2px;
+  /* The segment sits concentric inside the 2px padding. */
+  border-radius: var(--radius-segmented);
+  background: var(--bg-input);
+  box-shadow: inset 0 0 0 1px var(--border-subtle);
+}
+.ds-segmented__item {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 24px;
+  padding: 0 10px;
+  border-radius: calc(var(--radius-segmented) - 2px);
+  min-width: 0;
+  color: var(--fg-tertiary);
+  font-size: var(--text-mini);
+  font-weight: var(--weight-medium);
+  /* A label stays on one line; squeezed, it ends in an ellipsis rather than wrapping the control taller. */
+  white-space: nowrap;
+  transition:
+    color var(--duration-fast),
+    background-color var(--duration-fast),
+    transform var(--duration-fast) var(--ease-out);
+}
+.ds-segmented__item:hover:not([aria-pressed='true']) { color: var(--fg-secondary); background: var(--bg-hover); }
+/* A small give under the finger, released with a quick spring-like ease. */
+.ds-segmented__item:active { transform: scale(0.96); transition-duration: 60ms; }
+.ds-segmented__item[aria-pressed='true'] { color: var(--fg-primary); }
+.ds-segmented--block { display: flex; width: 100%; }
+/* Icons only: segments as wide as the island header's small controls are tall. */
+.ds-segmented--icons .ds-segmented__item { justify-content: center; width: var(--control-height-sm); padding: 0; }
+.ds-segmented--block .ds-segmented__item { flex: 1; justify-content: center; height: 28px; }
+.ds-segmented__item svg { width: 13px; height: 13px; position: relative; flex: none; }
+.ds-segmented__label { position: relative; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.ds-segmented__count { position: relative; color: var(--fg-quaternary); font-variant-numeric: tabular-nums; }
+.ds-segmented__item[aria-pressed='true'] .ds-segmented__count { color: var(--fg-tertiary); }
+.ds-segmented__count[data-tone='input'],
+.ds-segmented__item[aria-pressed='true'] .ds-segmented__count[data-tone='input'] { color: var(--accent-orange); }
+.ds-segmented__pill {
+  position: absolute;
+  inset: 0;
+  border-radius: calc(var(--radius-segmented) - 2px);
+  background: var(--bg-segment);
+  box-shadow: var(--shadow-inset-top), 0 0 0 0.5px var(--border-strong), var(--shadow-sm);
+}
+
+.ds-spinner {
+  width: var(--spinner-size, 14px);
+  height: var(--spinner-size, 14px);
+  border-radius: 50%;
+  border: 1.5px solid var(--border-strong);
+  border-top-color: var(--fg-primary);
+  animation: ds-spin var(--duration-spin) linear infinite;
+  flex: none;
+}
+
+.ds-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 100%;
+  padding: 32px;
+  text-align: center;
+  color: var(--fg-tertiary);
+}
+.ds-empty__icon { color: var(--fg-quaternary); margin-bottom: 4px; }
+.ds-empty__icon svg { width: 28px; height: 28px; }
+.ds-empty__title { color: var(--fg-primary); font-size: var(--text-regular); font-weight: var(--weight-medium); }
+.ds-empty__body { max-width: 340px; }
+.ds-empty__actions { display: flex; gap: 8px; margin-top: 8px; }
+
+.ds-select {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: var(--control-height-md);
+  min-width: 160px;
+  padding: 0 8px 0 10px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-input);
+  box-shadow: inset 0 0 0 1px var(--border-default);
+  color: var(--fg-primary);
+  font-size: var(--text-small);
+  transition:
+    background-color var(--duration-fast),
+    box-shadow var(--duration-fast),
+    transform var(--duration-instant) var(--ease-out);
+}
+.ds-select:disabled { opacity: var(--opacity-disabled); pointer-events: none; }
+.ds-select:hover:not(:disabled) { background: var(--bg-hover); box-shadow: inset 0 0 0 1px var(--border-strong); }
+/* Gives under the press, like a button. */
+.ds-select:active:not(:disabled) { transform: scale(0.98); }
+@media (prefers-reduced-motion: reduce) {
+  .ds-select:active { transform: none; }
+}
+.ds-select[aria-expanded='true'] { box-shadow: inset 0 0 0 1px var(--border-focus); }
+.ds-select__value { flex: 1; min-width: 0; overflow: hidden; text-align: left; white-space: nowrap; text-overflow: ellipsis; }
+.ds-select__chevron { width: 13px; height: 13px; color: var(--fg-tertiary); }

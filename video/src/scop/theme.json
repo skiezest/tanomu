@@ -1,0 +1,19 @@
+{
+  "name": "scop",
+  "preset": "punchy",
+  "color": {
+    "paper": "#090909", "ink": "#f7f7f7", "muted": "#8e8e8e", "faint": "#474747", "hair": "#222222", "well": "#0f0f0f",
+    "accent": "#4cb782", "onAccent": "#090909",
+    "dark": {"paper": "#090909", "ink": "#f7f7f7", "muted": "#8e8e8e", "faint": "#474747", "hair": "#222222", "well": "#0f0f0f", "accent": "#4cb782", "onAccent": "#090909"}
+  },
+  "font": {
+    "display": {"family": "Inter", "weight": 600, "fallback": "Arial, sans-serif", "src": {"file": "fonts/InterVariable.woff2"}, "licence": "ofl"},
+    "text": {"family": "Inter", "weight": 400, "fallback": "Arial, sans-serif", "src": {"file": "fonts/InterVariable.woff2"}, "licence": "ofl"}
+  },
+  "type": {"caption": {"size": 56, "weight": 600, "leading": 1.1, "tracking": -0.022}},
+  "shape": {"radius": {"panel": 16, "control": 8}},
+  "motion": {
+    "frames": {"wordStagger": 3, "wordSettle": 22, "wordExit": 12},
+    "caption": {"style": "kinetic", "spreadIn": 0.06, "spreadOut": 0.04}
+  }
+}

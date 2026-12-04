@@ -1,0 +1,50 @@
+.dictate-button.ds-button {
+  position: relative;
+  border-radius: var(--radius-full);
+}
+
+/* Live: the mic breathes and a small dot marks the open microphone. Monochrome, like the rest of the chrome. */
+.dictate-button.ds-button[data-status='listening'],
+.dictate-button.ds-button[data-status='starting'] {
+  color: var(--fg-primary);
+  background: var(--bg-active);
+}
+.dictate-button.ds-button[data-status='listening'] svg {
+  animation: dictate-breathe 1.6s var(--ease-in-out) infinite;
+}
+.dictate-button.ds-button[data-status='listening']::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  width: 5px;
+  height: 5px;
+  border-radius: var(--radius-full);
+  background: var(--fg-primary);
+  box-shadow: 0 0 0 1.5px var(--bg-raised);
+}
+.dictate-button.ds-button[data-status='starting'] svg { opacity: 0.5; }
+
+@keyframes dictate-breathe {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.45; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dictate-button.ds-button[data-status='listening'] svg { animation: none; }
+}
+
+.dictate {
+  display: inline-flex;
+  align-items: center;
+}
+.dictate__wave {
+  display: inline-flex;
+  align-items: center;
+  overflow: hidden;
+  color: var(--fg-secondary);
+}
+.dictate__wave .voice-wave {
+  display: block;
+  margin-inline: 6px 4px;
+}

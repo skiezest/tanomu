@@ -1,0 +1,63 @@
+.statuses__row { display: flex; align-items: center; gap: var(--space-4); height: calc(var(--row-height) + var(--space-4)); padding: 0 var(--space-4) 0 var(--space-5); }
+.statuses__item { position: relative; }
+/* Dividers inset to the content, as in every settings card. */
+.statuses__item + .statuses__item::before,
+.statuses__add::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: var(--space-6);
+  left: var(--space-6);
+  height: 1px;
+  background: var(--border-subtle);
+}
+.statuses__name { flex: 1; }
+/* Wide enough for the longest category, "Agent working", so the labels line up in a column. */
+.statuses__category { color: var(--fg-tertiary); font-size: var(--text-mini); width: calc(2 * var(--space-10)); }
+.statuses__actions { display: flex; gap: var(--space-1); opacity: 0; transition: opacity var(--duration-fast); }
+.statuses__row:hover .statuses__actions, .statuses__row:focus-within .statuses__actions { opacity: 1; }
+/* Inset so the + sits in the same column as the status icons above it. */
+.statuses__add { position: relative; display: flex; gap: var(--space-3); padding: var(--space-4) var(--space-4) var(--space-4) var(--space-6); }
+.statuses__instructions-toggle { color: var(--fg-quaternary); opacity: 0; transition: opacity var(--duration-fast), color var(--duration-fast); }
+.statuses__row:hover .statuses__instructions-toggle,
+.statuses__instructions-toggle:focus-visible,
+.statuses__instructions-toggle[data-set='true'],
+.statuses__instructions-toggle[data-open='true'] { opacity: 1; }
+.statuses__instructions-toggle[data-set='true'],
+.statuses__instructions-toggle[data-open='true'] { color: var(--fg-secondary); }
+.statuses__instructions { overflow: hidden; }
+/* Indented past the color button, so the text lines up with the column's name. */
+.statuses__instructions-body { display: flex; flex-direction: column; gap: var(--space-3); padding: 0 var(--space-5) var(--space-5) calc(var(--space-5) + var(--control-height-sm) + var(--space-4)); }
+.statuses__instructions-note { margin: 0; color: var(--fg-tertiary); font-size: var(--text-mini); line-height: var(--leading-normal); }
+
+/* Drag a column by its grip to reorder. */
+.statuses__grip {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: var(--space-6);
+  height: var(--space-8);
+  margin: 0 calc(-1 * var(--space-3)) 0 calc(-1 * var(--space-4));
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-xs);
+  background: none;
+  color: var(--fg-quaternary);
+  cursor: grab;
+  opacity: 0;
+  touch-action: none;
+  transition: opacity var(--duration-fast), color var(--duration-fast);
+}
+.statuses__grip svg { width: var(--space-5); height: var(--space-5); }
+.statuses__row:hover .statuses__grip,
+.statuses__grip:focus-visible,
+.statuses__row--lifted .statuses__grip { opacity: 1; }
+.statuses__grip:hover { color: var(--fg-secondary); }
+.statuses__item[data-dragging='true'] > * { opacity: 0.35; }
+.statuses__row--lifted {
+  border-radius: var(--radius-md);
+  background: var(--bg-raised);
+  box-shadow: 0 0 0 1px var(--border-default), var(--shadow-md);
+  cursor: grabbing;
+}
+.statuses__lifted-icon { display: grid; place-items: center; width: var(--control-height-sm); height: var(--control-height-sm); }

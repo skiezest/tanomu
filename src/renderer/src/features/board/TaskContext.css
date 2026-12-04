@@ -1,0 +1,93 @@
+/* Context: linked notes (read / not read) and other files the agents opened. Quiet, list-like. */
+
+.task-context {
+  margin-top: 28px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border-subtle);
+}
+.task-context__title {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 0 0 8px;
+  color: var(--fg-secondary);
+  font-size: var(--text-small);
+  font-weight: var(--weight-medium);
+}
+.task-context__count { color: var(--fg-quaternary); font-size: var(--text-mini); font-weight: var(--weight-normal); font-variant-numeric: tabular-nums; }
+
+.task-context__group + .task-context__group { margin-top: 10px; }
+.task-context__map {
+  padding: 2px 0;
+  color: var(--fg-tertiary);
+  font-size: var(--text-mini);
+}
+.task-context__empty { color: var(--fg-quaternary); font-size: var(--text-mini); }
+.task-context__list { display: grid; margin: 0 -8px; padding: 0; list-style: none; }
+
+.task-context__note,
+.task-context__file {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  height: 26px;
+  padding: 0 8px;
+  border-radius: var(--radius-sm);
+  color: var(--fg-tertiary);
+  font-size: var(--text-small);
+  text-align: left;
+  transition: background-color var(--duration-fast) var(--ease-out), color var(--duration-fast) var(--ease-out);
+}
+.task-context__note:hover,
+.task-context__file:enabled:hover { background: var(--bg-hover); color: var(--fg-secondary); }
+.task-context__note:focus-visible,
+.task-context__file:focus-visible { outline: none; box-shadow: inset 0 0 0 1px var(--border-focus); }
+.task-context__file:disabled { cursor: default; }
+.task-context__note.is-read { color: var(--fg-primary); }
+
+.task-context__mark {
+  display: grid;
+  place-items: center;
+  width: 14px;
+  height: 14px;
+  flex: none;
+  color: var(--fg-quaternary);
+}
+.task-context__note.is-read .task-context__mark { color: var(--fg-primary); }
+.task-context__name,
+.task-context__path { min-width: 0; flex: 1; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.task-context__path { font-family: var(--font-mono); font-size: var(--text-mini); }
+.task-context__state {
+  flex: none;
+  color: var(--fg-quaternary);
+  font-size: var(--text-mini);
+  font-variant-numeric: tabular-nums;
+  /* The mark already says read or not, and the header counts them: when shows on hover or focus. */
+  opacity: 0;
+  transition: opacity var(--duration-fast) var(--ease-out);
+}
+.task-context__note:hover .task-context__state,
+.task-context__note:focus-visible .task-context__state { opacity: 1; }
+.task-context__file-icon { flex: none; color: var(--fg-quaternary); }
+
+.task-context__more,
+.task-context__toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 24px;
+  padding: 0;
+  color: var(--fg-quaternary);
+  font-size: var(--text-mini);
+  border-radius: var(--radius-xs);
+  transition: color var(--duration-fast) var(--ease-out);
+}
+.task-context__more { margin-left: 22px; }
+.task-context__more:hover,
+.task-context__toggle:hover { color: var(--fg-secondary); }
+.task-context__more:focus-visible,
+.task-context__toggle:focus-visible { outline: none; box-shadow: 0 0 0 1px var(--border-focus); }
+.task-context__chevron { transition: transform var(--duration-fast) var(--ease-out); }
+.task-context__chevron.is-open { transform: rotate(90deg); }
+.task-context__files { padding-top: 2px; }

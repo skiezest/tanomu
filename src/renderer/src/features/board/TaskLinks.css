@@ -1,0 +1,4 @@
+.task-link { flex-wrap: nowrap; gap: var(--space-3); }
+.task-link__key { flex: none; color: var(--fg-tertiary); font-family: var(--font-mono); font-size: var(--text-mini); letter-spacing: 0; }
+.task-link__title { color: var(--fg-secondary); }
+.task-link[data-merged] .task-link__title { color: var(--fg-tertiary); }

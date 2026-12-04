@@ -1,0 +1,5 @@
+/* The panel's window is the island: its page fills it, on the Mac's popover material. */
+.delegate-panel {
+  height: 100%;
+  background: var(--bg-island);
+}

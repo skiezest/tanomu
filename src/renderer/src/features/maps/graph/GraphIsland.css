@@ -1,0 +1,43 @@
+.maps-graph__header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-5);
+  height: var(--island-header-height);
+  padding: 0 var(--island-corner-inset) 0 var(--space-5);
+  flex: none;
+}
+.maps-graph__meta {
+  margin-left: auto;
+  overflow: hidden;
+  color: var(--fg-quaternary);
+  font-size: var(--text-mini);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.maps-graph__stage { position: relative; flex: 1; min-height: 0; }
+
+.maps-graph__controls {
+  position: absolute;
+  right: var(--space-4);
+  bottom: var(--space-4);
+  display: flex;
+  gap: var(--space-1);
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity var(--duration-normal) var(--ease-out), transform var(--duration-normal) var(--ease-out);
+}
+.maps-graph__controls .ds-button { color: var(--fg-tertiary); }
+.maps-graph__stage:hover .maps-graph__controls,
+.maps-graph__controls:focus-within { opacity: 1; transform: none; }
+
+.maps-graph__empty {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--fg-quaternary);
+  font-size: var(--text-small);
+  pointer-events: none;
+}

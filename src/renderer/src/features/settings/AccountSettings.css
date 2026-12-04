@@ -1,0 +1,18 @@
+/* One line tall even while the name is edited: the taller field overflows evenly instead of growing the row. */
+.accounts__label { display: flex; align-items: center; gap: var(--space-4); min-width: 0; height: 1lh; }
+.accounts__icon { flex: none; color: var(--fg-tertiary); }
+.accounts__name { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+/* Renaming in place: the name keeps its type and position (the field's padding sits in the icon's gap), wide enough
+   for "Client work", a little taller than the line it replaces. */
+.settings__row-text .accounts__name-input {
+  width: calc(var(--space-10) * 4);
+  height: calc(1lh + 2 * var(--space-1));
+  margin-left: calc(-1 * var(--space-2));
+  padding: 0 var(--space-2);
+  font: inherit;
+}
+/* Under the last card, like a group footer. */
+.accounts__note { margin: var(--space-4) 0 0; padding: 0 var(--space-6); line-height: var(--leading-normal); text-wrap: pretty; color: var(--fg-tertiary); font-size: var(--text-mini); }
+/* The underline comes from base.css; the link is a step brighter than the note. */
+.accounts__note a { color: var(--fg-secondary); }
+.accounts__note a:hover { color: var(--fg-primary); text-decoration-color: currentColor; }

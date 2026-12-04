@@ -1,0 +1,114 @@
+/* The image viewer: full window, the image on a scrim, a small bar of controls. */
+
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  background: color-mix(in srgb, var(--bg-app-solid) 92%, transparent);
+  backdrop-filter: blur(12px);
+  animation: lightbox-in var(--duration-normal) var(--ease-out);
+}
+@keyframes lightbox-in {
+  from { opacity: 0; }
+}
+
+.lightbox__stage {
+  position: relative;
+  display: grid;
+  flex: 1;
+  place-items: center;
+  min-height: 0;
+  overflow: hidden;
+  padding: 40px 40px 0;
+  cursor: zoom-out;
+  touch-action: none;
+  /* A device sizes itself to fit this box (cqw/cqh), the way an image does with max-width and max-height. */
+  container-type: size;
+}
+.lightbox__subject {
+  cursor: zoom-in;
+  user-select: none;
+  will-change: transform;
+  transition: transform var(--duration-slow) var(--ease-out);
+  animation: lightbox-image-in var(--duration-slow) var(--ease-out);
+}
+.lightbox__subject[data-instant] { transition: none; }
+.lightbox__subject[data-zoomed] { cursor: grab; }
+.lightbox__subject[data-zoomed]:active { cursor: grabbing; }
+.lightbox__image {
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+  border-radius: var(--radius-sm);
+  box-shadow: 0 0 0 1px var(--border-default), var(--shadow-lg);
+  object-fit: contain;
+}
+.lightbox__device { width: min(100cqw, 100cqh * var(--device-fit)); }
+@keyframes lightbox-image-in {
+  from { opacity: 0; scale: 0.97; }
+}
+
+.lightbox__chrome {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-5) var(--space-6) var(--space-6);
+}
+.lightbox__caption {
+  max-width: 640px;
+  margin: 0;
+  color: var(--fg-secondary);
+  font-size: var(--text-small);
+  text-align: center;
+}
+.lightbox__bar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2);
+  border-radius: var(--radius-md);
+  background: var(--bg-overlay);
+  box-shadow: var(--shadow-md);
+}
+.lightbox__count,
+.lightbox__zoom {
+  min-width: 44px;
+  color: var(--fg-secondary);
+  font-size: var(--text-mini);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+.lightbox__zoom {
+  height: 24px;
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-sm);
+  transition: background-color var(--duration-fast) var(--ease-out);
+}
+.lightbox__zoom:hover { background: var(--bg-hover); color: var(--fg-primary); }
+.lightbox__divider {
+  width: 1px;
+  height: 16px;
+  margin: 0 var(--space-2);
+  background: var(--border-default);
+}
+
+/* A video: the player fits the stage at its own shape, as an image does. */
+.lightbox__stage--video { cursor: default; }
+.lightbox__video {
+  width: min(100cqw, 100cqh * var(--video-ratio));
+  max-height: 100cqh;
+  box-shadow: 0 0 0 1px var(--border-default), var(--shadow-lg);
+  animation: lightbox-image-in var(--duration-fast) var(--ease-out);
+}
+.lightbox__name {
+  max-width: 360px;
+  padding: 0 var(--space-3);
+  overflow: hidden;
+  color: var(--fg-secondary);
+  font-size: var(--text-mini);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

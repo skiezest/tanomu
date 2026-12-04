@@ -1,0 +1,63 @@
+/* Icons that come alive (see `play` in icons.tsx). An icon plays once each time an ancestor
+   gains `data-icon-play`: the whole glyph bounces while its strokes arrive one after another,
+   each overshooting and settling, in a little over half a second. With reduced motion it
+   simply appears. */
+.ds-icon--plays { overflow: visible; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .ds-icon--plays {
+    --icon-step: 60ms;
+    --icon-duration: calc(var(--duration-slow) * 1.4);
+  }
+  .ds-icon__part { transform-box: fill-box; }
+  [data-icon-play] .ds-icon--plays {
+    animation: ds-icon-bounce var(--icon-duration) var(--ease-in-out) backwards;
+  }
+  [data-icon-play] .ds-icon__part[data-play] {
+    animation: var(--icon-duration) var(--ease-in-out) calc(var(--step) * var(--icon-step)) backwards;
+  }
+  [data-icon-play] .ds-icon__part[data-play='grow'] {
+    transform-origin: 50% 0%;
+    animation-name: ds-icon-grow;
+  }
+  [data-icon-play] .ds-icon__part[data-play='pop'] {
+    transform-origin: 50% 50%;
+    animation-name: ds-icon-pop;
+  }
+  [data-icon-play] .ds-icon__part[data-play='unroll'] {
+    transform-origin: 50% 0%;
+    animation-name: ds-icon-unroll;
+    animation-timing-function: var(--ease-out);
+  }
+  [data-icon-play] .ds-icon__part[data-play='from-left'] { animation-name: ds-icon-from-left; }
+  [data-icon-play] .ds-icon__part[data-play='from-right'] { animation-name: ds-icon-from-right; }
+}
+
+@keyframes ds-icon-bounce {
+  0% { transform: scale(0.84); animation-timing-function: var(--ease-out); }
+  45% { transform: scale(1.08); }
+}
+@keyframes ds-icon-grow {
+  0% { transform: scaleY(0.25); opacity: 0.3; animation-timing-function: var(--ease-out); }
+  42% { transform: scaleY(1.24); opacity: 1; }
+  72% { transform: scaleY(0.93); }
+}
+@keyframes ds-icon-unroll {
+  0% { transform: scaleY(0.15); opacity: 0.3; }
+  40% { opacity: 1; }
+}
+@keyframes ds-icon-pop {
+  0% { transform: scale(0.35); opacity: 0.3; animation-timing-function: var(--ease-out); }
+  42% { transform: scale(1.26); opacity: 1; }
+  72% { transform: scale(0.92); }
+}
+@keyframes ds-icon-from-left {
+  0% { transform: translateX(-150%); animation-timing-function: var(--ease-out); }
+  42% { transform: translateX(40%); }
+  72% { transform: translateX(-12%); }
+}
+@keyframes ds-icon-from-right {
+  0% { transform: translateX(150%); animation-timing-function: var(--ease-out); }
+  42% { transform: translateX(-40%); }
+  72% { transform: translateX(12%); }
+}

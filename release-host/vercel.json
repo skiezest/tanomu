@@ -1,0 +1,42 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "cleanUrls": true,
+  "redirects": [
+    {
+      "source": "/download",
+      "destination": "https://github.com/skiezest/tanomu/releases/latest/download/Tanomu.dmg",
+      "permanent": false
+    },
+    {
+      "source": "/Tanomu.dmg",
+      "destination": "https://github.com/skiezest/tanomu/releases/latest/download/Tanomu.dmg",
+      "permanent": false
+    },
+    {
+      "source": "/Scop.dmg",
+      "destination": "https://github.com/skiezest/tanomu/releases/latest/download/Tanomu.dmg",
+      "permanent": false
+    },
+    {
+      "source": "/updates/:file",
+      "destination": "https://github.com/skiezest/tanomu/releases/download/feed/:file",
+      "permanent": false
+    },
+    {
+      "source": "/",
+      "destination": "https://www.cucos.zip",
+      "permanent": false
+    }
+  ],
+  "headers": [
+    {
+      "source": "/updates/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-store"
+        }
+      ]
+    }
+  ]
+}

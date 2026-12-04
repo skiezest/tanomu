@@ -1,0 +1,73 @@
+.ds-menu { display: flex; flex-direction: column; min-width: 200px; }
+/* The filter field heads the menu like a toolbar: its hairline runs to the menu's edges. */
+.ds-menu__search {
+  height: var(--control-height-md);
+  margin: 0 calc(-1 * var(--menu-padding)) var(--menu-padding);
+  padding: 0 calc(var(--menu-padding) + var(--space-4));
+  border: 0;
+  border-bottom: 1px solid var(--border-subtle);
+  background: transparent;
+  font-size: var(--text-small);
+}
+.ds-menu__search:focus-visible { outline: none; }
+.ds-menu__search::placeholder { color: var(--fg-quaternary); }
+.ds-menu__list { display: flex; flex-direction: column; max-height: 320px; overflow-y: auto; }
+.ds-menu__item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+  height: var(--control-height-md);
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-menu-item);
+  color: var(--fg-secondary);
+  font-size: var(--text-small);
+  text-align: left;
+}
+.ds-menu__item[data-highlighted='true'] { background: var(--bg-menu-highlight); color: var(--fg-primary); }
+.ds-menu__item svg { width: 14px; height: 14px; flex: none; }
+.ds-menu__label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ds-menu__check { color: var(--fg-primary); }
+.ds-menu__hint { color: var(--fg-quaternary); font-size: var(--text-mini); }
+.ds-menu__empty { padding: var(--space-3) var(--space-4); color: var(--fg-quaternary); }
+.ds-menu__section-label { display: block; padding: var(--space-3) var(--space-4) var(--space-2); color: var(--fg-quaternary); font-size: var(--text-mini); font-weight: var(--weight-medium); }
+/* Inside the list a hairline is inset to the rows' text, as in a Mac menu. */
+.ds-menu__separator { height: 1px; margin: var(--space-2) var(--space-4); background: var(--border-default); }
+
+/* Options with a description: two lines, like Claude's own pickers. Each option is one block, with air between
+   options so a description never reads as the next option's title. */
+.ds-menu:has(.ds-menu__item[data-described]) { width: 312px; }
+.ds-menu__list:has(.ds-menu__item[data-described]) { gap: var(--space-1); }
+.ds-menu__item[data-described] { height: auto; min-height: var(--control-height-md); padding: var(--space-3) var(--space-4); align-items: flex-start; }
+.ds-menu__item[data-described] .ds-menu__check { margin-top: var(--space-1); }
+.ds-menu__text { display: flex; flex: 1; min-width: 0; flex-direction: column; gap: var(--space-1); }
+.ds-menu__item[data-described] .ds-menu__label { color: var(--fg-primary); font-weight: var(--weight-medium); line-height: var(--leading-tight); }
+.ds-menu__description { color: var(--fg-tertiary); font-size: var(--text-mini); line-height: 1.35; white-space: normal; text-wrap: pretty; }
+.ds-menu__item[data-highlighted='true'] .ds-menu__description { color: var(--fg-secondary); }
+.ds-menu__list:focus-visible { outline: none; }
+
+/* The point a right-click menu opens from (ContextMenu.tsx). */
+.ds-context-point { position: fixed; width: 0; height: 0; pointer-events: none; }
+
+/* Dense options (the model menu): one line each, check leading as in a Mac menu, so the trailing
+   edge only ever holds the key. The lead keeps its width when empty, so every label lines up. */
+.ds-menu[data-dense] {
+  /* Where a dense row's label starts: past the item's padding and the check column. Headings and
+     notes in the menu start there too, so everything reads down one edge. */
+  --menu-text-inset: calc(var(--space-4) + var(--space-6) - var(--space-1) + var(--space-4));
+}
+.ds-menu[data-dense] .ds-menu__item { height: var(--control-height-md); }
+/* Room for a picker with two groups (the model menu's models and effort levels) without
+   scrolling, and wide enough that the rows' notes read in full. */
+.ds-menu[data-dense] { min-width: calc(var(--space-9) * 10); }
+.ds-menu[data-dense] .ds-menu__list { max-height: calc(100vh - var(--space-10) * 2); }
+.ds-menu[data-dense] .ds-menu__section-label { padding-inline-start: var(--menu-text-inset); }
+.ds-menu__lead { display: inline-flex; flex: none; align-items: center; justify-content: center; width: var(--space-6); margin-inline-end: calc(-1 * var(--space-1)); }
+.ds-menu__line { display: flex; flex: 1; min-width: 0; align-items: baseline; gap: var(--space-4); }
+.ds-menu__line .ds-menu__label { flex: 0 1 auto; }
+/* contain: the description fills the row but never widens the menu; it is cut off instead. */
+.ds-menu__line .ds-menu__description { flex: 1 1 0; min-width: 0; contain: inline-size; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: var(--leading-tight); }
+.ds-menu[data-dense] .ds-menu__item[data-highlighted='true'] .ds-menu__description { color: var(--fg-secondary); }
+
+/* Tab reaches the options: draw the ring inside them, since the scrolling list clips one outside. */
+.ds-menu__item:focus-visible { outline-offset: calc(-1 * var(--space-1)); }

@@ -1,0 +1,19 @@
+.ds-kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  border-radius: var(--radius-xs);
+  background: var(--bg-active);
+  color: var(--fg-tertiary);
+  font-family: var(--font-sans);
+  font-size: var(--text-micro);
+  font-weight: var(--weight-medium);
+  line-height: 1;
+  letter-spacing: 0;
+  box-shadow: inset 0 -1px 0 var(--border-default);
+}
+.ds-kbd-group { display: inline-flex; align-items: center; gap: 3px; color: var(--fg-quaternary); font-size: var(--text-micro); }

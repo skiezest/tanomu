@@ -1,0 +1,622 @@
+.stage {
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-width: 0;
+  border-left: 1px solid var(--border-subtle);
+}
+
+.stage__bar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  height: 48px;
+  padding: 0 var(--space-5);
+  flex: none;
+}
+.stage__spacer { flex: 1; min-width: 0; }
+
+/* ───────── The way back while you drive ───────── */
+
+/* Quiet, like the bar's other controls: the frame's edge already says it's your turn. */
+.stage-hand-back {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  flex: none;
+  height: var(--control-height-sm);
+  padding: 0 var(--space-2) 0 var(--space-4);
+  border: 0;
+  border-radius: var(--radius-full);
+  background: var(--bg-input);
+  box-shadow: inset 0 0 0 1px var(--border-subtle);
+  color: var(--fg-secondary);
+  font: inherit;
+  font-size: var(--text-mini);
+  font-weight: var(--weight-medium);
+  white-space: nowrap;
+  cursor: default;
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    color var(--duration-fast) var(--ease-out);
+}
+.stage-hand-back:hover { background: var(--bg-hover); color: var(--fg-primary); }
+.stage-hand-back:focus-visible { outline: 2px solid var(--border-focus); outline-offset: 1px; }
+
+/* ───────── The stage itself ───────── */
+
+/* A lit surface the device or window stands on, brighter where it stands. */
+.stage__frame {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  margin: 0 var(--space-5);
+  border-radius: var(--radius-lg);
+  background:
+    radial-gradient(ellipse 70% 55% at 50% 46%, var(--stage-spotlight), transparent 75%),
+    var(--bg-stage);
+  box-shadow: inset 0 0 0 1px var(--border-subtle);
+  overflow: hidden;
+  transition: box-shadow var(--duration-fast) var(--ease-out);
+}
+/* While you drive, the frame says so too: a brighter edge, no colour. */
+.stage__frame--driving { box-shadow: inset 0 0 0 1.5px var(--fg-primary); }
+
+.stage-screen { position: absolute; inset: 0; border-radius: inherit; outline: none; }
+.stage-screen:focus-visible { outline: 2px solid var(--border-focus); outline-offset: -2px; }
+.stage-screen__canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+/* The contact shadow: what makes the device or window stand on the stage rather than float over it. */
+.stage-screen__floor {
+  position: absolute;
+  height: var(--space-7);
+  border-radius: 50%;
+  background: radial-gradient(closest-side, var(--stage-floor), transparent);
+  filter: blur(6px);
+  pointer-events: none;
+}
+
+/* The simulator's device frame: the body under the canvas, the island over it. */
+.stage-screen__device { position: absolute; pointer-events: none; }
+/* A simulator with frames turned off: just the glass. */
+.stage-screen__plain {
+  position: absolute;
+  border-radius: var(--radius-sm);
+  background: var(--device-glass);
+  box-shadow: var(--device-shadow);
+  pointer-events: none;
+}
+
+/* The browser window a page stands in: the body under the page, the edge and the bar over it. */
+.stage-window {
+  position: absolute;
+  border-radius: var(--stage-window-radius);
+  background: var(--stage-window-bg);
+  box-shadow: var(--device-shadow);
+  pointer-events: none;
+}
+.stage-window__chrome {
+  position: absolute;
+  border-radius: var(--stage-window-radius);
+  box-shadow: inset 0 0 0 1px var(--stage-window-border);
+  pointer-events: none;
+}
+.stage-window__bar {
+  display: flex;
+  align-items: center;
+  padding: 0 var(--space-3);
+  border-bottom: 1px solid var(--stage-window-border);
+  pointer-events: auto;
+}
+
+.stage-address {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+  height: calc(var(--control-height-sm) - var(--space-1));
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-sm);
+  background: var(--bg-input);
+  box-shadow: inset 0 0 0 1px var(--border-subtle);
+  color: var(--fg-tertiary);
+  font-size: var(--text-mini);
+  transition: box-shadow var(--duration-fast) var(--ease-out), color var(--duration-fast) var(--ease-out);
+}
+.stage-address:hover { color: var(--fg-secondary); }
+.stage-address:focus-within { box-shadow: inset 0 0 0 1px var(--border-focus); color: var(--fg-primary); }
+.stage-address__icon { flex: none; color: var(--fg-quaternary); }
+.stage-address__input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-overflow: ellipsis;
+  outline: none;
+}
+
+/* What stands on the stage, named underneath it like a product shot. */
+.stage-screen__caption {
+  position: absolute;
+  display: flex;
+  justify-content: center;
+  align-items: baseline;
+  gap: var(--space-3);
+  overflow: hidden;
+  font-size: var(--text-mini);
+  white-space: nowrap;
+  pointer-events: none;
+}
+.stage-screen__caption-name { min-width: 0; overflow: hidden; color: var(--fg-secondary); font-weight: var(--weight-medium); text-overflow: ellipsis; }
+.stage-screen__caption-detail { flex: none; color: var(--fg-quaternary); font-variant-numeric: tabular-nums; }
+
+.stage__empty {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  padding: var(--space-9);
+  color: var(--fg-quaternary);
+  text-align: center;
+}
+.stage__empty-title { margin-top: var(--space-2); color: var(--fg-secondary); font-size: var(--text-small); font-weight: var(--weight-medium); }
+.stage__empty-body { max-width: 300px; font-size: var(--text-mini); line-height: var(--leading-normal); }
+.stage__empty-action { margin-top: var(--space-4); }
+
+/* ───────── The action log ───────── */
+
+.stage__footer {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  height: 44px;
+  /* Leaves room for the Delegate launcher, which floats over the window's bottom-right corner. */
+  padding: 0 var(--launcher-clearance) 0 var(--space-5);
+  flex: none;
+}
+.stage-log {
+  display: flex;
+  align-items: center;
+  gap: var(--space-5);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  list-style: none;
+  mask-image: linear-gradient(to right, #000 80%, transparent);
+}
+.stage-log__item {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--fg-quaternary);
+  font-size: var(--text-mini);
+  white-space: nowrap;
+  transition: color var(--duration-fast) var(--ease-out);
+}
+.stage-log__item svg { flex: none; }
+.stage-log__item[data-newest] { color: var(--fg-secondary); }
+.stage-log__empty { color: var(--fg-tertiary); font-size: var(--text-mini); }
+
+/* ───────── The agent's pointer ───────── */
+
+.stage-pointer-layer { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; pointer-events: none; }
+
+.stage-pointer {
+  --tilt: 0deg;
+  --heading: 0deg;
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  transition: opacity var(--duration-fast) var(--ease-out);
+  will-change: transform;
+}
+.stage-pointer[data-mode='hidden'] { opacity: 0; }
+/* You're driving: it waits, dimmed, where it stopped. */
+.stage-pointer[data-mode='parked'] { opacity: 0.5; }
+
+.stage-pointer__body {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+  rotate: var(--tilt);
+  transition:
+    rotate var(--duration-fast) var(--ease-spring),
+    scale var(--duration-fast) var(--ease-spring);
+}
+/* Anticipation, then squash on the press; the spring back overshoots a touch (follow-through). */
+.stage-pointer[data-surface='browser'][data-phase='wind'] .stage-pointer__body { scale: 0.92; }
+.stage-pointer[data-surface='browser'][data-phase='press'] .stage-pointer__body {
+  scale: 0.8;
+  transition-duration: var(--duration-instant);
+  transition-timing-function: var(--ease-out);
+}
+.stage-pointer__body[data-entrance='land'] { animation: stage-pointer-land var(--duration-fast) var(--ease-out) both; }
+.stage-pointer__body[data-entrance='wake'] { animation: stage-pointer-wake var(--duration-fast) var(--ease-spring) both; }
+@keyframes stage-pointer-land {
+  from { opacity: 0; scale: 1.4; }
+}
+@keyframes stage-pointer-wake {
+  from { scale: 1.25; }
+}
+
+/* The arrow: white with a dark edge, the inverse of the system cursor. Its tip is the point. */
+.stage-pointer__arrow {
+  position: absolute;
+  left: -5px;
+  top: -3.5px;
+  overflow: visible;
+  filter: drop-shadow(0 1px 2px var(--stage-pointer-shadow));
+}
+.stage-pointer__arrow path {
+  fill: var(--stage-pointer-fill);
+  stroke: var(--stage-pointer-edge);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+.stage-pointer__ibeam {
+  position: absolute;
+  left: -12px;
+  top: -12px;
+  overflow: visible;
+  filter: drop-shadow(0 0 1px var(--stage-pointer-fill)) drop-shadow(0 0 1px var(--stage-pointer-fill));
+}
+.stage-pointer__ibeam path {
+  fill: none;
+  stroke: var(--stage-pointer-edge);
+  stroke-width: 1.75;
+  stroke-linecap: round;
+}
+
+/* The fingertip: hovering above the glass it's smaller with its shadow far below; pressed it's full
+   size with the shadow tucked in. On the way it stretches along its path (squash and stretch). */
+.stage-pointer__touch {
+  position: absolute;
+  left: calc(var(--touch-size) / -2);
+  top: calc(var(--touch-size) / -2);
+  width: var(--touch-size);
+  height: var(--touch-size);
+  border-radius: 50%;
+  background: var(--stage-touch);
+  box-shadow:
+    0 0 0 1px var(--stage-touch-edge),
+    0 10px 14px -4px var(--stage-pointer-shadow);
+  scale: 0.72;
+  transition:
+    scale var(--duration-fast) var(--ease-spring),
+    transform var(--duration-fast) var(--ease-spring),
+    box-shadow var(--duration-fast) var(--ease-out),
+    background-color var(--duration-fast) var(--ease-out);
+}
+.stage-pointer[data-phase='wind'] .stage-pointer__touch { scale: 0.64; }
+.stage-pointer[data-phase='travel'] .stage-pointer__touch { transform: rotate(var(--heading)) scale(1.16, 0.86) rotate(calc(-1 * var(--heading))); }
+.stage-pointer[data-phase='press'] .stage-pointer__touch {
+  scale: 1;
+  background: var(--stage-touch-pressed);
+  box-shadow:
+    0 0 0 1px var(--stage-touch-edge),
+    0 1px 2px var(--stage-pointer-shadow);
+  transition-duration: var(--duration-instant);
+  transition-timing-function: var(--ease-out);
+}
+
+/* ───────── Passing effects: keys, typing, page loads, screenshots ───────── */
+
+.stage-fx { position: absolute; pointer-events: none; }
+@keyframes stage-fx-pop {
+  from { opacity: 0; scale: 0.8; }
+}
+@keyframes stage-fx-out {
+  to { opacity: 0; }
+}
+
+/* A key cap beside the pointer (or low on the screen), pressed once, then gone. */
+.stage-fx--keycap { translate: var(--space-4) calc(-1 * var(--space-9)); }
+.stage-fx--keycap:not([data-anchored]) { translate: -50% -50%; }
+.stage-fx__key {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--control-height-sm);
+  height: var(--control-height-sm);
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-sm);
+  background: var(--stage-badge-bg);
+  box-shadow:
+    inset 0 0 0 1px var(--stage-badge-border),
+    0 2px 0 var(--stage-pointer-edge),
+    0 4px 10px var(--stage-pointer-shadow);
+  color: var(--stage-badge-fg);
+  font-family: var(--font-sans);
+  font-size: var(--text-mini);
+  font-weight: var(--weight-medium);
+  white-space: nowrap;
+  animation:
+    stage-fx-pop var(--duration-fast) var(--ease-spring) both,
+    stage-fx-keypress var(--duration-instant) var(--ease-out) var(--duration-fast) 2 alternate,
+    stage-fx-out var(--duration-fast) var(--ease-out) var(--duration-linger) forwards;
+}
+@keyframes stage-fx-keypress {
+  to {
+    translate: 0 2px;
+    box-shadow:
+      inset 0 0 0 1px var(--stage-badge-border),
+      0 0 0 var(--stage-pointer-edge),
+      0 2px 4px var(--stage-pointer-shadow);
+  }
+}
+
+/* What was typed, in a bubble that grows out of the pointer and types itself out. */
+.stage-fx--bubble { translate: var(--space-4) calc(-1 * var(--space-9) - var(--space-2)); }
+.stage-fx--bubble:not([data-anchored]) { translate: -50% -50%; }
+.stage-fx__bubble {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  height: var(--control-height-md);
+  padding: 0 var(--space-5) 0 var(--space-4);
+  border-radius: var(--radius-full);
+  background: var(--stage-badge-bg);
+  box-shadow:
+    inset 0 0 0 1px var(--stage-badge-border),
+    0 4px 12px var(--stage-pointer-shadow);
+  color: var(--stage-badge-fg);
+  font-size: var(--text-mini);
+  white-space: nowrap;
+  transform-origin: 0 100%;
+  animation:
+    stage-fx-pop var(--duration-fast) var(--ease-spring) both,
+    stage-fx-out var(--duration-fast) var(--ease-out) var(--duration-linger) forwards;
+}
+.stage-fx__bubble svg { flex: none; opacity: 0.7; }
+
+/* A page load: a line sweeps along the window bar's lower edge. */
+.stage-fx--sweep { height: 2px; translate: 0 -2px; }
+.stage-fx--sweep::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-full);
+  background: var(--fg-primary);
+  transform-origin: 0 50%;
+  animation:
+    stage-fx-sweep var(--duration-beat) var(--ease-out) both,
+    stage-fx-out var(--duration-fast) var(--ease-out) var(--duration-beat) forwards;
+}
+@keyframes stage-fx-sweep {
+  from { scale: 0 1; }
+}
+
+/* A screenshot: a shutter flash, and viewfinder corners that close in on the screen. */
+.stage-fx--shutter { border-radius: var(--fx-radius, 0); overflow: hidden; }
+.stage-fx__flash {
+  position: absolute;
+  inset: 0;
+  background: var(--stage-flash);
+  opacity: 0;
+  animation: stage-fx-flash var(--duration-beat) var(--ease-out);
+}
+@keyframes stage-fx-flash {
+  from { opacity: 0.9; }
+}
+.stage-fx__corner {
+  --out: var(--space-4);
+  position: absolute;
+  width: var(--space-6);
+  height: var(--space-6);
+  border: 2px solid var(--stage-marker);
+  filter: drop-shadow(0 0 1px var(--stage-marker-halo));
+  animation:
+    stage-fx-frame var(--duration-fast) var(--ease-spring) both,
+    stage-fx-out var(--duration-fast) var(--ease-out) var(--duration-slow) forwards;
+}
+.stage-fx__corner[data-corner='tl'] { left: var(--fx-inset); top: var(--fx-inset); border-right: 0; border-bottom: 0; border-top-left-radius: var(--radius-sm); --ox: -1; --oy: -1; }
+.stage-fx__corner[data-corner='tr'] { right: var(--fx-inset); top: var(--fx-inset); border-left: 0; border-bottom: 0; border-top-right-radius: var(--radius-sm); --ox: 1; --oy: -1; }
+.stage-fx__corner[data-corner='bl'] { left: var(--fx-inset); bottom: var(--fx-inset); border-right: 0; border-top: 0; border-bottom-left-radius: var(--radius-sm); --ox: -1; --oy: 1; }
+.stage-fx__corner[data-corner='br'] { right: var(--fx-inset); bottom: var(--fx-inset); border-left: 0; border-top: 0; border-bottom-right-radius: var(--radius-sm); --ox: 1; --oy: 1; }
+@keyframes stage-fx-frame {
+  from { opacity: 0; translate: calc(var(--ox) * var(--out)) calc(var(--oy) * var(--out)); }
+}
+
+/* ───────── Marks the agent leaves ───────── */
+
+.stage-markers { position: absolute; inset: 0; pointer-events: none; }
+.stage-markers__lines { position: absolute; inset: 0; overflow: visible; }
+/* The pointer's path, retraced as faint arcs between steps. */
+.stage-markers__path {
+  fill: none;
+  stroke: var(--stage-marker);
+  stroke-width: 1.25;
+  stroke-dasharray: 2 5;
+  stroke-linecap: round;
+  stroke-opacity: 0.55;
+  filter: drop-shadow(0 0 1px var(--stage-marker-halo));
+  animation: stage-marker-fade var(--stage-marker-life) linear forwards;
+}
+
+/* A swipe: a soft stroke that draws along with the finger's drag, then an arrowhead where it ended. */
+.stage-swipe { animation: stage-marker-fade var(--stage-marker-life) linear forwards; }
+.stage-swipe line,
+.stage-swipe path { fill: none; stroke: var(--stage-marker); stroke-linecap: round; stroke-linejoin: round; }
+.stage-swipe__glow { stroke-width: 12; stroke-opacity: 0.22; }
+.stage-swipe__core,
+.stage-swipe__head { stroke-width: 2.5; filter: drop-shadow(0 0 2px var(--stage-marker-halo)); }
+.stage-swipe[data-play] .stage-swipe__glow,
+.stage-swipe[data-play] .stage-swipe__core {
+  stroke-dasharray: var(--length) var(--length);
+  animation: stage-swipe-draw var(--drag) var(--ease-in-out) both;
+}
+.stage-swipe[data-play] .stage-swipe__head { animation: stage-fx-appear var(--duration-instant) var(--ease-out) var(--drag) both; }
+@keyframes stage-swipe-draw {
+  from { stroke-dashoffset: var(--length); }
+  to { stroke-dashoffset: 0; }
+}
+@keyframes stage-fx-appear {
+  from { opacity: 0; }
+}
+
+.stage-marker {
+  position: absolute;
+  width: 0;
+  height: 0;
+  animation: stage-marker-fade var(--stage-marker-life) linear forwards;
+}
+.stage-marker__body { position: absolute; left: 0; top: 0; }
+
+/* A tap or click: where it landed, with a ripple the moment it does. */
+.stage-marker__dot {
+  position: absolute;
+  left: -4px;
+  top: -4px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--stage-marker);
+  box-shadow:
+    0 0 0 1px var(--stage-marker-halo),
+    0 0 0 5px color-mix(in srgb, var(--stage-marker) 24%, transparent);
+}
+.stage-marker[data-newest] .stage-marker__dot {
+  box-shadow:
+    0 0 0 1px var(--stage-marker-halo),
+    0 0 0 7px color-mix(in srgb, var(--stage-marker) 30%, transparent),
+    0 0 0 8px var(--stage-marker-halo);
+}
+.stage-marker[data-play] .stage-marker__dot { animation: stage-mark-in var(--duration-fast) var(--ease-out) both; }
+.stage-marker__ripple {
+  position: absolute;
+  left: -11px;
+  top: -11px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 2px solid var(--stage-marker);
+  box-shadow: 0 0 0 1px var(--stage-marker-halo);
+  opacity: 0;
+  animation: stage-mark-ripple var(--duration-beat) var(--ease-out);
+}
+@keyframes stage-mark-in {
+  from { opacity: 0; scale: 2; }
+}
+@keyframes stage-mark-ripple {
+  from { opacity: 0.9; scale: 0.5; }
+  to { opacity: 0; scale: 2.4; }
+}
+
+/* Yours: a hollow, dashed ring, so it never reads as the agent's. */
+.stage-marker[data-by='user'] .stage-marker__dot {
+  left: -7px;
+  top: -7px;
+  width: 14px;
+  height: 14px;
+  border: 1.5px dashed var(--stage-marker);
+  background: none;
+  box-shadow: 0 0 0 1px var(--stage-marker-halo), inset 0 0 0 1px var(--stage-marker-halo);
+}
+
+/* A long press: a thick ring that closes around the point while it's held. */
+.stage-marker__hold {
+  position: absolute;
+  left: -16px;
+  top: -16px;
+  overflow: visible;
+  rotate: -90deg;
+  filter: drop-shadow(0 0 1px var(--stage-marker-halo));
+}
+.stage-marker__hold circle {
+  fill: none;
+  stroke: var(--stage-marker);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-dasharray: 1 1;
+}
+.stage-marker[data-play] .stage-marker__hold circle { animation: stage-mark-hold var(--duration-fast) var(--ease-in-out) var(--duration-instant) both; }
+@keyframes stage-mark-hold {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+
+/* A scroll: a capsule with the way the page went, just left of the point so the pointer doesn't cover it. */
+.stage-marker__scroll {
+  position: absolute;
+  left: calc(-9px - var(--space-6));
+  top: -13px;
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 26px;
+  border-radius: var(--radius-full);
+  background: color-mix(in srgb, var(--stage-marker) 88%, transparent);
+  box-shadow: 0 0 0 1px var(--stage-marker-halo), 0 2px 6px var(--stage-pointer-shadow);
+  rotate: var(--turn);
+}
+.stage-marker__scroll path { fill: none; stroke: var(--stage-pointer-edge); stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+.stage-marker[data-play] .stage-marker__scroll { animation: stage-fx-pop var(--duration-fast) var(--ease-spring) both; }
+.stage-marker[data-play] .stage-marker__scroll svg { animation: stage-mark-nudge var(--duration-fast) var(--ease-out) var(--duration-fast) 2 alternate; }
+@keyframes stage-mark-nudge {
+  to { translate: 0 3px; }
+}
+
+/* Typing: a caret where it typed, and the words, typing themselves out. */
+.stage-marker[data-kind='type'] .stage-marker__dot {
+  left: -1px;
+  top: -9px;
+  width: 2px;
+  height: 18px;
+  border-radius: var(--radius-full);
+  box-shadow: 0 0 0 1px var(--stage-marker-halo);
+}
+.stage-marker__label {
+  position: absolute;
+  left: var(--space-4);
+  top: calc(var(--space-8) / -2);
+  display: inline-flex;
+  align-items: center;
+  height: var(--space-8);
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-sm);
+  background: var(--stage-badge-bg);
+  box-shadow: inset 0 0 0 1px var(--stage-badge-border), 0 2px 8px var(--stage-pointer-shadow);
+  color: var(--stage-badge-fg);
+  font-size: var(--text-micro);
+  white-space: nowrap;
+  transform-origin: 0 50%;
+}
+.stage-marker[data-play] .stage-marker__label { animation: stage-fx-pop var(--duration-fast) var(--ease-spring) both; }
+
+.stage-typed { display: inline-grid; }
+.stage-typed > * { grid-area: 1 / 1; }
+.stage-typed__full { visibility: hidden; padding-right: 3px; }
+.stage-typed__caret {
+  display: inline-block;
+  width: 1.5px;
+  height: 1em;
+  margin-left: 1px;
+  vertical-align: -0.15em;
+  background: currentColor;
+  opacity: 0.7;
+}
+
+@keyframes stage-marker-fade {
+  0%, 70% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stage-marker__ripple,
+  .stage-fx__flash { animation: none; }
+  .stage-marker__ripple,
+  .stage-fx__flash { display: none; }
+}

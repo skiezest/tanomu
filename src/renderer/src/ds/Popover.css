@@ -1,0 +1,13 @@
+.ds-popover {
+  position: fixed;
+  z-index: 50;
+  min-width: 180px;
+  max-width: 360px;
+  padding: var(--menu-padding);
+  border-radius: var(--radius-menu);
+  background: var(--bg-menu);
+  box-shadow: var(--shadow-menu);
+  -webkit-backdrop-filter: var(--blur-menu);
+  backdrop-filter: var(--blur-menu);
+  transform-origin: var(--popover-origin, top left);
+}

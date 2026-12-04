@@ -1,0 +1,2 @@
+/* In a header, the labelled Stop keeps a little air from the button beside it (the actions sit 2px apart for icons). */
+.ds-island__actions .stop-agent--label { margin-right: var(--space-2); }

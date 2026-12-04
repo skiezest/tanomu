@@ -1,0 +1,30 @@
+/*
+ * Everything that changes when the name, domain or release changes lives here.
+ * The page reads it on load; nothing else in site/ names the product.
+ * The mark (#mark in index.html, and favicon.svg) is the current app icon: swap it with the name.
+ */
+window.SITE = {
+  name: 'Tanomu',
+  tagline: 'Teach your agents. See what they know.',
+  // The headline on the page, one line each: the lead bright, the tail quiet.
+  taglineLead: 'Teach your agents.',
+  taglineTail: 'See what they know.',
+  closing: 'Ready to teach your agents?',
+  description:
+    'A Mac app for the skills your coding agents read: plain .md files you write, link to each other and see as a graph, starting from the skills already in your repo.',
+  domain: 'tanomu.app', // not bought yet (see knowledge/concepts/shipping.md)
+
+  // The newest signed, notarized dmg: scop.cucos.zip (Vercel, release-host/) redirects to it on
+  // GitHub Releases. The same link stays right for every release (RELEASING.md).
+  downloadUrl: 'https://scop.cucos.zip/download',
+  requirements: 'macOS 14 or later · Apple silicon or Intel',
+
+  // The source, public (FSL-1.1-MIT): linked from the nav and the footer.
+  githubUrl: 'https://github.com/skiezest/tanomu',
+
+  // Footer links. Placeholders until the pages and the account exist.
+  copyright: '© 2026 Alex Cucos',
+  termsUrl: '#terms-placeholder',
+  privacyUrl: '#privacy-placeholder',
+  xUrl: '#x-placeholder',
+}

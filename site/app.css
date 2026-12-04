@@ -1,0 +1,503 @@
+/*
+ * The app preview: Tanomu's maps (the sidebar of notes, the note editor, the tree and graph),
+ * styled after the app's own components (TopBar.css, ProjectSwitcher, maps.css, GraphIsland, Controls.css)
+ * at the same sizes.
+ */
+
+/* The window: the top bar across it, the maps sidebar on its glass, then the note and the graph in
+   islands. Its own background is liquid glass over the page's light, as in the app. The sidebar and
+   the graph fold to nothing (their columns include the 8px gap before or after them). */
+.window {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--side-col) minmax(0, 1fr) var(--graph-col);
+  grid-template-rows: var(--titlebar-height) minmax(0, 1fr);
+  --side-col: 176px;
+  --graph-col: 41%;
+  transition: grid-template-columns var(--duration-slow) var(--ease-out);
+  /* As wide as the stage, short of the page's edge, so all three panes are in view; on a small
+     screen it keeps its minimum and runs off the page. */
+  width: clamp(820px, calc(100% - 32px), 1180px);
+  height: clamp(540px, calc(100svh - 190px), 720px);
+  padding: 0 var(--window-inset) var(--window-inset);
+  border-radius: var(--window-radius);
+  background: var(--glass-tint);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  box-shadow: 0 40px 120px #00000099, 0 0 0 0.5px #00000080;
+  color: var(--fg-primary);
+  font-size: var(--text-small);
+  user-select: none;
+  -webkit-user-select: none;
+  overflow: hidden;
+}
+/* The glass's lit rim: a 1px ring masked out of a gradient, so it brightens where light hits. */
+.window::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  padding: 1px;
+  border-radius: inherit;
+  background: var(--glass-rim);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  pointer-events: none;
+}
+.window svg.i {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: none;
+}
+
+/* ── Top bar (TopBar.css) ────────────────────────────── */
+.tb {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  padding: 0 var(--island-corner-inset) 0 var(--traffic-lights-start);
+}
+.tb-lights {
+  display: flex;
+  gap: var(--space-4);
+}
+.tb-lights i {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #ffffff26;
+  box-shadow: inset 0 0 0 0.5px #ffffff14;
+}
+.window:hover .tb-lights i:nth-child(1) { background: #ff5f57; }
+.window:hover .tb-lights i:nth-child(2) { background: #febc2e; }
+.window:hover .tb-lights i:nth-child(3) { background: #28c840; }
+/* Back's arrow one --topbar-gap past the lights, as in the app. */
+.tb-history {
+  display: flex;
+  gap: var(--space-1);
+  margin-left: calc(var(--traffic-lights-end) - var(--traffic-lights-start) - 3 * 12px - 2 * var(--space-4) + var(--topbar-gap) - var(--topbar-glyph-inset));
+}
+.tb-spacer { flex: 1; }
+.tb-icon {
+  display: grid;
+  place-items: center;
+  width: var(--control-height-sm);
+  height: var(--control-height-sm);
+  border-radius: var(--radius-sm);
+  color: var(--fg-tertiary);
+  transition: background-color var(--duration-fast) var(--ease-out), color var(--duration-fast) var(--ease-out);
+}
+.tb-icon:hover:not(:disabled) { background: var(--bg-hover); color: var(--fg-primary); }
+.tb-icon:disabled { color: var(--fg-quaternary); cursor: default; }
+
+/* Segmented control (Controls.css): the pill slides under the pressed item. */
+.seg {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  padding: var(--space-1);
+  border-radius: var(--radius-segmented);
+  background: var(--bg-input);
+  box-shadow: inset 0 0 0 1px var(--border-subtle);
+}
+.seg-pill {
+  position: absolute;
+  top: var(--space-1);
+  bottom: var(--space-1);
+  left: var(--space-1);
+  border-radius: calc(var(--radius-segmented) - var(--space-1));
+  background: var(--bg-segment);
+  box-shadow: var(--shadow-inset-top), 0 0 0 0.5px var(--border-strong), var(--shadow-sm);
+  transition: transform var(--duration-fast) var(--ease-out), width var(--duration-fast) var(--ease-out);
+}
+.seg-item {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  height: 24px;
+  padding: 0 10px;
+  border-radius: calc(var(--radius-segmented) - var(--space-1));
+  color: var(--fg-tertiary);
+  font-size: var(--text-mini);
+  font-weight: var(--weight-medium);
+  white-space: nowrap;
+  transition: color var(--duration-fast), transform var(--duration-fast) var(--ease-out);
+}
+.seg-item svg.i { width: 13px; height: 13px; }
+.seg-item:hover:not([aria-pressed='true']) { color: var(--fg-secondary); }
+.seg-item:active { transform: scale(0.96); transition-duration: 60ms; }
+.seg-item[aria-pressed='true'] { color: var(--fg-primary); }
+
+/* The app's icons keep a 1.25px stroke at these sizes, whatever the box (iconFit.ts). */
+.window svg.i path { vector-effect: non-scaling-stroke; stroke-width: 1.25px; }
+
+.window[data-side='false'] { --side-col: 0px; }
+.window[data-graph='false'] { --graph-col: 0px; }
+
+.tb-icon[aria-pressed='true'] { color: var(--fg-secondary); }
+
+/* ── Project switcher (ProjectSwitcher): the project's mark, its name, a chevron; a menu below ── */
+.switcher { position: relative; margin-left: var(--space-4); }
+.switcher-button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  height: var(--control-height-sm);
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-sm);
+  color: var(--fg-primary);
+  font-weight: var(--weight-medium);
+  transition: background-color var(--duration-fast) var(--ease-out);
+}
+.switcher-button:hover,
+.switcher-button[aria-expanded='true'] { background: var(--bg-hover); }
+.switcher-button svg.i { width: 12px; height: 12px; color: var(--fg-tertiary); }
+.switcher + .tb-icon { margin-left: var(--space-1); }
+.pmark {
+  display: grid;
+  place-items: center;
+  width: var(--project-mark-sm);
+  height: var(--project-mark-sm);
+  border-radius: var(--radius-xs);
+  background: var(--fg-primary);
+  color: var(--fg-inverse);
+  font-size: 9px;
+  font-weight: var(--weight-semibold);
+  flex: none;
+}
+.switcher-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  width: 232px;
+  padding: var(--space-2);
+  border-radius: 12px;
+  background: var(--bg-overlay);
+  -webkit-backdrop-filter: blur(20px) saturate(1.6);
+  backdrop-filter: blur(20px) saturate(1.6);
+  box-shadow: var(--shadow-lg), var(--shadow-inset-top);
+  transform-origin: 12px 0;
+  animation: menu-in var(--duration-fast) var(--ease-out);
+}
+.switcher-menu[hidden] { display: none; }
+@keyframes menu-in {
+  from { opacity: 0; transform: scale(0.97) translateY(-2px); }
+}
+.menu-search {
+  display: flex;
+  align-items: center;
+  height: 30px;
+  margin-bottom: var(--space-2);
+  padding: 0 var(--space-4);
+  border-bottom: 1px solid var(--border-subtle);
+  color: var(--fg-quaternary);
+}
+.menu-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  height: 30px;
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-sm);
+  color: var(--fg-primary);
+  text-align: left;
+}
+.menu-item > span:not(.pmark):not(.menu-check) { flex: 1; }
+button.menu-item:hover { background: var(--bg-hover); }
+.menu-item svg.i { width: 14px; height: 14px; color: var(--fg-tertiary); }
+.menu-check { display: grid; place-items: center; width: 14px; }
+.menu-check svg.i { color: var(--fg-primary); }
+.menu-quiet { color: var(--fg-secondary); cursor: default; }
+.menu-item kbd {
+  display: grid;
+  place-items: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  border-radius: var(--radius-xs);
+  background: var(--bg-active);
+  color: var(--fg-tertiary);
+  font: inherit;
+  font-size: var(--text-micro);
+}
+.menu-item kbd + kbd { margin-left: -4px; }
+.switcher-menu hr { width: 100%; height: 1px; margin: var(--space-2) 0; border: 0; background: var(--border-subtle); }
+
+/* ── Sidebar: the open map and its notes (maps.css), on the window's glass ── */
+.side {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 0 calc(var(--space-3) + 8px) 0 var(--space-1);
+  overflow: hidden;
+  color: var(--fg-secondary);
+  white-space: nowrap;
+}
+.side-enter > * { animation: side-in var(--duration-normal) var(--ease-out) both; }
+@keyframes side-in {
+  from { opacity: 0; transform: translateX(-4px); }
+}
+.side-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  height: 30px;
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-sm);
+  color: var(--fg-primary);
+  font-weight: var(--weight-medium);
+  text-align: left;
+  flex: none;
+}
+.side-back:hover { background: var(--bg-hover); }
+.side-head svg.i { width: 13px; height: 13px; color: var(--fg-tertiary); }
+.side-title { overflow: hidden; text-overflow: ellipsis; }
+.notes-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 30px;
+  margin-top: var(--space-2);
+  padding: 0 var(--space-3) 0 10px;
+  color: var(--fg-quaternary);
+  font-size: var(--text-mini);
+  font-weight: var(--weight-medium);
+}
+.notes-tools { display: flex; gap: 10px; color: var(--fg-quaternary); }
+.notes-tools svg.i { width: 12px; height: 12px; }
+.rows { display: flex; flex-direction: column; gap: 1px; padding: var(--space-1) 0 var(--space-4); }
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  height: 26px;
+  padding: 0 var(--space-4) 0 26px;
+  border-radius: var(--radius-sm);
+  color: var(--fg-secondary);
+  text-align: left;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: background-color var(--duration-fast) var(--ease-out), color var(--duration-fast) var(--ease-out);
+}
+.row:hover, .row[data-lit='true'] { background: var(--bg-hover); color: var(--fg-primary); }
+.row[aria-current='true'] { background: var(--bg-active); color: var(--fg-primary); }
+.row-map, .row-quiet { padding-left: 10px; }
+.row-map > span:first-of-type { flex: 1; overflow: hidden; text-overflow: ellipsis; }
+.row svg.i { width: 13px; height: 13px; color: var(--fg-tertiary); }
+.row-count { color: var(--fg-quaternary); font-size: var(--text-mini); font-variant-numeric: tabular-nums; }
+.row-quiet { color: var(--fg-tertiary); cursor: default; }
+.row-quiet:hover { background: none; color: var(--fg-tertiary); }
+
+/* ── Islands ─────────────────────────────────────────── */
+.island {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  border-radius: var(--radius-island);
+  background: var(--bg-island);
+  box-shadow: 0 0 0 1px var(--border-subtle), var(--shadow-inset-top);
+  overflow: hidden;
+}
+.header-spacer { flex: 1; }
+.crumb-meta { color: var(--fg-quaternary); font-size: var(--text-mini); white-space: nowrap; }
+
+/* ── The note (maps-editor): tabs, the title, the note as read, its linked mentions ── */
+.tabs {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  height: var(--island-header-height);
+  padding: 0 var(--space-3) 0 var(--space-4);
+  flex: none;
+}
+.tab {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: 28px;
+  padding: 0 var(--space-2) 0 var(--space-5);
+  border-radius: var(--radius-sm);
+  color: var(--fg-tertiary);
+  cursor: default;
+  white-space: nowrap;
+  transition: background-color var(--duration-fast) var(--ease-out), color var(--duration-fast) var(--ease-out);
+}
+.tab:hover { color: var(--fg-secondary); }
+.tab[aria-selected='true'] { background: var(--bg-active); color: var(--fg-primary); }
+.tab-close {
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: var(--radius-xs);
+  color: var(--fg-quaternary);
+  opacity: 0;
+  transition: opacity var(--duration-fast) var(--ease-out), background-color var(--duration-fast) var(--ease-out);
+}
+.tab-close svg.i { width: 11px; height: 11px; }
+.tab:hover .tab-close, .tab[aria-selected='true'] .tab-close { opacity: 1; }
+.tab-close:hover { background: var(--bg-hover); color: var(--fg-primary); }
+.tab-new { display: grid; place-items: center; width: 24px; height: 24px; color: var(--fg-quaternary); }
+.tab-new svg.i { width: 13px; height: 13px; }
+
+.note { display: flex; flex-direction: column; flex: 1; min-height: 0; padding: 22px 28px 0; }
+.note-enter .note-scroll { animation: note-in var(--duration-normal) var(--ease-out); }
+@keyframes note-in {
+  from { opacity: 0; transform: translateY(3px); }
+}
+.note-scroll { flex: 1; min-height: 0; overflow: hidden; }
+.note-title { margin: 0 0 14px; font-size: 24px; font-weight: var(--weight-semibold); letter-spacing: -0.02em; line-height: 1.25; }
+.note-body { color: var(--fg-primary); font-size: var(--text-regular); line-height: 1.65; user-select: text; -webkit-user-select: text; }
+.note-body h2 { margin: 0 0 10px; font-size: 18px; font-weight: var(--weight-semibold); letter-spacing: -0.015em; }
+.note-body p { margin: 0 0 10px; color: var(--fg-secondary); }
+.note-body ul, .note-body ol { margin: 0 0 10px; padding-left: 20px; color: var(--fg-secondary); }
+.note-body li { padding-left: 2px; }
+.note-body li::marker { color: var(--fg-quaternary); }
+.note-body strong { color: var(--fg-primary); font-weight: var(--weight-semibold); }
+.note-body code {
+  padding: 1px 5px;
+  border-radius: var(--radius-xs);
+  background: var(--bg-active);
+  color: var(--fg-primary);
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+/* A link to another note, underlined as in the editor. */
+.wl {
+  color: var(--fg-primary);
+  text-decoration: underline;
+  text-decoration-color: var(--fg-quaternary);
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+  cursor: pointer;
+  transition: text-decoration-color var(--duration-fast) var(--ease-out);
+}
+.wl:hover { text-decoration-color: var(--fg-primary); }
+.wl-missing { color: var(--fg-tertiary); text-decoration-style: dashed; cursor: default; }
+
+.mentions { flex: none; margin-top: 12px; padding: 12px 0 16px; border-top: 1px solid var(--border-subtle); }
+.mentions h3 {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin: 0 0 6px;
+  color: var(--fg-tertiary);
+  font-size: var(--text-mini);
+  font-weight: var(--weight-medium);
+}
+.mentions h3 svg.i { width: 12px; height: 12px; }
+.mentions h3 span { color: var(--fg-quaternary); font-variant-numeric: tabular-nums; }
+.mention {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-4);
+  margin: 0 calc(-1 * var(--space-4));
+  padding: 4px var(--space-4);
+  border-radius: var(--radius-sm);
+  color: var(--fg-tertiary);
+  font-size: var(--text-mini);
+  white-space: nowrap;
+  overflow: hidden;
+  text-decoration: none;
+}
+.mention:hover { background: var(--bg-hover); }
+.mention b { color: var(--fg-secondary); font-weight: var(--weight-medium); }
+.mention span { overflow: hidden; text-overflow: ellipsis; }
+.mentions-empty { margin: 0; color: var(--fg-quaternary); font-size: var(--text-mini); }
+
+/* ── The graph (GraphIsland): Tree or Graph, the map's count, zoom at the foot ── */
+.graph-pane { margin-left: 8px; }
+.graph-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  height: var(--island-header-height);
+  padding: 0 var(--island-corner-inset);
+  flex: none;
+  white-space: nowrap;
+}
+.graph { position: relative; flex: 1; min-height: 0; overflow: hidden; }
+.graph svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.zoom { transition: none; }
+.graph .edge {
+  fill: none;
+  stroke: var(--border-strong);
+  stroke-width: 1;
+  transition: stroke var(--duration-normal) var(--ease-out), opacity var(--duration-normal) var(--ease-out);
+}
+/* A link the tree leaves out (it reaches a note already placed) shows only as a graph. */
+.graph[data-mode='tree'] .edge[data-tree='false'] { opacity: 0; }
+.graph .node { cursor: pointer; outline: none; }
+.graph[data-dragging] .node { cursor: grabbing; }
+.node-dot { fill: var(--fg-tertiary); transition: fill var(--duration-normal) var(--ease-out); }
+.node-ring { fill: none; stroke: transparent; stroke-width: 1.25; transition: stroke var(--duration-normal) var(--ease-out); }
+.node-label {
+  fill: var(--fg-tertiary);
+  font-family: var(--font-sans);
+  font-size: 11px;
+  transition: fill var(--duration-normal) var(--ease-out), opacity var(--duration-fast) var(--ease-out);
+  pointer-events: none;
+}
+.node:hover .node-dot { fill: var(--fg-secondary); }
+.node[data-current='true'] .node-dot { fill: var(--fg-primary); }
+.node[data-current='true'] .node-ring { stroke: var(--fg-primary); }
+.node[data-current='true'] .node-label { fill: var(--fg-primary); }
+.graph.relabel .node-label { opacity: 0; }
+.graph[data-focus] .edge { opacity: 0.25; }
+.graph[data-focus] .edge[data-lit='true'] { opacity: 1; stroke: var(--fg-tertiary); }
+.graph[data-focus] .node-label { opacity: 0.4; }
+.graph[data-focus] .node[data-lit='true'] .node-label { opacity: 1; fill: var(--fg-primary); }
+.graph[data-focus] .node[data-lit='true'] .node-dot { fill: var(--fg-secondary); }
+.graph[data-focus] .node[data-current='true'] .node-dot { fill: var(--fg-primary); }
+
+.graph-tool {
+  display: grid;
+  place-items: center;
+  width: var(--control-height-sm);
+  height: var(--control-height-sm);
+  border-radius: var(--radius-sm);
+  color: var(--fg-tertiary);
+  transition: background-color var(--duration-fast) var(--ease-out), color var(--duration-fast) var(--ease-out);
+}
+button.graph-tool:hover { background: var(--bg-hover); color: var(--fg-primary); }
+.graph-settings { position: absolute; top: var(--space-3); right: var(--island-corner-inset); }
+.graph-zoom {
+  position: absolute;
+  bottom: var(--island-corner-inset);
+  left: var(--island-corner-inset);
+  display: flex;
+  gap: var(--space-1);
+  padding: var(--space-1);
+  border-radius: 9px;
+  background: var(--bg-raised);
+  box-shadow: 0 0 0 1px var(--border-subtle), var(--shadow-inset-top);
+}
+
+/* ── Narrow screens: a smaller window, without the sidebar ── */
+@media (max-width: 960px) {
+  .window {
+    width: 820px;
+    height: 560px;
+    --side-col: 0px;
+    --graph-col: 46%;
+  }
+  .side { visibility: hidden; }
+  [data-toggle-side] { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .window, .seg-pill, .switcher-menu, .side-enter > *, .note-enter .note-scroll { transition: none; animation: none; }
+}

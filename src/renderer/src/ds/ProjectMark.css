@@ -1,0 +1,22 @@
+.ds-project-mark {
+  display: grid;
+  flex: none;
+  place-items: center;
+  border-radius: var(--radius-xs);
+  background: var(--mark-color);
+  color: var(--fg-inverse);
+  font-weight: var(--weight-semibold);
+  line-height: 1;
+}
+/* A picture fills the same square; a hairline keeps a white or black logo's edge on either theme. */
+.ds-project-mark--image {
+  object-fit: cover;
+  background: var(--bg-active);
+  outline: 0.5px solid var(--border-default);
+  outline-offset: -0.5px;
+  user-select: none;
+}
+/* The letter is sized from the mark, so it keeps its proportion at any size. */
+.ds-project-mark--lg { width: var(--project-mark-lg); height: var(--project-mark-lg); border-radius: calc(var(--radius-sm) + 2px); font-size: calc(var(--project-mark-lg) * 0.5); }
+.ds-project-mark--md { width: var(--project-mark-md); height: var(--project-mark-md); font-size: calc(var(--project-mark-md) * 0.56); }
+.ds-project-mark--sm { width: var(--project-mark-sm); height: var(--project-mark-sm); border-radius: calc(var(--radius-xs) - 1px); font-size: calc(var(--project-mark-sm) * 0.64); }

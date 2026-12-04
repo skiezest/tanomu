@@ -1,0 +1,80 @@
+/* Ticket rows group under one hairline, like a small slice of a Linear list. */
+.delegate-message__tickets {
+  padding: 2px;
+  border-radius: var(--radius-md);
+  box-shadow: inset 0 0 0 1px var(--border-subtle);
+}
+
+.delegate-ticket {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  padding: 0 8px;
+  border-radius: var(--radius-sm);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: default;
+  transition: background-color var(--duration-instant) var(--ease-out);
+}
+.delegate-ticket:hover { background: var(--bg-hover); }
+.delegate-ticket:focus-visible { outline: none; box-shadow: inset 0 0 0 1px var(--border-focus); }
+
+.delegate-ticket__row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  min-width: 0;
+}
+.delegate-ticket__key {
+  flex: none;
+  color: var(--fg-tertiary);
+  font-family: var(--font-mono);
+  font-size: var(--text-micro);
+  letter-spacing: 0;
+}
+.delegate-ticket__title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--fg-primary);
+  font-size: var(--text-small);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.delegate-ticket__priority { display: grid; flex: none; place-items: center; color: var(--fg-tertiary); }
+
+.delegate-ticket__live { display: block; overflow: hidden; }
+/* The pulse sits under the status icon, the step under the key. */
+.delegate-ticket__live .board-activity { gap: 12px; height: 24px; margin-top: -4px; padding: 0 0 4px 4px; color: var(--fg-tertiary); }
+
+/* What the ticket waits on, under its key like the live step. The 1px centres the 12px icon under the 14px status icon. */
+.delegate-ticket__waits {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  height: var(--space-8);
+  margin-top: calc(-1 * var(--space-2));
+  padding: 0 0 var(--space-2) 1px;
+  color: var(--fg-tertiary);
+  font-size: var(--text-mini);
+}
+.delegate-ticket__waits svg { flex: none; }
+.delegate-ticket__waits-text { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.delegate-ticket__waits-key { color: var(--fg-secondary); font-family: var(--font-mono); font-size: var(--text-micro); letter-spacing: 0; }
+/* What came back from a review, under the key like the live step: past the 14px status icon and the row's gap. */
+.delegate-ticket__results {
+  display: flex;
+  height: var(--space-8);
+  margin-top: calc(-1 * var(--space-2));
+  padding: 0 0 var(--space-2) calc(14px + var(--space-4));
+}
+
+.delegate-ticket--gone {
+  display: flex;
+  align-items: center;
+  height: 32px;
+  color: var(--fg-quaternary);
+  font-size: var(--text-mini);
+}

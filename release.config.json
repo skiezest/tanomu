@@ -1,0 +1,9 @@
+{
+  "github": "skiezest/tanomu",
+  "host": "https://tanomu.cucos.zip",
+  "legacyHosts": [
+    "https://scop.cucos.zip"
+  ],
+  "home": "https://www.cucos.zip",
+  "vercelProject": "scop-downloads"
+}

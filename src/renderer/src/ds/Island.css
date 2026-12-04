@@ -1,0 +1,58 @@
+/*
+ * Islands are the app's panels: rounded surfaces floating on the app background,
+ * separated by a small gap. Every pane (sidebar, board, task, editor, graph) is one.
+ */
+.ds-island {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  border-radius: var(--radius-island);
+  background: var(--bg-island);
+  box-shadow: 0 0 0 1px var(--border-subtle), var(--shadow-sm);
+  overflow: hidden;
+}
+.ds-island--flat { background: transparent; box-shadow: none; }
+.ds-island__header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  /* Plus the bottom border, so the corner control sits exactly --island-corner-inset from the top. */
+  height: calc(var(--island-header-height) + 1px);
+  padding: 0 var(--island-corner-inset) 0 14px;
+  border-bottom: 1px solid var(--border-subtle);
+  flex: none;
+}
+.ds-island__title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  color: var(--fg-primary);
+  font-size: var(--text-small);
+  font-weight: var(--weight-medium);
+}
+.ds-island__actions { display: flex; align-items: center; gap: 2px; margin-left: auto; }
+.ds-island__body { flex: 1; min-height: 0; overflow: auto; }
+
+/* Resize handles between islands. */
+.ds-splitter {
+  position: relative;
+  flex: none;
+  width: var(--island-gap);
+  outline: none;
+}
+.ds-splitter[aria-orientation='horizontal'] { width: auto; height: var(--island-gap); }
+.ds-splitter::after {
+  content: '';
+  position: absolute;
+  inset: 25% 3px;
+  border-radius: var(--radius-full);
+  background: transparent;
+  transition: background-color var(--duration-normal) var(--ease-out);
+}
+.ds-splitter[aria-orientation='horizontal']::after { inset: 3px 25%; }
+.ds-splitter:hover::after,
+.ds-splitter[data-separator='active']::after { background: var(--border-strong); }

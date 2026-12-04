@@ -1,0 +1,21 @@
+/* The engine reads these with getComputedStyle, so the canvas follows the theme. Monochrome, like Obsidian's default. */
+.maps-graph-canvas {
+  --maps-graph-node: var(--fg-tertiary);
+  --maps-graph-node-muted: var(--fg-quaternary);
+  --maps-graph-node-strong: var(--fg-primary);
+  --maps-graph-link: var(--border-strong);
+  --maps-graph-link-strong: var(--fg-secondary);
+  --maps-graph-label: var(--fg-tertiary);
+  --maps-graph-label-strong: var(--fg-primary);
+  --maps-graph-halo: var(--bg-island-solid);
+
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.maps-graph-canvas canvas {
+  display: block;
+  touch-action: none;
+  cursor: grab;
+}
+.maps-graph-canvas canvas[data-panning] { cursor: grabbing; }

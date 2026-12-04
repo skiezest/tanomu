@@ -1,0 +1,468 @@
+/*
+ * Tanomu's look, mapped onto the stageshow kit. Each value reads the app's own
+ * token first (src/renderer/src/ds/tokens.css) and falls back to its dark
+ * value, so the demo matches the app and still renders on its own.
+ */
+.scw {
+  & .ss-stage {
+    --scw-amber: var(--accent-yellow, #f2c94c);
+    --scw-review: var(--accent-mono, #f7f7f7);
+    --scw-green: var(--accent-green, #4cb782);
+    --scw-highlight: var(--fg-primary, #f7f7f7);
+
+    --ss-font: var(--font-sans, 'InterVariable', 'Inter', -apple-system, system-ui, sans-serif);
+    --ss-mono: var(--font-mono, 'SF Mono', ui-monospace, Menlo, monospace);
+    --ss-canvas: var(--gray-1, #090909);
+    --ss-surface: var(--gray-2, #0f0f0f);
+    --ss-chrome: var(--gray-2, #0f0f0f);
+    --ss-raised: var(--gray-3, #141414);
+    --ss-well: var(--gray-0, #050505);
+    --ss-line: var(--border-default, #ffffff14);
+    --ss-line-faint: var(--border-subtle, #ffffff0d);
+    --ss-text-strong: var(--gray-12, #f7f8f8);
+    --ss-text: var(--gray-11, #b4b8bf);
+    --ss-text-faint: var(--gray-10, #8a8f98);
+    --ss-icon: var(--gray-10, #8a8f98);
+    --ss-icon-faint: var(--gray-9, #62666d);
+    --ss-accent: var(--gray-12, #f7f8f8);
+    --ss-success: var(--scw-green);
+    --ss-radius-md: 8px;
+    --ss-radius-lg: 10px;
+    --ss-radius-window: 12px;
+
+    overflow: hidden;
+    background: var(--ss-well);
+    font-feature-settings: var(--font-features);
+  }
+
+  /* Inset top and left, off the right and the bottom */
+  & .scw-win {
+    position: absolute;
+    top: 24px;
+    left: 24px;
+    width: 760px;
+    height: 520px;
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.05), 0 0 0 1px var(--ss-line);
+  }
+
+  & .scw-body {
+    position: relative;
+    background: var(--ss-surface);
+  }
+
+  & .scw-crumbs {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--ss-text-strong);
+    font-size: 13px;
+    font-weight: 510;
+    letter-spacing: var(--tracking-tight);
+  }
+
+  & .scw-crumbs__muted { color: var(--ss-text-faint); font-weight: 450; }
+  & .scw-crumbs__sep { color: var(--ss-icon-faint); }
+
+  /* Fixed column widths, so nothing shifts as the card changes column */
+  & .scw-board {
+    display: grid;
+    grid-template-columns: repeat(4, 196px);
+    gap: 10px;
+    padding: 0 12px;
+  }
+
+  & .scw-lane__head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 40px;
+    padding: 0 4px 0 10px;
+  }
+
+  & .scw-lane__name {
+    color: var(--ss-text-strong);
+    font-size: 13px;
+    font-weight: 510;
+    letter-spacing: var(--tracking-tight);
+  }
+
+  & .scw-lane__count {
+    color: var(--ss-text-faint);
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  & .scw-lane__add {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    margin-left: auto;
+    border-radius: 6px;
+    color: var(--ss-text-faint);
+    transition: background-color 0.14s ease, color 0.14s ease;
+  }
+
+  & .scw-lane__add[data-hover],
+  & .scw-lane__add[data-pressed] {
+    background: rgb(255 255 255 / 0.06);
+    color: var(--ss-text-strong);
+  }
+
+  & .scw-lane__list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  & .scw-status { flex: none; }
+  & .scw-status[data-col='todo'] .scw-status__ring { stroke: var(--ss-text-faint); }
+  & .scw-status[data-col='progress'] .scw-status__ring { stroke: var(--scw-amber); }
+  & .scw-status[data-col='progress'] .scw-status__fill { fill: var(--scw-amber); }
+  & .scw-status[data-col='review'] .scw-status__ring { stroke: var(--scw-review); }
+  & .scw-status[data-col='review'] .scw-status__fill { fill: var(--scw-review); }
+  & .scw-status[data-col='done'] .scw-status__fill { fill: var(--scw-green); }
+  & .scw-status[data-col='done'] .scw-status__tick { stroke: var(--ss-surface); }
+
+  /* Cards: the app's TaskCard, one surface step above the board */
+  & .scw-card {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    background: var(--ss-raised);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.04), 0 0 0 1px var(--ss-line-faint), 0 1px 2px rgb(0 0 0 / 0.3);
+    overflow: hidden;
+  }
+
+  & .scw-card__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 16px;
+  }
+
+  & .scw-card__key {
+    color: var(--ss-text-faint);
+    font-family: var(--ss-mono);
+    font-size: 11px;
+    line-height: 16px;
+  }
+
+  & .scw-card__line {
+    display: flex;
+    align-items: center;
+    height: 18px;
+  }
+
+  & .scw-card__line + .scw-card__line { margin-top: -6px; }
+
+  & .scw-card__title {
+    height: 36px;
+    color: var(--ss-text-strong);
+    font-size: 13px;
+    font-weight: 510;
+    line-height: 18px;
+    letter-spacing: var(--tracking-tight);
+  }
+
+  & .scw-card__meta {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    height: 18px;
+    margin-top: 2px;
+  }
+
+  & .scw-chip {
+    display: inline-grid;
+    flex: none;
+    place-items: center;
+    width: 20px;
+    height: 18px;
+    border-radius: 4px;
+    box-shadow: inset 0 0 0 1px var(--ss-line);
+  }
+
+  & .scw-pri rect { fill: var(--ss-icon-faint); }
+  & .scw-pri rect[data-on] { fill: var(--ss-text); }
+
+  & .scw-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 18px;
+    padding: 0 7px;
+    border-radius: 9px;
+    box-shadow: inset 0 0 0 1px var(--ss-line);
+    color: var(--ss-text);
+    font-size: 11px;
+    font-weight: 510;
+  }
+
+  & .scw-tag__dot {
+    flex: none;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--scw-highlight);
+  }
+
+  & .scw-tag__dot[data-filler] { background: var(--ss-icon-faint); }
+
+  & .scw-card__agent {
+    display: grid;
+    opacity: 0;
+    transform: scale(0.6);
+    transition: opacity 0.25s ease, transform 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+  }
+
+  & .scw-card__agent[data-on] {
+    opacity: 1;
+    transform: none;
+  }
+
+  & .scw-agent__disc { fill: var(--ss-text-strong); }
+  & .scw-agent__logo { color: var(--ss-raised); }
+
+  & .scw-caret {
+    display: inline-block;
+    width: 1.5px;
+    height: 15px;
+    margin-left: 1px;
+    vertical-align: -3px;
+    background: var(--ss-text-strong);
+  }
+
+  /* The live line: the app's agent line, a pulse while it works */
+  /* The dot sits in the chips' first column, so the words start on the
+     label's edge above */
+  & .scw-live {
+    display: flex;
+    align-items: center;
+    height: 36px;
+    margin: 2px -12px -10px;
+    padding: 0 12px;
+    border-top: 1px solid var(--ss-line-faint);
+    color: var(--ss-text);
+    font-size: 12px;
+    font-weight: 510;
+    white-space: nowrap;
+  }
+
+  & .scw-live__row {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  & .scw-live__mark {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 20px;
+  }
+
+  & .scw-live__dot {
+    position: relative;
+    flex: none;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--scw-green);
+    transition: background-color 0.2s ease;
+  }
+
+  & .scw-live__dot::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: inherit;
+    animation: scw-ping 1.6s cubic-bezier(0.19, 1, 0.22, 1) infinite;
+  }
+
+  & .scw-live[data-done] .scw-live__dot { background: var(--scw-review); }
+  & .scw-live[data-done] .scw-live__dot::after { animation: none; opacity: 0; }
+
+  /* The focal card is one object over the board: it glides from column to
+     column while the slots under it close and open */
+  & .scw-card-at {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 2;
+    opacity: 0;
+    transition:
+      transform 0.75s cubic-bezier(0.45, 0, 0.1, 1),
+      opacity 0.3s ease;
+  }
+
+  & .scw-card-at[data-shown] {
+    opacity: 1;
+    transition:
+      transform 0.75s cubic-bezier(0.45, 0, 0.1, 1),
+      opacity 0.35s ease 0.12s;
+  }
+
+  & .scw-card-at > .scw-card {
+    transition: box-shadow 0.3s ease, scale 0.3s ease, rotate 0.3s ease;
+    will-change: transform;
+  }
+
+  & .scw-card-at[data-lifted] > .scw-card {
+    scale: 1.03;
+    rotate: 1.5deg;
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.05), 0 0 0 1px var(--ss-line), 0 16px 40px rgb(0 0 0 / 0.55);
+  }
+
+  /* The task's thread over the foot of Todo: its left edge on the window's,
+     its right edge on the column's, covering only placeholder cards */
+  & .scw-thread {
+    position: absolute;
+    left: 24px;
+    top: 196px;
+    z-index: 3;
+    width: 208px;
+    padding: 12px;
+    border-radius: 10px;
+    background: var(--gray-4, #1a1b1d);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.05), 0 0 0 1px var(--ss-line), 0 16px 48px rgb(0 0 0 / 0.6);
+    opacity: 0;
+    transform: translateY(14px);
+    transition: opacity 0.3s ease, transform 0.4s cubic-bezier(0.45, 0, 0.1, 1);
+    will-change: transform;
+  }
+
+  & .scw-thread[data-shown] {
+    opacity: 1;
+    transform: none;
+    transition: opacity 0.5s ease, transform 0.9s cubic-bezier(0.25, 0.8, 0.25, 1);
+  }
+
+  & .scw-thread__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 16px;
+  }
+
+  & .scw-thread__title {
+    color: var(--ss-text-strong);
+    font-size: 12px;
+    font-weight: 590;
+  }
+
+  /* Spacing rides on each entry, so a closed one leaves no gap behind */
+  & .scw-entry {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 20px;
+    margin-top: 10px;
+  }
+
+  & .scw-entry__name {
+    color: var(--ss-text-strong);
+    font-size: 12px;
+    font-weight: 510;
+  }
+
+  & .scw-entry__state {
+    display: grid;
+    margin-left: auto;
+    color: var(--ss-text-faint);
+  }
+
+  & .scw-entry__state > * {
+    grid-area: 1 / 1;
+    transition: opacity 0.2s ease, transform 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+  }
+
+  & .scw-entry__check { opacity: 0; transform: scale(0.6); }
+  & .scw-entry__check circle { fill: var(--scw-green); }
+  & .scw-entry__check path { stroke: var(--gray-4, #1a1b1d); }
+  & .scw-entry__state[data-done] .scw-entry__spin { opacity: 0; }
+  & .scw-entry__state[data-done] .scw-entry__check { opacity: 1; transform: none; }
+
+  & .scw-shot {
+    display: flex;
+    align-items: flex-end;
+    gap: 10px;
+    padding-top: 10px;
+  }
+
+  & .scw-shot__text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding-bottom: 2px;
+  }
+
+  & .scw-shot__name {
+    color: var(--ss-text-strong);
+    font-size: 12px;
+    font-weight: 510;
+    line-height: 16px;
+  }
+
+  & .scw-shot__meta {
+    color: var(--ss-text-faint);
+    font-size: 11px;
+    line-height: 15px;
+  }
+
+  /* A simulator capture: the light onboarding screen the agent built */
+  & .scw-phone {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    align-items: center;
+    width: 50px;
+    height: 100px;
+    padding: 18px 6px 7px;
+    border-radius: 8px;
+    background: #f5f5f7;
+    box-shadow: 0 0 0 1px var(--ss-line);
+  }
+
+  & .scw-phone__art {
+    width: 22px;
+    height: 22px;
+    margin-bottom: 9px;
+    border-radius: 50%;
+    background: linear-gradient(140deg, #ffb36b, #f2994a);
+  }
+
+  & .scw-phone__line {
+    height: 3px;
+    margin-bottom: 4px;
+    border-radius: 2px;
+    background: #1d1d1f;
+  }
+
+  & .scw-phone__line--faint { background: #c7c7cc; }
+
+  & .scw-phone__button {
+    width: 32px;
+    height: 8px;
+    margin-top: auto;
+    border-radius: 4px;
+    background: #1d1d1f;
+  }
+
+  & .scw-rest {
+    position: absolute;
+    top: 236px;
+    left: 470px;
+    width: 120px;
+    height: 40px;
+  }
+}
+
+@keyframes scw-ping {
+  0% { transform: scale(1); opacity: 0.7; }
+  80%, 100% { transform: scale(3); opacity: 0; }
+}

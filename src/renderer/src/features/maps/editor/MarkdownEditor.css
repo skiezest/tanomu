@@ -1,0 +1,18 @@
+.maps-cm {
+  /* The editor grows with its content; the editor island scrolls. */
+  min-height: 100%;
+  user-select: text;
+  -webkit-user-select: text;
+}
+.maps-cm .cm-editor { min-height: 100%; }
+.maps-cm .cm-content { font-feature-settings: var(--font-features); }
+
+/* A code block's copy button lives on its first line and shows while any line of that
+   block is hovered: a hovered line after this first line, with no other block's first
+   line in between. */
+.maps-cm .cm-lp-code-first:hover > .code-copy,
+.maps-cm .cm-lp-code-first:has(~ .cm-lp-codeblock:hover):not(:has(~ .cm-lp-code-first:hover)):not(:has(~ .cm-lp-code-first ~ .cm-lp-codeblock:hover)) > .code-copy {
+  opacity: 1;
+}
+/* The editor's own prose colours sit inside the token spans; the token's colour wins. */
+.maps-cm .cm-lp-codeblock [class*='code-tok--'] span { color: inherit; }

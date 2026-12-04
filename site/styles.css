@@ -1,0 +1,643 @@
+/*
+ * The landing page. Dark only. Tokens are copied from the app (src/renderer/src/ds/tokens.css)
+ * so the site deploys on its own; keep names and values in step with that file when it changes.
+ * The app preview's own styles are in app.css.
+ */
+
+@font-face {
+  font-family: InterVariable;
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('fonts/InterVariable.woff2') format('woff2');
+}
+
+/* ── Tokens ─────────────────────────────────────────── */
+:root {
+  color-scheme: dark;
+
+  --font-sans: 'InterVariable', 'Inter', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --font-mono: 'SF Mono', ui-monospace, 'JetBrains Mono', Menlo, monospace;
+  --font-features: 'liga' 1, 'calt' 1, 'cv01' 1, 'cv02' 1, 'ss03' 1;
+
+  --text-micro: 11px;
+  --text-mini: 12px;
+  --text-small: 13px;
+  --text-regular: 14px;
+  --text-large: 16px;
+
+  --weight-normal: 450;
+  --weight-medium: 510;
+  --weight-semibold: 590;
+  --tracking-tight: -0.003em;
+
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-full: 999px;
+  --window-radius: 16px;
+  --window-inset: 4px;
+  --island-corner-inset: 6px;
+  --radius-island: calc(var(--window-radius) - var(--window-inset));
+  --menu-padding: 4px;
+  --radius-menu: calc(var(--radius-sm) + var(--menu-padding));
+
+  --ease-out: cubic-bezier(0.19, 1, 0.22, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  /* A spring (stiffness 210, damping 22): a 2% overshoot, then settles. */
+  --spring: linear(0, 0.001, 0.088, 0.259, 0.448, 0.621, 0.761, 0.866, 0.938, 0.983, 1.009, 1.02, 1.024, 1.022, 1.018, 1.014, 1.009, 1.006, 1.003, 1.002, 1.001, 1);
+  --duration-instant: 80ms;
+  --duration-fast: 140ms;
+  --duration-normal: 220ms;
+  --duration-slow: 360ms;
+
+  --control-height-sm: 26px;
+  --island-header-height: calc(var(--control-height-sm) + 2 * var(--island-corner-inset));
+  --titlebar-height: calc(var(--window-inset) + var(--island-header-height) + 1px);
+
+  --space-1: 2px;
+  --space-2: 4px;
+  --space-3: 6px;
+  --space-4: 8px;
+  --space-5: 12px;
+  --space-6: 16px;
+  --space-7: 20px;
+  --space-8: 24px;
+
+  /* The top bar and the project switcher, as in the app (TopBar.css, ProjectSwitcher). */
+  --radius-segmented: 10px;
+  --topbar-gap: var(--space-6);
+  --topbar-glyph-inset: 7px;
+  --traffic-lights-start: 20px;
+  --traffic-lights-end: 76px;
+  --project-mark-sm: 14px;
+
+  --gray-1: #090909;
+  --gray-2: #0f0f0f;
+  --gray-6: #2b2b2b;
+  --gray-9: #666666;
+  --gray-10: #8e8e8e;
+  --gray-11: #b8b8b8;
+  --gray-12: #f7f7f7;
+
+  --accent-gray: var(--gray-10);
+  --accent-green: #4cb782;
+  --accent-yellow: #f2c94c;
+  --accent-orange: #f2994a;
+  --accent-red: #eb5757;
+  --accent-pink: #e86ea4;
+
+  --bg-page: var(--gray-1);
+  --bg-island-solid: var(--gray-2);
+  /* The app's glass values: the window tint, and the island stacked on it. */
+  --bg-app: rgb(9 9 9 / 0.5);
+  --bg-island: rgb(15 15 15 / 0.72);
+  --bg-raised: rgb(24 24 24 / 0.88);
+  --bg-overlay: rgb(21 21 21 / 0.95);
+  --blur-overlay: blur(24px) saturate(1.4);
+  /* Liquid glass for the window's own background: a faint tint, a strong blur that lifts the
+     colour behind it, and a lit rim brightest at the top left, where the light comes from. */
+  --glass-tint: linear-gradient(160deg, #ffffff12, #ffffff05 45%, #ffffff0a);
+  --glass-blur: blur(28px) saturate(1.8) brightness(1.08);
+  --glass-rim: linear-gradient(150deg, #ffffff66, #ffffff14 28%, #ffffff05 55%, #ffffff29);
+  --bg-island-flat: transparent;
+  --bg-hover: #ffffff0a;
+  --bg-active: #ffffff12;
+  --bg-segment: var(--gray-6);
+  --bg-input: #ffffff08;
+
+  --fg-primary: var(--gray-12);
+  --fg-secondary: var(--gray-11);
+  --fg-tertiary: var(--gray-10);
+  --fg-quaternary: var(--gray-9);
+  --fg-inverse: var(--gray-1);
+
+  --border-subtle: #ffffff0d;
+  --border-default: #ffffff14;
+  --border-strong: #ffffff24;
+  --border-focus: #ffffff59;
+
+  --shadow-sm: 0 1px 2px #0000004d;
+  --shadow-md: 0 4px 12px #00000059, 0 0 0 1px var(--border-subtle);
+  --shadow-lg: 0 16px 48px #00000080, 0 0 0 1px var(--border-default);
+  --shadow-inset-top: inset 0 0.5px 0 #ffffff14;
+
+  --success: var(--accent-green);
+  --primary-bg: var(--gray-12);
+  --primary-fg: var(--gray-1);
+  --primary-bg-hover: #ffffff;
+
+  --page-gutter: max(24px, calc((100vw - 1320px) / 2 + 24px));
+}
+
+/* ── Base ───────────────────────────────────────────── */
+* {
+  box-sizing: border-box;
+}
+html {
+  background: var(--bg-page);
+  color: var(--fg-primary);
+  font-family: var(--font-sans);
+  font-feature-settings: var(--font-features);
+  font-optical-sizing: auto;
+  font-size: var(--text-small);
+  font-weight: var(--weight-normal);
+  letter-spacing: var(--tracking-tight);
+  -webkit-font-smoothing: antialiased;
+}
+body {
+  margin: 0;
+  background: var(--bg-page);
+}
+a {
+  color: inherit;
+}
+button {
+  font: inherit;
+  color: inherit;
+  letter-spacing: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
+}
+::selection {
+  background: #ffffff2e;
+}
+
+/* ── Hero: fills the first screen, so the footer sits below the fold ── */
+.hero {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 100svh;
+  overflow-x: clip;
+}
+
+.nav {
+  position: relative;
+  display: flex;
+  align-items: center;
+  padding: 22px var(--page-gutter);
+}
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  font-size: var(--text-regular);
+  font-weight: var(--weight-semibold);
+  text-decoration: none;
+}
+.brand-mark {
+  width: 22px;
+  height: 22px;
+  flex: none;
+}
+/* The source, on the nav's right: quiet until hovered. */
+.nav-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-4);
+  height: 32px;
+  margin-left: auto;
+  padding: 0 var(--space-5);
+  border-radius: var(--radius-full);
+  color: var(--fg-tertiary);
+  font-size: var(--text-small);
+  font-weight: var(--weight-medium);
+  text-decoration: none;
+  transition: color var(--duration-fast) var(--ease-out), background-color var(--duration-fast) var(--ease-out);
+}
+.nav-link svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+@media (hover: hover) {
+  .nav-link:hover {
+    background: var(--bg-hover);
+    color: var(--fg-primary);
+  }
+}
+
+.hero-body {
+  position: relative;
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(320px, 440px) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(32px, 4vw, 64px);
+  padding: 8px 0 96px var(--page-gutter);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* A quiet pill above the headline, as on x.ai: what this is, in a few words. */
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 28px;
+  margin-bottom: 32px;
+  padding: 0 12px 0 10px;
+  border-radius: var(--radius-full);
+  background: #ffffff08;
+  box-shadow: inset 0 0 0 1px var(--border-default), var(--shadow-inset-top);
+  color: var(--fg-secondary);
+  font-size: var(--text-mini);
+  font-weight: var(--weight-medium);
+}
+.eyebrow-dot {
+  position: relative;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--success);
+}
+.eyebrow-dot::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: var(--success);
+  animation: dot-ping 2s var(--ease-out) infinite;
+}
+@keyframes dot-ping {
+  0% { transform: scale(1); opacity: 0.6; }
+  80%, 100% { transform: scale(3); opacity: 0; }
+}
+
+/* Big and light, like x.ai: weight does less, size and tracking do more. */
+.pitch h1 {
+  margin: 0;
+  /* Sized so the longer line, "See what they know.", keeps clear of the window at 1440px. */
+  font-size: clamp(40px, 3.8vw, 54px);
+  font-weight: var(--weight-medium);
+  line-height: 1.02;
+  letter-spacing: -0.042em;
+}
+.pitch h1 .line {
+  display: block;
+  white-space: nowrap;
+}
+.pitch h1 .line-quiet {
+  color: var(--fg-quaternary);
+}
+.pitch p {
+  margin: 22px 0 0;
+  max-width: 390px;
+  color: var(--fg-tertiary);
+  font-size: var(--text-large);
+  line-height: 1.55;
+  letter-spacing: -0.006em;
+  text-wrap: pretty;
+}
+.cta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+  margin-top: 40px;
+}
+.cta small {
+  padding-left: 2px;
+  color: var(--fg-quaternary);
+  font-size: var(--text-mini);
+}
+
+/* The one loud thing on the page: a capsule, monochrome, close-fitting. The Apple glyph sits a
+   size below the label so the two weigh the same. */
+.download {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 20px 0 18px;
+  border-radius: var(--radius-full);
+  background: var(--primary-bg);
+  color: var(--primary-fg);
+  box-shadow:
+    0 1px 2px #00000066,
+    inset 0 -1px 0 #00000014;
+  font-size: var(--text-regular);
+  font-weight: 560;
+  letter-spacing: -0.01em;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    transform var(--duration-fast) var(--ease-out);
+}
+@media (hover: hover) {
+  .download:hover {
+    background: var(--primary-bg-hover);
+    transform: translateY(-1px);
+  }
+}
+.download:active {
+  transform: scale(0.96);
+  transition: transform 90ms var(--ease-out);
+}
+.download-apple {
+  width: 12px;
+  height: 15px;
+  margin-top: -3px;
+  flex: none;
+}
+
+/* The window starts in the right column and runs off the edge of the page. */
+.stage {
+  position: relative;
+  min-width: 0;
+}
+
+/* Entrance: fast in, long settle, staggered. */
+.rise {
+  animation: rise 1000ms var(--spring) both;
+  animation-delay: calc(var(--i, 0) * 70ms);
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.985);
+    filter: blur(6px);
+  }
+}
+.still .rise {
+  animation: none;
+}
+
+/* ── Closing: the second ask, under a horizon ──────── */
+.closing {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 168px 24px 112px;
+  overflow: hidden;
+  text-align: center;
+}
+.horizon {
+  position: absolute;
+  left: 50%;
+  top: 72px;
+  width: max(1600px, 140vw);
+  height: 1200px;
+  translate: -50% 0;
+  border-radius: 50%;
+  border-top: 1px solid #ffffff21;
+  pointer-events: none;
+}
+.closing h2 {
+  position: relative;
+  margin: 0 0 32px;
+  font-size: clamp(32px, 3.6vw, 48px);
+  font-weight: var(--weight-medium);
+  line-height: 1.08;
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+}
+.cta-center {
+  position: relative;
+  align-items: center;
+  margin-top: 0;
+}
+
+.reveal {
+  transition:
+    opacity 900ms var(--ease-out),
+    transform 900ms var(--ease-out),
+    filter 900ms var(--ease-out);
+  transition-delay: calc(var(--i, 0) * 90ms);
+}
+.reveal:not(.is-in) {
+  opacity: 0;
+  transform: translateY(16px);
+  filter: blur(6px);
+}
+
+/* ── Footer: the name and tagline, then Dia-style mono labels ── */
+.footer {
+  position: relative;
+  overflow: hidden;
+  padding: 56px var(--page-gutter) 0;
+  border-top: 1px solid var(--border-subtle);
+}
+.footer-top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) repeat(2, 140px);
+  gap: 32px;
+  align-items: start;
+}
+.footer-brand p {
+  margin: 12px 0 0;
+  color: var(--fg-quaternary);
+  font-size: var(--text-small);
+}
+.footer-col {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+}
+.footer-col h3,
+.footer-col a,
+.footer-bottom {
+  font-family: var(--font-mono);
+  font-size: var(--text-micro);
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.footer-col h3 {
+  margin: 0 0 6px;
+  color: var(--fg-quaternary);
+}
+.footer-col a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--fg-tertiary);
+  text-decoration: none;
+  transition: color var(--duration-fast) var(--ease-out);
+}
+.footer-col a span {
+  background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
+  padding-bottom: 2px;
+  transition: background-size var(--duration-slow) var(--ease-out);
+}
+.footer-col a svg {
+  width: 11px;
+  height: 11px;
+}
+@media (hover: hover) {
+  .footer-col a:hover {
+    color: var(--fg-primary);
+  }
+  .footer-col a:hover span {
+    background-size: 100% 1px;
+  }
+}
+
+.footer-bottom {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 56px;
+  padding: 20px 0 40px;
+  border-top: 1px solid var(--border-subtle);
+  color: var(--fg-quaternary);
+}
+/* ── Narrow screens: text above, the window below it ── */
+@media (max-width: 960px) {
+  .hero-body {
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+    padding-top: 32px;
+  }
+  .pitch {
+    padding-right: 24px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rise {
+    animation: none;
+  }
+}
+
+/* ── Depth: a light from above, and film grain so the black isn't flat ── */
+.hero::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  opacity: 0.5;
+  mix-blend-mode: overlay;
+  pointer-events: none;
+}
+.nav,
+.hero-body {
+  z-index: 1;
+}
+
+/* ── Stage extras ───────────────────────────────────── */
+.hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 12px 4px;
+  color: var(--fg-quaternary);
+  font-size: var(--text-mini);
+  font-weight: var(--weight-medium);
+}
+.hint-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--success);
+}
+
+/* The demo cursor: shows the preview is live, and leaves as soon as you move into the window. */
+.ghost {
+  position: fixed;
+  z-index: 60;
+  left: 0;
+  top: 0;
+  width: 22px;
+  height: 22px;
+  pointer-events: none;
+  opacity: 0;
+  filter: drop-shadow(0 2px 4px #00000080);
+  transition: opacity 240ms var(--ease-out);
+}
+.ghost[data-on='true'] {
+  opacity: 1;
+}
+.ghost svg {
+  display: block;
+  transition: transform 120ms var(--ease-out);
+}
+.ghost[data-pressed='true'] svg {
+  transform: scale(0.88);
+}
+
+@media (max-width: 960px) {
+  .hint {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .eyebrow-dot::after {
+    animation: none;
+  }
+}
+
+/* ── Liquid: the shader canvas from liquid.js, under the grain ── */
+.liquid {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  animation: liquid-in 1600ms var(--ease-out) both;
+}
+@keyframes liquid-in {
+  from { opacity: 0; }
+}
+.still .liquid {
+  animation: none;
+}
+
+/* ── Small things that answer the pointer ── */
+.brand-mark {
+  transition: transform 600ms var(--ease-out);
+}
+.eyebrow {
+  transition:
+    background-color var(--duration-normal) var(--ease-out),
+    color var(--duration-normal) var(--ease-out);
+}
+@media (hover: hover) {
+  .brand:hover .brand-mark {
+    transform: rotate(90deg);
+  }
+  .eyebrow:hover {
+    background: #ffffff0f;
+    color: var(--fg-primary);
+  }
+}
+
+@media (max-width: 960px) {
+  .footer-top {
+    grid-template-columns: 1fr 1fr;
+  }
+  .footer-brand {
+    grid-column: 1 / -1;
+  }
+  .closing {
+    padding: 120px 24px 112px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .reveal {
+    transition: none;
+  }
+}

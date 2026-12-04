@@ -1,0 +1,330 @@
+.task-card-slot {
+  position: relative;
+  border-radius: var(--radius-md);
+  outline: none;
+  touch-action: none;
+}
+/* While a card glides to another column it rides above its neighbours. */
+.task-card-slot[data-gliding='true'] { z-index: 3; }
+.task-card-slot[data-gliding='true'] .task-card { box-shadow: var(--shadow-md); background: var(--bg-raised); }
+/* Making room during a drag is a quiet shift, not a lift: only the dragged card is raised. */
+.board-scroll[data-dragging] .task-card-slot[data-gliding='true'] .task-card { box-shadow: var(--shadow-inset-top), 0 0 0 1px var(--border-subtle), var(--shadow-sm); }
+
+.task-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  /* Bands at the foot of the card (agent rows, the Ready row) reach its edges by cancelling this. */
+  --card-padding-y: 10px;
+  --card-padding-x: var(--space-5);
+  padding: var(--card-padding-y) var(--card-padding-x);
+  border-radius: var(--radius-md);
+  background: var(--bg-raised);
+  box-shadow: var(--shadow-inset-top), 0 0 0 1px var(--border-subtle), var(--shadow-sm);
+  overflow: hidden;
+  transition:
+    box-shadow var(--duration-fast) var(--ease-out),
+    background-color var(--duration-fast) var(--ease-out),
+    opacity var(--duration-normal) var(--ease-out);
+}
+.task-card-slot:hover .task-card { box-shadow: var(--shadow-inset-top), 0 0 0 1px var(--border-default), var(--shadow-sm); }
+.task-card[data-focused='true'] { box-shadow: var(--shadow-inset-top), 0 0 0 1px var(--border-strong), var(--shadow-sm); }
+
+/* Files held over a card: it will take them. */
+.task-card-slot[data-file-over='true'] .task-card {
+  box-shadow: var(--shadow-inset-top), 0 0 0 1.5px var(--border-focus), var(--shadow-sm);
+  background: var(--bg-hover);
+}
+
+/* The gap left by a dragged card. */
+.task-card[data-placeholder='true'] {
+  background: var(--bg-hover);
+  box-shadow: inset 0 0 0 1px var(--border-default);
+}
+.task-card[data-placeholder='true'] > * { opacity: 0; }
+
+/* The copy under the pointer. */
+.task-card--lifted {
+  box-shadow: var(--shadow-lg);
+  animation: task-card-lift var(--duration-normal) var(--ease-out) forwards;
+  cursor: grabbing;
+}
+@keyframes task-card-lift {
+  to { transform: rotate(2deg) scale(1.03); }
+}
+
+/* Live edge: a soft light travels around the card's border while its agent works.
+   The ring is a 1px mask; the light rides the rounded border box at constant speed. */
+.task-card__edge {
+  position: absolute;
+  inset: 0;
+  padding: 1px;
+  border-radius: inherit;
+  pointer-events: none;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+.task-card__edge-light {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 96px;
+  height: 28px;
+  background: radial-gradient(closest-side, var(--success), transparent);
+  offset-path: border-box;
+  offset-rotate: auto;
+  animation: task-card-orbit 3.6s linear infinite;
+  opacity: 0.9;
+}
+@keyframes task-card-orbit {
+  from { offset-distance: 0%; }
+  to { offset-distance: 100%; }
+}
+
+.task-card__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 16px;
+}
+/* Stop sits in the card's top-right corner and shows while the pointer or keyboard is on the card. */
+.task-card__stop {
+  --stop-inset: calc((var(--control-height-sm) - var(--space-6)) / 2);
+  position: absolute;
+  top: calc(var(--card-padding-y) - var(--stop-inset));
+  right: calc(var(--card-padding-x) - var(--stop-inset));
+  z-index: 1;
+  background: var(--bg-raised);
+  opacity: 0;
+  transition: opacity var(--duration-fast) var(--ease-out);
+}
+.task-card-slot:hover .task-card__stop,
+.task-card[data-focused='true'] .task-card__stop,
+.task-card__stop:focus-visible { opacity: 1; }
+.task-card__key {
+  color: var(--fg-tertiary);
+  font-family: var(--font-mono);
+  font-size: var(--text-micro);
+  letter-spacing: 0;
+}
+.task-card__title {
+  color: var(--fg-primary);
+  font-size: var(--text-small);
+  font-weight: var(--weight-medium);
+  line-height: 1.4;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.task-card__untitled { color: var(--fg-quaternary); }
+
+.task-card__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  margin-top: 2px;
+}
+/* No priority, labels or chips: no empty row. */
+.task-card__meta:empty { display: none; }
+.task-card__model {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  max-width: 100%;
+  /* The height of the label chips beside it. */
+  height: calc(var(--space-6) + var(--space-1));
+  padding: 0 var(--space-3);
+  overflow: hidden;
+  border-radius: var(--radius-xs);
+  box-shadow: inset 0 0 0 1px var(--border-default);
+  color: var(--fg-tertiary);
+  font-size: var(--text-micro);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.task-card__model svg { flex: none; }
+.task-card__chip {
+  display: inline-grid;
+  place-items: center;
+  width: 20px;
+  height: 18px;
+  border-radius: var(--radius-xs);
+  box-shadow: inset 0 0 0 1px var(--border-default);
+  color: var(--fg-tertiary);
+}
+.task-card__agent {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: var(--space-1) calc(-1 * var(--card-padding-x)) calc(-1 * var(--card-padding-y));
+  padding: 7px 12px 8px;
+  border-top: 1px solid var(--border-subtle);
+  font-size: var(--text-mini);
+  font-weight: var(--weight-medium);
+}
+.task-card__agent.board-activity { gap: 8px; padding-left: 14px; }
+.task-card__agent--error { color: var(--danger); }
+
+/* Waiting on other tasks: quiet, like a property, never a warning. */
+.task-card__blocked { color: var(--fg-tertiary); font-weight: var(--weight-normal); }
+.task-card__blocked svg { flex: none; }
+.task-card__blocked-text { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.task-card__blocked-key { color: var(--fg-secondary); font-family: var(--font-mono); letter-spacing: 0; }
+.task-card__blocked-where {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-2);
+  margin-left: auto;
+}
+
+/* Agents working on the task: one hairline-separated row each, inside the card. */
+.task-card__agents {
+  display: flex;
+  flex-direction: column;
+  margin: var(--space-1) calc(-1 * var(--card-padding-x)) calc(-1 * var(--card-padding-y));
+  border-top: 1px solid var(--border-subtle);
+}
+.task-card__agent-row {
+  display: grid;
+  grid-template-columns: 14px auto minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  line-height: 16px;
+  overflow: hidden;
+  font-size: var(--text-mini);
+}
+.task-card__agent-row + .task-card__agent-row { border-top: 1px solid var(--border-subtle); }
+.task-card__agent-row[data-role='subagent'] { padding-left: 26px; background: var(--bg-hover); }
+.task-card__agent-mark { display: grid; place-items: center; color: var(--success); }
+.task-card__agent-name { display: inline-flex; align-items: center; color: var(--fg-primary); font-weight: var(--weight-medium); white-space: nowrap; }
+.task-card__agent-line { overflow: hidden; color: var(--fg-tertiary); white-space: nowrap; text-overflow: ellipsis; }
+.task-card__agent-row[data-state='done'] .task-card__agent-name,
+.task-card__agent-row[data-state='done'] .task-card__agent-line { color: var(--fg-quaternary); }
+
+/* A question waiting on you: the card stands out by contrast alone. */
+.task-card[data-asking='true'] { box-shadow: var(--shadow-inset-top), 0 0 0 1px var(--border-strong), var(--shadow-sm); }
+.task-card[data-asking='true'][data-focused='true'] { box-shadow: var(--shadow-inset-top), 0 0 0 1px var(--border-focus), var(--shadow-sm); }
+/* Finished work recedes. */
+.task-card[data-category='done'],
+.task-card[data-category='canceled'] { background: var(--bg-island-flat); }
+.task-card[data-category='done'] > *,
+.task-card[data-category='canceled'] > * { opacity: 0.6; }
+.task-card-slot:hover .task-card[data-category='done'] > *,
+.task-card[data-category='done'][data-focused='true'] > * { opacity: 1; }
+
+/* "→ Working": the card already belongs elsewhere and moves once you let go of it. */
+.task-card__moving {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+  margin-right: 6px;
+  padding: 0 6px;
+  height: 16px;
+  border-radius: var(--radius-full);
+  background: var(--bg-active);
+  color: var(--fg-secondary);
+  font-size: var(--text-micro);
+  font-weight: var(--weight-medium);
+  white-space: nowrap;
+}
+
+/* Needs you */
+.task-card__ask { display: flex; flex-direction: column; gap: 8px; margin-top: 2px; }
+.task-card__question.board-markdown {
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-input);
+  color: var(--fg-secondary);
+  font-size: var(--text-mini);
+  line-height: 1.45;
+  display: -webkit-box;
+  -webkit-line-clamp: 5;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.task-card__question.board-markdown > * { margin: 0; }
+.task-card__snippet { border-radius: var(--radius-sm); box-shadow: inset 0 0 0 1px var(--border-default); }
+.task-card__snippet .choice__go { opacity: 1; transform: none; }
+.task-card__question.board-markdown > * + * { margin-top: 4px; }
+
+/* Your decision, shown in place of the buttons while the card waits to move. */
+.task-card__settled {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 24px;
+  min-width: 0;
+  color: var(--fg-secondary);
+  font-size: var(--text-mini);
+  font-weight: var(--weight-medium);
+}
+.task-card__settled > svg { flex: none; color: var(--success); }
+.task-card__settled > span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+
+/* Review: a hairline row that says the work is ready, with what came back as icons. Nothing to act on here. */
+.task-card__ready {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+  margin: var(--space-1) calc(-1 * var(--card-padding-x)) calc(-1 * var(--card-padding-y));
+  padding: var(--space-4) var(--card-padding-x);
+  border-top: 1px solid var(--border-subtle);
+  line-height: var(--space-6);
+}
+.task-card__ready > svg { flex: none; }
+.task-card__ready-done { color: var(--success); }
+.task-card__ready-label {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--fg-secondary);
+  font-size: var(--text-mini);
+  font-weight: var(--weight-medium);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.task-card__results { min-width: 0; }
+
+/* Working: Plan · Build · Verify */
+.task-card__phases { display: flex; gap: 3px; margin-top: 2px; }
+.task-card__phase {
+  flex: 1;
+  padding-top: 5px;
+  border-top: 2px solid var(--border-default);
+  color: var(--fg-quaternary);
+  font-size: var(--text-micro);
+  font-weight: var(--weight-medium);
+  transition:
+    border-color var(--duration-slow) var(--ease-out),
+    color var(--duration-slow) var(--ease-out);
+}
+.task-card__phase[data-state='past'] { border-color: var(--fg-quaternary); color: var(--fg-tertiary); }
+.task-card__phase[data-state='current'] { border-color: var(--fg-primary); color: var(--fg-primary); }
+
+.task-card__queued { display: flex; margin-top: 2px; }
+.task-card__pill {
+  display: inline-flex;
+  align-items: center;
+  height: 20px;
+  padding: 0 7px;
+  border-radius: var(--radius-xs);
+  box-shadow: inset 0 0 0 1px var(--border-default);
+  color: var(--fg-tertiary);
+  font-size: var(--text-micro);
+  font-weight: var(--weight-medium);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .task-card__edge-light { animation: none; display: none; }
+  .task-card__edge { background: var(--success); opacity: 0.35; }
+  .task-card--lifted { animation: none; }
+}
+.task-card__account { display: inline-flex; min-width: 0; margin-left: auto; }
+.task-card__account .ds-badge { color: var(--fg-tertiary); }

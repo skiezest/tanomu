@@ -1,0 +1,30 @@
+/*
+ * A side pane over the content (Peek.tsx). It sits inside its view, under the view's header,
+ * against the side it came from, on the floating-surface background.
+ */
+.ds-peek {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  /* Always leaves a strip of the content showing, so it reads as a sheet you can click away. */
+  max-width: calc(100% - var(--space-10));
+  background: var(--bg-overlay);
+  backdrop-filter: var(--blur-overlay);
+  box-shadow: var(--shadow-lg);
+  outline: none;
+  overflow: hidden;
+  animation: ds-peek-in-right var(--duration-fast) var(--ease-out);
+}
+.ds-peek--right { right: 0; }
+.ds-peek--left { left: 0; animation-name: ds-peek-in-left; }
+@keyframes ds-peek-in-right {
+  from { opacity: 0; transform: translateX(var(--space-5)); }
+}
+@keyframes ds-peek-in-left {
+  from { opacity: 0; transform: translateX(calc(-1 * var(--space-5))); }
+}
+/* Reduced motion zeroes the duration tokens, so the sheet simply appears. */

@@ -1,0 +1,99 @@
+/* ── A connector's mark ──────────────────────────────── */
+.connector-mark {
+  --connector-mark-size: var(--control-height-md);
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--connector-mark-size);
+  height: var(--connector-mark-size);
+  border-radius: var(--radius-sm);
+  background: var(--bg-input);
+  box-shadow: inset 0 0 0 1px var(--border-default), var(--shadow-inset-top);
+  color: var(--fg-primary);
+}
+.connector-mark--sm { --connector-mark-size: var(--control-height-sm); }
+.connector-mark svg { width: var(--space-6); height: var(--space-6); }
+.connector-mark--sm svg { width: calc(var(--space-5) + var(--space-1)); height: calc(var(--space-5) + var(--space-1)); }
+.connector-mark__letter { font-size: var(--text-small); font-weight: var(--weight-semibold); line-height: 1; }
+.connector-mark--loading { background: var(--bg-hover); }
+/* Beside the label and hint, a little closer than the row's gap to its controls. */
+.settings__row > .connector-mark { margin-right: calc(var(--space-5) - var(--space-8)); }
+
+/* Connected rows: a dot on the mark says whether it works, in the status colours. */
+.connector__row > .connector-mark::after {
+  content: '';
+  position: absolute;
+  right: calc(-1 * var(--space-1));
+  bottom: calc(-1 * var(--space-1));
+  width: var(--dot-size);
+  height: var(--dot-size);
+  border-radius: var(--radius-full);
+  background: var(--success);
+  box-shadow: 0 0 0 var(--space-1) var(--bg-raised);
+}
+.connector__row[data-health='signed-out'] > .connector-mark::after,
+.connector__row[data-health='failed'] > .connector-mark::after { background: var(--warning); }
+/* In a project's settings, a connector switched off here dims, with no dot. */
+.connector__row[data-off] > .connector-mark { opacity: var(--opacity-disabled); }
+.connector__row[data-off] > .connector-mark::after { display: none; }
+
+/* Just connected: the mark's ring lights up once, then settles. Reduced motion zeroes the duration. */
+.connector__row[data-arrived] > .connector-mark { animation: connector-arrive var(--duration-flash) var(--ease-out); }
+@keyframes connector-arrive {
+  from { box-shadow: inset 0 0 0 1px var(--border-focus), 0 0 0 var(--space-1) var(--selection); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .connector__row[data-arrived] > .connector-mark { animation: none; }
+}
+
+/* ── Row text ────────────────────────────────────────── */
+/* "claude.ai" after a name: the same service can be here twice, signed in here and through claude.ai. */
+.connector__source {
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-xs);
+  box-shadow: inset 0 0 0 1px var(--border-default);
+  color: var(--fg-tertiary);
+  font-size: var(--text-micro);
+  font-weight: var(--weight-medium);
+  line-height: calc(var(--space-6) + var(--space-1));
+}
+.connector__aside { color: var(--fg-quaternary); }
+.connector__link { color: var(--fg-secondary); text-decoration: underline; }
+.connector__link:hover { color: var(--fg-primary); }
+.connector__problem { color: var(--warning); }
+.connector__tools { color: var(--fg-tertiary); font-size: var(--text-mini); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.connector__target { color: var(--fg-tertiary); font-size: var(--text-mini); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Long project lists read "3 projects"; one long name truncates. As wide as every other dropdown in Settings. */
+.connector__projects { min-width: 0; max-width: var(--settings-control-width, calc(var(--space-9) * 5)); }
+.connector__projects[data-off] .ds-select__value { color: var(--fg-tertiary); }
+
+/* ── Forms under a row ───────────────────────────────── */
+.connector__form-wrap { overflow: hidden; }
+/* Lined up with the row's text, past its mark. */
+.connector__form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  padding: var(--space-1) var(--space-6) var(--space-6) calc(var(--space-6) + var(--control-height-md) + var(--space-5));
+}
+.connector__form-wrap + .settings__row::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: var(--space-6);
+  left: var(--space-6);
+  height: 1px;
+  background: var(--border-subtle);
+}
+.connector__fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(calc(var(--space-10) * 4), 1fr)); gap: var(--space-5); }
+.connector__actions { display: flex; align-items: center; gap: var(--space-4); }
+.connector__actions-note { flex: 1; min-width: 0; color: var(--fg-tertiary); font-size: var(--text-mini); }
+.connector__delegate { display: flex; align-items: center; gap: var(--space-4); color: var(--fg-secondary); font-size: var(--text-small); }
+.connector__secrets.ds-textarea { min-height: calc(var(--space-10) + var(--space-4)); }
+
+@container settings-content (max-width: 560px) {
+  .connector__form { padding-left: var(--space-6); }
+  .connector__actions { flex-wrap: wrap; }
+}

@@ -1,0 +1,40 @@
+/* The agent asked the Delegate: a comment whose header says so, then the answer on a quiet surface. */
+.task-delegate__head {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--fg-tertiary);
+  font-size: var(--text-small);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* Room for the focus ring, taken back with the margin so the word stays in line. */
+.task-delegate__link {
+  padding: 0 var(--space-1);
+  margin: 0 calc(-1 * var(--space-1));
+  border-radius: var(--radius-xs);
+  color: var(--fg-primary);
+  font: inherit;
+  font-weight: var(--weight-medium);
+  transition: color var(--duration-fast) var(--ease-out);
+}
+.task-delegate__link:hover { color: var(--fg-secondary); text-decoration: underline; text-decoration-color: var(--border-strong); text-underline-offset: 2px; }
+.task-delegate__link:focus-visible { outline: none; box-shadow: 0 0 0 1px var(--border-focus); }
+
+.task-delegate__reply {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-4);
+  padding: var(--space-4) var(--space-5);
+  border-radius: var(--radius-sm);
+  background: var(--bg-input);
+  box-shadow: inset 0 0 0 1px var(--border-subtle);
+}
+/* The avatar sits on the first line of the answer. */
+.task-delegate__reply > :first-child { flex: none; margin-top: var(--space-1); }
+.task-delegate__answer.board-markdown { flex: 1; min-width: 0; color: var(--fg-primary); }
+.task-delegate__activity { flex: 1; color: var(--fg-tertiary); font-size: var(--text-small); }
+.task-delegate__error { flex: 1; margin: 0; color: var(--fg-tertiary); font-size: var(--text-small); }
+
+/* What the Delegate filed or acted on, lined up with the answer above it. */
+.task-delegate__tickets.delegate-message__tickets { margin: 0; }

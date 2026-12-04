@@ -1,0 +1,178 @@
+.settings {
+  /* One width for every dropdown and field, so the controls line up down a card. */
+  --settings-control-width: 184px;
+  --settings-nav-width: 200px;
+  /* A readable measure for rows of label, hint and control; Shortcuts and Board statuses go wider. */
+  --settings-page-width: 720px;
+  --settings-page-width-wide: 960px;
+  display: flex;
+  height: 100%;
+  container: settings / inline-size;
+}
+
+/* ── Nav ─────────────────────────────────────────────── */
+.settings__nav {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  width: var(--settings-nav-width);
+  /* Settings has no header strip: its nav starts below the pane's Back and Forward buttons. */
+  padding: var(--island-header-height) var(--space-4) var(--space-5);
+  border-right: 1px solid var(--border-subtle);
+  flex: none;
+  overflow-y: auto;
+}
+.settings__nav-title {
+  padding: var(--space-3) var(--space-4) var(--space-5);
+  color: var(--fg-primary);
+  font-weight: var(--weight-semibold);
+}
+/* The active project's sections sit under its name, like a team in Linear. */
+.settings__nav-heading {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+  padding: var(--space-7) var(--space-4) var(--space-3);
+  color: var(--fg-tertiary);
+  font-size: var(--text-mini);
+  font-weight: var(--weight-medium);
+}
+.settings__nav-swatch { flex: none; width: var(--space-4); height: var(--space-4); border-radius: var(--space-1); }
+.settings__nav-heading-name { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.settings__nav-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  height: var(--nav-item-height);
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-sm);
+  color: var(--fg-secondary);
+  font-weight: var(--weight-medium);
+  text-align: left;
+  transition: color var(--duration-instant), background-color var(--duration-instant);
+}
+.settings__nav-item:hover { color: var(--fg-primary); background: color-mix(in srgb, var(--bg-hover) 50%, transparent); }
+.settings__nav-item[aria-current='page'] { color: var(--fg-primary); }
+.settings__nav-item[aria-current='page']:hover { background: transparent; }
+.settings__nav-item svg { position: relative; flex: none; width: var(--nav-icon-size); height: var(--nav-icon-size); color: var(--fg-tertiary); }
+.settings__nav-item[aria-current='page'] svg { color: var(--fg-secondary); }
+.settings__nav-label { position: relative; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.settings__nav-pill { position: absolute; inset: 0; border-radius: inherit; background: var(--bg-active); }
+
+/* ── Page ────────────────────────────────────────────── */
+.settings__content { flex: 1; min-width: 0; overflow-y: auto; scrollbar-gutter: stable; container: settings-content / inline-size; }
+/* The top padding centres the page title on the nav's "Settings" label. */
+.settings__page { max-width: var(--settings-page-width); margin: 0 auto; padding: calc(var(--island-header-height) + var(--space-1)) var(--space-9) var(--space-10); }
+.settings__page--wide { max-width: var(--settings-page-width-wide); }
+.settings__header { margin-bottom: var(--space-9); }
+.settings__title {
+  margin: 0;
+  font-size: var(--text-title-2);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-title);
+  line-height: var(--leading-tight);
+}
+.settings__lede { max-width: 60ch; margin: var(--space-3) 0 0; color: var(--fg-tertiary); text-wrap: pretty; }
+
+/* ── Groups and rows ─────────────────────────────────── */
+.settings__group + .settings__group { margin-top: var(--space-9); }
+.settings__group-title {
+  margin: 0 0 var(--space-4);
+  color: var(--fg-secondary);
+  font-size: var(--text-small);
+  font-weight: var(--weight-medium);
+}
+/* A card whose rows are all still loading (About's version and plan) hides with its title. */
+.settings__group:has(> .settings__card:empty) { display: none; }
+/* Lined up with the rows' text, as System Settings does under a card. */
+.settings__group-footer { margin: var(--space-4) 0 0; padding: 0 var(--space-6); color: var(--fg-tertiary); font-size: var(--text-mini); text-wrap: pretty; }
+.settings__card {
+  border-radius: var(--radius-md);
+  background: var(--bg-raised);
+  box-shadow: 0 0 0 1px var(--border-default);
+}
+
+/* Label and hint on the left, the control on the right; dividers inset to the text, as in System Settings. */
+.settings__row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  min-height: calc(var(--control-height-md) + 2 * var(--space-5));
+  padding: var(--space-5) var(--space-6);
+}
+.settings__row + .settings__row::before,
+.settings__row-extra + .settings__row::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: var(--space-6);
+  left: var(--space-6);
+  height: 1px;
+  background: var(--border-subtle);
+}
+.settings__row-text { display: flex; flex: 1; flex-direction: column; gap: var(--space-1); min-width: 0; }
+.settings__row-label {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  color: var(--fg-primary);
+  font-weight: var(--weight-medium);
+  line-height: var(--leading-tight);
+}
+.settings__row-hint { color: var(--fg-tertiary); font-size: var(--text-mini); line-height: var(--leading-normal); text-wrap: pretty; }
+.settings__row-hint .ds-kbd-group { vertical-align: 1px; margin-left: var(--space-1); }
+.settings__row-hint a { color: var(--fg-secondary); text-decoration: underline; text-decoration-color: var(--border-strong); text-underline-offset: var(--space-1); }
+.settings__row-hint a:hover { color: var(--fg-primary); text-decoration-color: currentColor; }
+.settings__row-control { display: flex; flex: none; align-items: center; justify-content: flex-end; gap: var(--space-4); }
+.settings__row-control .ds-select { width: var(--settings-control-width); }
+.settings__row-control .ds-input { width: var(--settings-control-width); min-width: 0; height: var(--control-height-md); flex-shrink: 1; }
+/* Mono runs wider than Inter: a step smaller, so a URL like http://localhost:8080 fits the shared width. */
+.settings__row-control .ds-input.mono { font-size: var(--text-mini); }
+/* A row with a text field shares a narrow page (the Delegate docked beside it): the field gives way before the hint does. */
+.settings__row:has(.settings__row-control .ds-input) .settings__row-text { flex-basis: 50%; }
+.settings__row-control:has(.ds-input) { flex: 0 1 auto; min-width: 0; }
+.settings__row-extra { padding: 0 var(--space-6) var(--space-6); }
+.settings__swatch { display: block; width: calc(var(--space-4) + var(--space-1)); height: calc(var(--space-4) + var(--space-1)); border-radius: var(--space-1); box-shadow: inset 0 0 0 1px var(--border-subtle); }
+
+/* A narrow window (or a docked Delegate) leaves Settings little room: the nav tightens, and a row's control moves under its
+   text instead of squeezing the text into a thin column beside it. */
+@container settings (max-width: 720px) {
+  .settings__nav { width: var(--settings-nav-width-narrow); }
+}
+@container settings-content (max-width: 560px) {
+  .settings__page { padding-inline: var(--space-6); }
+  .settings__row { flex-wrap: wrap; row-gap: var(--space-3); }
+  .settings__row-text { flex-basis: 100%; }
+  /* A switch is small enough to stay beside its text. */
+  .settings__row:has(> .settings__row-control > .ds-switch:only-child) { flex-wrap: nowrap; }
+  .settings__row:has(> .settings__row-control > .ds-switch:only-child) > .settings__row-text { flex-basis: auto; }
+  .settings__row:has(> .settings__row-control > .ds-switch:only-child) > .settings__row-control { flex-shrink: 0; }
+  .settings__row-control { flex-wrap: wrap; flex-shrink: 1; min-width: 0; max-width: 100%; }
+}
+
+.settings__rules {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  max-width: calc(var(--settings-control-width) * 2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.settings__rule {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  min-width: 0;
+  color: var(--fg-secondary);
+  font-size: var(--text-small);
+}
+.settings__rule .board-markdown {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}

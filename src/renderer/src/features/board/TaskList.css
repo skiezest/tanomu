@@ -1,0 +1,296 @@
+/*
+ * The board as a list, read the way Linear's is: no lines between rows or under headers. Rows and group
+ * headers sit inset from the pane's edges with rounded corners, so the hover fill and the bands read as
+ * shapes on the pane, not stripes across it. Groups are told apart by a faint band tinted with their
+ * status colour and a small gap.
+ */
+.task-list {
+  container: task-list / inline-size;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-height: 100%;
+  padding: var(--space-2) 0 var(--space-8);
+}
+
+.task-list__group {
+  display: flex;
+  flex-direction: column;
+  /* The margin between the pane's edge and the rows; with a row's own padding, the marks keep the breadcrumb's column. */
+  padding: 0 var(--space-4);
+}
+
+/* A band inset in the pane, as in Linear: it stays at the top while its rows scroll under it. */
+.task-list__header {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: var(--list-header-height);
+  padding-right: var(--space-2);
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--group-color, var(--fg-primary)) var(--band-tint), var(--bg-band));
+  transition: box-shadow var(--duration-fast) var(--ease-out);
+}
+/* A dragged row hovering a group from another one: its band and rows light up as the board's column does. */
+.task-list__group[data-receiving='true'] .task-list__header { box-shadow: inset 0 0 0 var(--list-header-height) var(--bg-hover); }
+.task-list__group[data-receiving='true'] .task-list__rows { background: var(--bg-hover); }
+
+/* The whole band left of + folds the group. */
+.task-list__toggle {
+  display: flex;
+  flex: 1 1 auto;
+  align-self: stretch;
+  align-items: center;
+  gap: var(--space-4);
+  min-width: 0;
+  /* The status icon centres on the rows' priority marks. */
+  padding-left: calc(var(--space-4) - var(--space-1) + (var(--list-mark-size) - var(--list-glyph-size)) / 2);
+  border-radius: var(--radius-sm);
+  text-align: left;
+}
+.task-list__toggle:focus-visible { outline-offset: calc(-1 * var(--space-1)); }
+/* The fold caret follows the count, as Linear's sidebar sections do: it shows on hover, on focus and while folded. */
+.task-list__chevron {
+  flex: none;
+  margin-left: calc(-1 * var(--space-2));
+  color: var(--fg-tertiary);
+  opacity: 0;
+  transform: rotate(90deg);
+  transition:
+    opacity var(--duration-fast) var(--ease-out),
+    transform var(--duration-fast) var(--ease-out);
+}
+.task-list__header:hover .task-list__chevron,
+.task-list__toggle:focus-visible .task-list__chevron,
+.task-list__group[data-collapsed='true'] .task-list__chevron { opacity: 1; }
+.task-list__group[data-collapsed='true'] .task-list__chevron { transform: none; }
+.task-list__toggle > svg:not(.task-list__chevron) { flex: none; }
+.task-list__name {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--fg-primary);
+  font-size: var(--text-small);
+  font-weight: var(--weight-medium);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+/* A group with nothing in it steps back, so the eye lands on the ones that hold work. */
+.task-list__group[data-empty='true'] .task-list__name { color: var(--fg-tertiary); }
+.task-list__count {
+  flex: none;
+  color: var(--fg-tertiary);
+  font-size: var(--text-small);
+  font-variant-numeric: tabular-nums;
+}
+.task-list__add {
+  flex: none;
+  color: var(--fg-tertiary);
+  opacity: 0;
+  transition:
+    opacity var(--duration-fast) var(--ease-out),
+    background-color var(--duration-fast) var(--ease-out),
+    color var(--duration-fast) var(--ease-out);
+}
+.task-list__header:hover .task-list__add,
+.task-list__add:focus-visible { opacity: 1; }
+
+.task-list__rows {
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--radius-sm);
+  transition: background-color var(--duration-fast) var(--ease-out);
+}
+
+/* ───────── Rows ───────── */
+
+.task-row-slot {
+  position: relative;
+  outline: none;
+  touch-action: none;
+}
+/* While a row glides to another group it rides above the rows it passes, opaque so they don't show through. */
+.task-row-slot[data-gliding='true'] { z-index: 1; border-radius: var(--radius-sm); background: var(--bg-island-solid); }
+
+.task-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  height: var(--list-row-height);
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-sm);
+  font-size: var(--text-small);
+  cursor: default;
+  transition: background-color var(--duration-instant) var(--ease-out);
+}
+.task-row-slot:hover .task-row { background: var(--bg-hover); }
+/* The focused row, by pointer or keyboard: Linear's quiet rounded fill. */
+.task-row[data-focused='true'] { background: var(--bg-selected); }
+.task-row-slot[data-file-over='true'] .task-row { background: var(--bg-hover); box-shadow: inset 0 0 0 1.5px var(--border-focus); }
+
+/* The gap left by a dragged row. */
+.task-row[data-placeholder='true'] { background: var(--bg-hover); }
+.task-row[data-placeholder='true'] > * { opacity: 0; }
+
+/* The copy under the pointer. */
+.task-row--lifted {
+  border-radius: var(--radius-sm);
+  background: var(--bg-raised);
+  box-shadow: var(--shadow-lg);
+  cursor: grabbing;
+}
+
+/* Priority and status: small marks that open their pickers. */
+.task-row__mark {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--list-mark-size);
+  height: var(--list-mark-size);
+  margin: 0 calc(-1 * var(--space-1));
+  border-radius: var(--radius-xs);
+  color: var(--fg-tertiary);
+  transition: background-color var(--duration-instant) var(--ease-out);
+}
+.task-row__mark:hover { background: var(--bg-active); }
+.task-row__key {
+  flex: none;
+  min-width: var(--list-key-width);
+  color: var(--fg-tertiary);
+  font-family: var(--font-mono);
+  font-size: var(--text-micro);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+}
+.task-row__title {
+  flex: 1 1 auto;
+  min-width: var(--list-title-min);
+  overflow: hidden;
+  color: var(--fg-primary);
+  font-weight: var(--weight-medium);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.task-row__untitled { color: var(--fg-quaternary); }
+
+/* What the agent is doing. It gives way before the title does. */
+.task-row__activity {
+  display: flex;
+  flex: 0 1 var(--list-activity-width);
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-3);
+  min-width: 0;
+  color: var(--fg-tertiary);
+  font-size: var(--text-mini);
+}
+.task-row__activity:empty { flex-basis: 0; }
+.task-row__activity > svg { flex: none; }
+.task-row__activity-text {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+/*
+ * torph splits text into spans, so a working line fades out instead of ending in an ellipsis. The fade
+ * sits in padding the text only reaches when it overflows, so a line that fits is never faded.
+ */
+.task-row__activity[data-kind='working'] .task-row__activity-text {
+  margin-right: calc(-1 * var(--space-3));
+  padding-right: var(--space-5);
+  color: var(--fg-secondary);
+  text-overflow: clip;
+  mask-image: linear-gradient(to right, black calc(100% - var(--space-5)), transparent);
+}
+.task-row__activity[data-kind='question'] { color: var(--fg-secondary); }
+.task-row__activity[data-kind='failed'] { color: var(--danger); }
+.task-row__activity[data-kind='ready'] { color: var(--fg-secondary); }
+.task-row__asking {
+  flex: none;
+  width: var(--dot-size);
+  height: var(--dot-size);
+  border-radius: var(--radius-full);
+  background: var(--accent-orange);
+}
+.task-row__phase,
+.task-row__pill,
+.task-row__hint,
+.task-row__helpers {
+  flex: none;
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-xs);
+  box-shadow: inset 0 0 0 1px var(--border-default);
+  color: var(--fg-tertiary);
+  font-size: var(--text-micro);
+  font-weight: var(--weight-medium);
+  line-height: var(--space-6);
+  font-variant-numeric: tabular-nums;
+}
+.task-row__phase { color: var(--fg-secondary); }
+.task-row__results { flex: none; }
+
+.task-row__labels {
+  display: flex;
+  flex: 0 1 auto;
+  gap: var(--space-2);
+  min-width: 0;
+  max-width: var(--list-labels-width);
+  overflow: hidden;
+}
+.task-row__labels > * { flex: none; }
+.task-row__pr { display: flex; flex: none; }
+.task-row__pr:empty { display: none; }
+.task-row__age {
+  flex: none;
+  min-width: var(--list-age-width);
+  color: var(--fg-quaternary);
+  font-size: var(--text-mini);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+/* The agent's avatar, with Stop over it while the row is pointed at or focused, as on the card. */
+.task-row__agent {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--space-6);
+  height: var(--space-6);
+}
+.task-row__stop {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  translate: -50% -50%;
+  background: var(--bg-raised);
+  opacity: 0;
+  transition: opacity var(--duration-fast) var(--ease-out);
+}
+.task-row-slot:hover .task-row__stop,
+.task-row[data-focused='true'] .task-row__stop,
+.task-row__stop:focus-visible { opacity: 1; }
+
+/* ───────── Narrow ───────── */
+
+/* Below a comfortable width the row keeps what tells tasks apart: key, title, what the agent is doing. */
+@container task-list (max-width: 720px) {
+  .task-row__labels,
+  .task-row__age { display: none; }
+  .task-row__activity { flex-basis: var(--list-activity-width-md); }
+}
+@container task-list (max-width: 520px) {
+  .task-row__pr,
+  .task-row__phase,
+  .task-row__helpers,
+  .task-row__hint { display: none; }
+  .task-list__group { padding: 0 var(--space-2); }
+  .task-row__activity { flex-basis: var(--list-activity-width-sm); }
+}
+@container task-list (max-width: 400px) {
+  .task-row__key { display: none; }
+  .task-row__activity { flex: 0 0 auto; }
+  .task-row__activity-text,
+  .task-row__results { display: none; }
+}

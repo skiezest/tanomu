@@ -1,0 +1,4 @@
+.model-picker.ds-button { gap: var(--space-1); color: var(--fg-secondary); font-weight: var(--weight-normal); }
+.model-picker.ds-button:hover { color: var(--fg-primary); }
+.model-picker__dot { margin-inline: var(--space-1); color: var(--fg-tertiary); }
+.model-picker__chevron { color: var(--fg-tertiary); }

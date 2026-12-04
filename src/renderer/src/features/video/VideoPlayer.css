@@ -1,0 +1,241 @@
+/* The video player: the picture, a play button on the poster, and a bar of controls on a scrim. */
+
+.video-player {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  aspect-ratio: var(--video-ratio);
+  border-radius: var(--radius-md);
+  background: var(--media-bg);
+  box-shadow: 0 0 0 1px var(--border-subtle);
+  color: var(--media-fg);
+  isolation: isolate;
+  user-select: none;
+}
+.video-player:focus-visible { outline: 2px solid var(--border-focus); outline-offset: 2px; }
+.video-player[data-chrome='hidden'] { cursor: none; }
+.video-player[data-fullscreen] { border-radius: 0; box-shadow: none; aspect-ratio: auto; }
+
+.video-player__video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  cursor: pointer;
+}
+.video-player[data-chrome='hidden'] .video-player__video { cursor: none; }
+
+/* ── Before it plays: the first frame, a play button and the length ── */
+
+.video-player__start {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  width: var(--media-play-size);
+  height: var(--media-play-size);
+  margin: auto;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-full);
+  background: var(--media-surface);
+  backdrop-filter: var(--media-blur);
+  color: var(--media-fg);
+  box-shadow: 0 0 0 0.5px var(--media-track), var(--media-shadow);
+  cursor: pointer;
+  transition: background-color var(--duration-fast) var(--ease-out), scale var(--duration-fast) var(--ease-out);
+}
+/* The triangle's weight sits left of its box: nudge it to look centred. */
+.video-player__start svg { translate: 1px 0; }
+.video-player__start:hover { background: var(--media-surface-hover); scale: 1.04; }
+.video-player__start:active { scale: 0.96; }
+.video-player__start:focus-visible { outline: 2px solid var(--media-focus); outline-offset: 2px; }
+
+.video-player__badge {
+  position: absolute;
+  right: var(--space-4);
+  bottom: var(--space-4);
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-xs);
+  background: var(--media-surface);
+  backdrop-filter: var(--media-blur);
+  color: var(--media-fg);
+  font-size: var(--text-micro);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+
+/* ── The controls ── */
+
+.video-player__bar {
+  position: absolute;
+  inset: auto 0 0;
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-8) var(--space-3) var(--space-3);
+  background: var(--media-scrim);
+  transition: opacity var(--duration-fast) var(--ease-out);
+}
+.video-player[data-chrome='hidden'] .video-player__bar { opacity: 0; pointer-events: none; }
+/* Reaching a control with the keyboard always shows them. */
+.video-player__bar:focus-within { opacity: 1 !important; pointer-events: auto !important; }
+
+.video-player__button {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--media-control-size);
+  height: var(--media-control-size);
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--media-fg-muted);
+  filter: drop-shadow(var(--media-shadow));
+  cursor: pointer;
+  transition: background-color var(--duration-instant) var(--ease-out), color var(--duration-instant) var(--ease-out);
+}
+.video-player__button:hover { background: var(--media-control-hover); color: var(--media-fg); }
+.video-player__button:active { background: var(--media-control-pressed); }
+.video-player__button[data-pressed] { color: var(--media-fg); }
+.video-player__button:focus-visible { outline: 2px solid var(--media-focus); outline-offset: -1px; }
+.video-player__bar > .video-player__button:first-child { color: var(--media-fg); }
+
+.video-player__time {
+  flex: none;
+  padding: 0 var(--space-2);
+  color: var(--media-fg);
+  font-size: var(--text-mini);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  text-shadow: var(--media-shadow);
+  white-space: nowrap;
+}
+.video-player__time-total { color: var(--media-fg-muted); }
+
+/* ── Timeline and volume share one track ── */
+
+.video-player__scrubber,
+.video-player__volume-slider {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: var(--media-control-size);
+  cursor: pointer;
+  touch-action: none;
+}
+.video-player__scrubber { flex: 1; min-width: var(--space-10); margin: 0 var(--space-2); }
+.video-player__scrubber:focus-visible,
+.video-player__volume-slider:focus-visible { outline: none; }
+
+.video-player__track {
+  position: relative;
+  width: 100%;
+  height: var(--media-track-height);
+  border-radius: var(--radius-full);
+  background: var(--media-track);
+  transition: height var(--duration-fast) var(--ease-out);
+}
+.video-player__scrubber:hover .video-player__track,
+.video-player__scrubber:focus-visible .video-player__track,
+.video-player__volume-slider:hover .video-player__track,
+.video-player__volume-slider:focus-visible .video-player__track { height: var(--media-track-height-hover); }
+
+.video-player__buffered,
+.video-player__played {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: inherit;
+  transform-origin: left;
+}
+.video-player__buffered { width: 100%; background: var(--media-buffered); transform: scaleX(var(--video-buffered)); }
+.video-player__played { width: 100%; background: var(--media-fg); transform: scaleX(var(--video-progress)); }
+.video-player__played--volume { transform: scaleX(var(--video-volume)); }
+
+.video-player__thumb {
+  position: absolute;
+  top: 50%;
+  left: calc(var(--video-progress) * 100%);
+  width: var(--media-thumb-size);
+  height: var(--media-thumb-size);
+  border-radius: var(--radius-full);
+  background: var(--media-fg);
+  box-shadow: var(--media-shadow);
+  translate: -50% -50%;
+  scale: 0;
+  transition: scale var(--duration-fast) var(--ease-out);
+}
+.video-player__scrubber:hover .video-player__thumb,
+.video-player__scrubber:focus-visible .video-player__thumb,
+.video-player__scrubber:active .video-player__thumb { scale: 1; }
+.video-player__scrubber:focus-visible .video-player__thumb { box-shadow: 0 0 0 2px var(--media-focus), var(--media-shadow); }
+
+.video-player__hover-time {
+  position: absolute;
+  bottom: calc(100% - var(--space-1));
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-xs);
+  background: var(--media-surface);
+  backdrop-filter: var(--media-blur);
+  color: var(--media-fg);
+  font-size: var(--text-micro);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  translate: -50% 0;
+  pointer-events: none;
+}
+
+.video-player__volume { display: flex; flex: none; align-items: center; }
+.video-player__volume-slider {
+  width: 0;
+  overflow: hidden;
+  opacity: 0;
+  transition: width var(--duration-fast) var(--ease-out), opacity var(--duration-fast) var(--ease-out), margin var(--duration-fast) var(--ease-out);
+}
+.video-player__volume:hover .video-player__volume-slider,
+.video-player__volume:focus-within .video-player__volume-slider {
+  width: var(--media-volume-width);
+  margin: 0 var(--space-3) 0 var(--space-2);
+  overflow: visible;
+  opacity: 1;
+}
+.video-player__volume-slider:focus-visible .video-player__track { box-shadow: 0 0 0 2px var(--media-focus); }
+
+/* A narrow player (a small result tile) keeps what matters: play, the timeline, full screen. */
+@container video (max-width: 280px) {
+  .video-player__time-total,
+  .video-player__volume,
+  .video-player__bar > .video-player__button[aria-pressed] { display: none; }
+}
+.video-player { container: video / inline-size; }
+
+/* ── A file Chromium can't decode (ProRes, say) ── */
+
+.video-player__failed {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  padding: var(--space-6);
+  color: var(--media-fg-muted);
+  font-size: var(--text-small);
+  text-align: center;
+}
+.video-player__failed-action {
+  height: var(--control-height-sm);
+  padding: 0 var(--space-5);
+  border: none;
+  border-radius: var(--radius-sm);
+  background: var(--media-control-hover);
+  color: var(--media-fg);
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+}
+.video-player__failed-action:hover { background: var(--media-track); }
+.video-player__failed-action:focus-visible { outline: 2px solid var(--media-focus); outline-offset: 1px; }

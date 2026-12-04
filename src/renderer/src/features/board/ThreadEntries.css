@@ -1,0 +1,148 @@
+/*
+ * Thread entries share a 20px gutter and a 10px gap, so every line of text
+ * starts 30px in: avatars of comments and icons of activity rows line up.
+ * Nothing here is a card; spacing carries the structure.
+ */
+
+.task-time {
+  color: var(--fg-quaternary);
+  font-size: var(--text-mini);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.task-collapse { overflow: hidden; }
+.task-pop { display: inline-grid; place-items: center; }
+
+/* ───────── Activity rows ───────── */
+
+.task-activity {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  min-height: 24px;
+  padding: 3px 0;
+  color: var(--fg-tertiary);
+  font-size: var(--text-mini);
+  line-height: 18px;
+}
+.task-activity__icon {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 18px;
+  flex: none;
+  color: var(--fg-quaternary);
+}
+.task-activity__text { min-width: 0; }
+.task-activity__below { display: block; margin-top: var(--space-3); }
+.task-activity__name,
+.task-activity__strong { color: var(--fg-secondary); font-weight: var(--weight-medium); }
+.task-activity__status { display: inline-flex; align-items: center; gap: 4px; height: 18px; vertical-align: top; }
+.task-activity__dot { margin: 0 6px; color: var(--fg-quaternary); }
+
+.task-activity--success .task-activity__icon { color: var(--success); }
+.task-activity--warning .task-activity__icon { color: var(--warning); }
+.task-activity--danger .task-activity__icon { color: var(--danger); }
+.task-activity--danger .task-activity__text { color: var(--fg-secondary); }
+
+/* ───────── Comments ───────── */
+
+.task-message {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 12px 0;
+}
+/* Only your own comments get a whisper of tone, so you can find them when scanning. */
+.task-message[data-author='user'] {
+  margin-inline: -12px;
+  padding: 8px 12px 12px;
+  border-radius: var(--radius-lg);
+  background: var(--bg-input);
+}
+.task-message__head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 24px;
+}
+.task-message__name { color: var(--fg-primary); font-size: var(--text-small); font-weight: var(--weight-medium); }
+.task-message__head .task-time { margin-left: -2px; }
+.task-message__content {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-left: 30px;
+}
+.task-message__body.board-markdown { color: var(--fg-primary); }
+
+/* Older reports fold to their first lines; the latest always shows whole. */
+.task-message__clamp { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
+.task-message__clamp-inner { align-self: stretch; }
+.task-message__clamp[data-folded] .task-message__clamp-inner {
+  max-height: 176px;
+  overflow: hidden;
+  mask-image: linear-gradient(to bottom, black calc(100% - 48px), transparent);
+  -webkit-mask-image: linear-gradient(to bottom, black calc(100% - 48px), transparent);
+}
+.task-message__more {
+  height: 22px;
+  margin-left: -6px;
+  padding: 0 6px;
+  border-radius: var(--radius-sm);
+  color: var(--fg-tertiary);
+  font-size: var(--text-mini);
+  font-weight: var(--weight-medium);
+  transition:
+    background-color var(--duration-instant) var(--ease-out),
+    color var(--duration-fast) var(--ease-out);
+}
+.task-message__more:hover { background: var(--bg-hover); color: var(--fg-secondary); }
+
+/* ───────── Screenshots ───────── */
+
+.task-screenshot__figure { margin: 4px 0 12px 30px; }
+.task-screenshot__image {
+  display: block;
+  max-width: min(100%, 420px);
+  padding: 0;
+  border-radius: var(--radius-lg);
+  background: var(--bg-app);
+  box-shadow: 0 0 0 1px var(--border-default);
+  overflow: hidden;
+  cursor: zoom-in;
+  transition: box-shadow var(--duration-fast) var(--ease-out);
+}
+.task-screenshot__image:hover { box-shadow: 0 0 0 1px var(--border-strong); }
+.task-screenshot__image:focus-visible { outline: none; box-shadow: 0 0 0 1px var(--border-focus); }
+.task-screenshot__image img { display: block; max-width: 100%; max-height: 420px; object-fit: contain; }
+.task-screenshot__figure[data-fresh='true'] .task-screenshot__image { animation: task-flash 1.4s var(--ease-out); }
+/* A device screenshot: the frame is the edge, so the button draws none. */
+.task-screenshot__image--device {
+  max-width: none;
+  padding: var(--space-1);
+  margin: calc(var(--space-1) * -1);
+  border-radius: var(--radius-lg);
+  background: none;
+  box-shadow: none;
+  overflow: visible;
+}
+.task-screenshot__image--device:hover { box-shadow: none; }
+.task-screenshot__image--device:hover .device__body { filter: brightness(1.08); }
+.task-screenshot__image--device:focus-visible { box-shadow: 0 0 0 1px var(--border-focus); }
+.task-screenshot__image--device img { max-height: none; }
+.task-screenshot__figure[data-fresh='true'] .task-screenshot__image--device { animation: task-device-in var(--duration-slow) var(--ease-out); }
+@keyframes task-device-in {
+  from { opacity: 0; translate: 0 6px; }
+}
+@keyframes task-flash {
+  0% { box-shadow: 0 0 0 1px var(--border-default), 0 0 0 0 transparent; }
+  20% { box-shadow: 0 0 0 1px var(--fg-secondary), 0 0 0 4px var(--bg-active); }
+  100% { box-shadow: 0 0 0 1px var(--border-default), 0 0 0 0 transparent; }
+}
+.task-screenshot__figure figcaption {
+  margin-top: 8px;
+  color: var(--fg-tertiary);
+  font-size: var(--text-mini);
+}
+.task-message__replies { margin-top: 8px; }

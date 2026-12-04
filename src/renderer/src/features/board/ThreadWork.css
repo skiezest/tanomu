@@ -1,0 +1,93 @@
+/*
+ * Folded agent work sits on the same 20px gutter as every activity row. Open, its
+ * steps hang off a hairline dropped from the centre of that gutter, like a subagent.
+ */
+.task-work { margin: 2px 0; }
+
+.task-work__head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 28px;
+  margin-inline: -6px;
+  padding: 4px 6px;
+  width: calc(100% + 12px);
+  border-radius: var(--radius-md);
+  color: var(--fg-tertiary);
+  font-size: var(--text-mini);
+  text-align: left;
+  transition:
+    background-color var(--duration-instant) var(--ease-out),
+    color var(--duration-fast) var(--ease-out);
+}
+.task-work__head:hover { background: var(--bg-hover); }
+.task-work__head:hover .task-chevron,
+.task-work__head:hover .task-work__parts { color: var(--fg-secondary); }
+.task-work__head:focus-visible { outline: none; box-shadow: 0 0 0 1px var(--border-focus); }
+
+.task-work__icon { display: grid; place-items: center; width: 20px; height: 18px; flex: none; color: var(--fg-quaternary); }
+.task-work[data-live] .task-work__icon { color: var(--fg-secondary); }
+
+.task-work__label {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+}
+.task-work__lead {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--fg-secondary);
+  font-weight: var(--weight-medium);
+}
+.task-work__lead--live { font-weight: var(--weight-regular); }
+/* What it did gives way first when the row is narrow. */
+.task-work__parts,
+.task-work__failed {
+  flex: 0 1000 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: color var(--duration-fast) var(--ease-out);
+}
+.task-work__parts::before,
+.task-work__failed::before {
+  content: '·';
+  margin: 0 6px;
+  color: var(--fg-quaternary);
+}
+.task-work__failed { flex-shrink: 0; }
+.task-work__meta {
+  flex: none;
+  color: var(--fg-quaternary);
+  font-size: var(--text-mini);
+  font-variant-numeric: tabular-nums;
+}
+.task-work__meta .task-time { color: inherit; }
+
+.task-work__body {
+  display: flex;
+  flex-direction: column;
+  margin: 2px 0 6px 9.5px;
+  padding: 2px 0 2px 10px;
+  border-left: 1px solid var(--border-subtle);
+}
+/* Inside the fold the agent's notes read as step titles over their calls. */
+.task-work__note.task-activity { color: var(--fg-secondary); font-size: var(--text-mini); }
+.task-work__note .task-activity__icon { width: 14px; }
+.task-work__note-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--fg-quaternary);
+}
+.task-work__body .task-tools--single .task-tool__row,
+.task-work__body .task-tools__head { padding-left: 0; }
+.task-work__body .task-tools__head { gap: 10px; }
+.task-work__body .task-tools__icon,
+.task-work__body .task-tools--single .task-tool__icon { width: 14px; }
+.task-work__body .task-tools--single .task-tool__row { gap: 10px; }
+.task-work__body .task-subagent { margin: 6px 0 8px 0; }

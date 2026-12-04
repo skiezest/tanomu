@@ -1,0 +1,10 @@
+.app {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+/* The top bar spans the window; the panes below sit --window-inset from its edges. */
+.app__body { display: flex; flex: 1; min-height: 0; padding: 0 var(--window-inset) var(--window-inset); }
+.app__group { flex: 1; min-width: 0; min-height: 0; }
+.app__panel { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+.app__main { position: relative; }

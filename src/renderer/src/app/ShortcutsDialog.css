@@ -1,0 +1,6 @@
+.shortcuts { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 24px; }
+.shortcuts__group { grid-column: 1 / -1; margin-top: 10px; color: var(--fg-quaternary); font-size: var(--text-mini); font-weight: var(--weight-medium); }
+.shortcuts__group:first-child { margin-top: 0; }
+.shortcuts__row { display: flex; align-items: center; justify-content: space-between; height: 30px; color: var(--fg-secondary); }
+.shortcuts__keys { display: inline-flex; align-items: center; gap: 6px; }
+.shortcuts__or { color: var(--fg-quaternary); font-size: var(--text-micro); }

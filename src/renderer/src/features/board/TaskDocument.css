@@ -1,0 +1,37 @@
+.task-document {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* ds textareas keep their padding even when bare; the document aligns text to its edge. */
+.task-document__title.ds-textarea,
+.task-description__input.ds-textarea { padding: 0; outline: none; }
+
+.task-document__title.ds-textarea {
+  min-height: 0;
+  color: var(--fg-primary);
+  font-size: var(--text-title-2);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-title);
+  line-height: 1.3;
+}
+
+.task-description { min-height: 28px; }
+.task-description__input.ds-textarea {
+  min-height: 28px;
+  color: var(--fg-primary);
+  font-size: var(--text-regular);
+  line-height: 1.6;
+}
+.task-description__preview {
+  margin: 0 -8px;
+  padding: 2px 8px;
+  border-radius: var(--radius-sm);
+  cursor: text;
+  transition: background-color var(--duration-fast) var(--ease-out);
+}
+.task-description__preview:hover { background: var(--bg-hover); }
+.task-description__preview .board-markdown { color: var(--fg-primary); font-size: var(--text-regular); }
+
+.task-document__attachments { margin-top: 6px; }

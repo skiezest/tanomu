@@ -1,0 +1,35 @@
+.delegate-composer {
+  flex: none;
+  padding: 8px;
+}
+
+.delegate-composer__box {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 8px 8px 12px;
+  /* Concentric with the Delegate window, 8px inside it. */
+  border-radius: calc(var(--window-radius) - 8px);
+  background: var(--bg-raised);
+  box-shadow: var(--shadow-inset-top), 0 0 0 1px var(--border-default);
+  transition: box-shadow var(--duration-fast) var(--ease-out);
+}
+.delegate-composer__box:focus-within { box-shadow: var(--shadow-inset-top), 0 0 0 1px var(--border-strong); }
+
+.delegate-composer__input.ds-textarea {
+  min-height: 20px;
+  max-height: 160px;
+  padding: 0 8px 0 0;
+  overflow-y: auto;
+  outline: none;
+  color: var(--fg-primary);
+}
+.delegate-composer__files { padding: 2px 0; }
+
+.delegate-composer__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-left: -6px;
+}
+.delegate-composer__tools { display: flex; align-items: center; gap: 2px; }

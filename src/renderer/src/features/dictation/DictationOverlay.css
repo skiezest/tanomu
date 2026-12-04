@@ -1,0 +1,66 @@
+/* The field keeps its text for layout and editing; the overlay draws it while dictating. */
+textarea[data-dictating],
+input[data-dictating] {
+  color: transparent !important;
+  caret-color: transparent;
+}
+
+.dictation-overlay {
+  position: absolute;
+  z-index: 1;
+  margin: 0;
+  overflow: hidden;
+  border-color: transparent;
+  border-style: solid;
+  color: var(--fg-primary);
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  pointer-events: none;
+}
+
+.dictation-overlay__word {
+  animation: dictation-word-in var(--duration-slow) var(--ease-out) both;
+  transition: color var(--duration-slow) var(--ease-out);
+}
+.dictation-overlay__word[data-interim] {
+  color: var(--fg-tertiary);
+}
+
+/* The caret glows while listening; the glow swells with your voice (--voice-level, 0…1, set from the microphone). */
+.dictation-overlay__caret {
+  --glow: color-mix(in srgb, var(--fg-primary) 70%, transparent);
+  display: inline-block;
+  width: 2px;
+  height: 1.15em;
+  margin-inline: 1px -3px;
+  border-radius: var(--radius-full);
+  background: var(--fg-primary);
+  vertical-align: -0.2em;
+  box-shadow:
+    0 0 calc(4px + var(--voice-level, 0) * 12px) calc(var(--voice-level, 0) * 2px) var(--glow),
+    0 0 calc(12px + var(--voice-level, 0) * 18px) 0 color-mix(in srgb, var(--fg-primary) 25%, transparent);
+  transform: scaleY(calc(1 + var(--voice-level, 0) * 0.12));
+  animation: dictation-caret 1.1s var(--ease-in-out) infinite;
+}
+.dictation-overlay__caret[data-waiting] {
+  opacity: 0.35;
+  animation: none;
+}
+
+@keyframes dictation-word-in {
+  from {
+    opacity: 0;
+    filter: blur(3px);
+  }
+}
+@keyframes dictation-caret {
+  50% { opacity: 0.4; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dictation-overlay__word,
+  .dictation-overlay__caret {
+    animation: none;
+    transition: none;
+  }
+}

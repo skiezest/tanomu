@@ -1,0 +1,12 @@
+.task-thread {
+  margin-top: 32px;
+  padding-top: 24px;
+  border-top: 1px solid var(--border-subtle);
+}
+.task-thread__title {
+  margin: 0 0 12px;
+  color: var(--fg-secondary);
+  font-size: var(--text-small);
+  font-weight: var(--weight-medium);
+}
+.task-thread__list { display: flex; flex-direction: column; }

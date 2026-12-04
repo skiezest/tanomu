@@ -1,0 +1,172 @@
+.guide { display: flex; flex-direction: column; height: 100%; }
+
+/* The conversation takes the room; the checklist keeps a fixed column on the right. */
+.guide__layout { display: flex; flex: 1; min-height: 0; container-type: inline-size; }
+.guide__main { position: relative; flex: 1; min-width: 0; }
+.guide__pane { display: flex; flex-direction: column; height: 100%; }
+
+/* ───────── Conversation ───────── */
+
+.guide-talk { display: flex; flex-direction: column; height: 100%; min-height: 0; }
+.guide-talk__scroll { flex: 1; min-height: 0; overflow-y: auto; padding: 48px 24px 16px; overscroll-behavior: contain; }
+.guide-talk__column { width: 100%; max-width: 600px; margin-inline: auto; }
+.guide-talk__foot { flex: none; padding: 0 16px 8px; }
+/* The composer brings its own 8px inset; line its box up with the column's text. */
+.guide-talk__foot .delegate-composer { padding-inline: 0; }
+
+.guide-talk__intro { margin-bottom: 32px; }
+.guide-talk__mark,
+.guide-connect__mark {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  margin-bottom: 16px;
+  /* The app icon's shape: Tanomu's mark on a rounded square, not a disc. */
+  border-radius: var(--radius-sm);
+  background: var(--fg-primary);
+  color: var(--fg-inverse);
+}
+.guide-talk__mark svg,
+.guide-connect__mark svg { width: 16px; height: 16px; }
+.guide-talk__intro h1,
+.guide-connect h1 {
+  margin: 0 0 6px;
+  font-size: var(--text-title-2);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-title);
+  line-height: var(--leading-tight);
+}
+.guide-talk__intro p { margin: 0; color: var(--fg-tertiary); font-size: var(--text-regular); }
+
+.guide-talk__messages { display: flex; flex-direction: column; gap: 20px; }
+
+/* At reading width the Delegate's question lines up with its words, not with its mark. */
+.guide-talk .delegate-ask { margin-left: 24px; }
+
+.guide-actions { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 0 4px; }
+
+/* ───────── Connect ───────── */
+
+.guide-connect {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  width: 100%;
+  max-width: 648px;
+  margin-inline: auto;
+  padding: 48px 24px;
+}
+/* Asleep until Claude is connected: the mark is an outline, and fills when the Delegate wakes. */
+.guide-connect__mark { background: none; box-shadow: inset 0 0 0 1.5px var(--border-strong); color: var(--fg-tertiary); }
+.guide-connect p { max-width: 520px; margin: 0; color: var(--fg-secondary); font-size: var(--text-regular); line-height: 1.6; }
+.guide-connect code {
+  user-select: text;
+  padding: 1px 5px;
+  border-radius: var(--radius-xs);
+  background: var(--bg-active);
+  font-family: var(--font-mono);
+  font-size: 0.92em;
+}
+.guide-connect p.guide-connect__problem { margin-top: 12px; user-select: text; color: var(--fg-tertiary); font-size: var(--text-small); }
+.guide-connect__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 20px; }
+.guide-connect p.guide-connect__next { margin-top: 32px; color: var(--fg-quaternary); font-size: var(--text-small); }
+
+.connect-actions__busy { display: inline-flex; align-items: center; gap: 8px; color: var(--fg-secondary); font-size: var(--text-mini); }
+
+/* ───────── Checklist ───────── */
+
+.guide-rail {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  width: 288px;
+  padding: 24px 20px 16px;
+  overflow-y: auto;
+  box-shadow: inset 0.5px 0 0 var(--border-subtle);
+}
+.guide-rail__label {
+  margin: 0 0 12px;
+  color: var(--fg-quaternary);
+  font-size: var(--text-mini);
+  font-weight: var(--weight-medium);
+}
+
+.guide-rail__steps { display: flex; flex-direction: column; margin: 0 0 28px; padding: 0; list-style: none; }
+.guide-rail__step { position: relative; display: flex; gap: 12px; padding-bottom: 14px; }
+.guide-rail__step:last-child { padding-bottom: 0; }
+/* A hairline joins each circle to the next, so the list reads as one path. */
+.guide-rail__step:not(:last-child)::before {
+  content: '';
+  position: absolute;
+  top: 22px;
+  bottom: 2px;
+  left: 8.5px;
+  width: 1px;
+  background: var(--border-default);
+}
+
+.guide-rail__check {
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  margin-top: 1px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1.5px var(--border-strong);
+  color: var(--fg-inverse);
+  flex: none;
+  transition:
+    background-color var(--duration-normal) var(--ease-out),
+    box-shadow var(--duration-normal) var(--ease-out);
+}
+.guide-rail__check[data-done='true'] { background: var(--fg-primary); box-shadow: none; }
+.guide-rail__step--current .guide-rail__check { box-shadow: inset 0 0 0 1.5px var(--fg-primary); }
+.guide-rail__check span { display: grid; place-items: center; }
+.guide-rail__check svg { width: 12px; height: 12px; }
+
+.guide-rail__text { display: flex; flex: 1; flex-direction: column; min-width: 0; }
+.guide-rail__title {
+  color: var(--fg-tertiary);
+  font-size: var(--text-small);
+  font-weight: var(--weight-medium);
+  line-height: 20px;
+  transition: color var(--duration-normal) var(--ease-out);
+}
+.guide-rail__step--current .guide-rail__title { color: var(--fg-primary); }
+.guide-rail__step--done .guide-rail__title { color: var(--fg-secondary); }
+.guide-rail__detail { overflow: hidden; }
+.guide-rail__detail p {
+  margin: 0;
+  padding-top: 2px;
+  overflow: hidden;
+  color: var(--fg-tertiary);
+  font-size: var(--text-mini);
+  line-height: 1.5;
+}
+.guide-rail__step--done .guide-rail__detail p { color: var(--fg-quaternary); white-space: nowrap; text-overflow: ellipsis; }
+
+.guide-rail__keys { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
+.guide-rail__keys li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 28px;
+  color: var(--fg-secondary);
+  font-size: var(--text-small);
+}
+
+.guide-rail__footer {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 24px;
+}
+.guide-rail__footer .ds-button { margin-left: -8px; }
+
+/* In a narrow window the conversation keeps the room, and the header's count stands in for the list. */
+@container (max-width: 760px) {
+  .guide-rail { display: none; }
+}

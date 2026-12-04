@@ -1,0 +1,84 @@
+.task-crumbs {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.task-crumbs__link {
+  height: 24px;
+  margin-left: -6px;
+  padding: 0 6px;
+  border-radius: var(--radius-sm);
+  color: var(--fg-secondary);
+  white-space: nowrap;
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    color var(--duration-fast) var(--ease-out);
+}
+.task-crumbs__link:hover { background: var(--bg-hover); color: var(--fg-primary); }
+.task-crumbs__sep { color: var(--fg-quaternary); flex: none; }
+.task-crumbs__key {
+  color: var(--fg-tertiary);
+  font-family: var(--font-mono);
+  font-size: var(--text-mini);
+  letter-spacing: 0;
+  white-space: nowrap;
+}
+.task-crumbs__title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--fg-primary);
+}
+
+.task-header__divider {
+  width: 1px;
+  height: 16px;
+  margin: 0 4px;
+  background: var(--border-default);
+}
+
+.task-view {
+  position: relative;
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+/* A task view too narrow for its properties or its Stage opens them over the task (ds Peek): the properties at their own width,
+   the Stage as wide as the sheet may be. */
+.task-view__properties-peek > .task-sidebar { flex: 1; min-height: 0; border-left: 0; }
+.task-view__stage-peek { width: 100%; }
+.task-view__panels { flex: 1; min-width: 0; }
+.task-view__main {
+  position: relative;
+  height: 100%;
+  min-width: 0;
+  overflow-y: auto;
+  /* The scrollbar takes room: reserve it on both sides, so the centred column sits at the same x whether the thread scrolls or not. */
+  scrollbar-gutter: stable both-edges;
+}
+.task-view__column {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 36px 40px 0;
+}
+.task-view__content { display: flex; flex-direction: column; }
+/* The result card stands apart from the attachments row above it instead of touching it. */
+.task-view__content > .task-result { margin-top: var(--space-6); }
+:root[data-glass] .task-view__content {
+  /* A mask clips to the box, and your own messages reach 12px past the column: widen the box to keep them whole. */
+  margin-inline: -12px;
+  padding-inline: 12px;
+  mask-image: linear-gradient(to bottom, #000 var(--cover-y, 100%), transparent calc(var(--cover-y, 100%) + 24px));
+}
+/* The composer sits at the bottom even when the thread is short. */
+.task-view__column > .task-composer { margin-top: auto; }
+
+@media (max-width: 960px) {
+  .task-view__column { padding: 28px 24px 0; }
+  .task-sidebar { width: 260px; }
+}

@@ -1,0 +1,2 @@
+.maps-delete__body { margin: 0; color: var(--fg-secondary); font-size: var(--text-small); line-height: var(--leading-normal); }
+.maps-delete__body strong { color: var(--fg-primary); font-weight: var(--weight-medium); }

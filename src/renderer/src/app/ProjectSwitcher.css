@@ -1,0 +1,27 @@
+.project-switcher {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  min-width: 0;
+  max-width: 200px;
+  height: var(--control-height-sm);
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-sm);
+  color: var(--fg-primary);
+  font-weight: var(--weight-medium);
+  transition: background-color var(--duration-fast) var(--ease-out);
+}
+.project-switcher:hover,
+.project-switcher[aria-expanded='true'] { background: var(--bg-hover); }
+/* A picture held over it: it rings, saying the current project's image will change. */
+.project-switcher[data-dropping] { background: var(--bg-hover); box-shadow: inset 0 0 0 1.5px var(--border-focus); }
+.project-switcher > svg { width: 12px; height: 12px; flex: none; color: var(--fg-quaternary); }
+/* Another project's Delegate said something you haven't seen: the same mark as the Delegate launcher's. */
+.project-switcher__news {
+  flex: none;
+  width: var(--dot-size);
+  height: var(--dot-size);
+  border-radius: var(--radius-full);
+  background: var(--fg-primary);
+}
+.project-switcher__hint { display: inline-flex; align-items: center; gap: var(--space-3); }

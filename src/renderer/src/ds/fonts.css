@@ -1,0 +1,21 @@
+/*
+ * Inter 4.1, the official variable font from rsms/inter (bundled, not a
+ * Google Fonts subset, so every OpenType feature is present). One file holds
+ * both axes: wght 100–900 and opsz 14–32, so "Inter Display" is just Inter at
+ * a large optical size. font-optical-sizing: auto (base.css) picks it from the
+ * font size: text cut at 13px, display cut on titles.
+ */
+@font-face {
+  font-family: InterVariable;
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('./fonts/InterVariable.woff2') format('woff2');
+}
+@font-face {
+  font-family: InterVariable;
+  font-style: italic;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('./fonts/InterVariable-Italic.woff2') format('woff2');
+}

@@ -1,0 +1,78 @@
+/* ───────── The clean-up dialog: a snippet that fills the dialog, its list scrolling between the stats and the buttons ───────── */
+.cleanup {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+}
+.cleanup__proposal { display: flex; flex: 1 1 auto; flex-direction: column; min-height: 0; }
+
+/* In the dialog the snippet is the surface itself: no card inside a card. */
+.cleanup .snippet {
+  flex: 1 1 auto;
+  min-height: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.cleanup .snippet__head { padding-top: var(--space-6); }
+.cleanup .snippet__body { min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+/* The body scrolls instead of squeezing its blocks (the stats clip their overflow, so they'd shrink to a line). */
+.cleanup .snippet__body > * { flex-shrink: 0; }
+.cleanup .snippet__foot { background: transparent; }
+
+/* Here the second line says why an item is safe to remove: a sentence, not a path, so it wraps. */
+.cleanup .snippet-row__detail {
+  font-family: var(--font-sans);
+  font-size: var(--text-mini);
+  white-space: normal;
+}
+
+/* ───────── Looking, removing, or something went wrong ───────── */
+.cleanup-pending { display: flex; flex-direction: column; color: var(--fg-primary); font-size: var(--text-small); }
+.cleanup-pending__title {
+  margin: 0;
+  padding: var(--space-6) var(--space-6) 0;
+  font-size: var(--text-regular);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-tight);
+}
+.cleanup-pending__body {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-4);
+  padding: var(--space-5) var(--space-6) 0;
+}
+.cleanup-pending__body > .ds-spinner,
+.cleanup-pending__body > svg { flex: none; margin-top: var(--space-1); color: var(--fg-tertiary); }
+.cleanup-pending__body--failed > svg { color: var(--danger); }
+.cleanup-pending__text { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
+.cleanup-pending__detail { color: var(--fg-tertiary); font-size: var(--text-mini); }
+
+/* Where the list will be: three quiet rows, so the dialog doesn't jump when it arrives. */
+.cleanup-pending__rows {
+  display: flex;
+  flex-direction: column;
+  margin: var(--space-5) var(--space-6) var(--space-5);
+  overflow: hidden;
+  border-radius: var(--radius-sm);
+  box-shadow: inset 0 0 0 1px var(--border-subtle);
+}
+.cleanup-pending__rows > span {
+  height: calc(var(--control-height-md) + var(--space-4));
+  background:
+    linear-gradient(var(--bg-active), var(--bg-active)) var(--space-5) 50% / 40% var(--space-4) no-repeat,
+    linear-gradient(var(--bg-hover), var(--bg-hover)) calc(100% - var(--space-5)) 50% / var(--space-9) var(--space-4) no-repeat;
+}
+.cleanup-pending__rows > span + span { box-shadow: inset 0 1px 0 var(--border-subtle); }
+.cleanup-pending__rows > span:nth-child(2) { background-size: 55% var(--space-4), var(--space-9) var(--space-4); }
+.cleanup-pending__rows > span:nth-child(3) { background-size: 30% var(--space-4), var(--space-9) var(--space-4); }
+
+.cleanup-pending__foot {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-3);
+  min-height: calc(var(--control-height-sm) + var(--space-5) * 2);
+  padding: var(--space-4) var(--space-5) var(--space-4) var(--space-6);
+  border-top: 1px solid var(--border-subtle);
+}
