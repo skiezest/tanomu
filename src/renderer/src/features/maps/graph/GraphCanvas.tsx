@@ -5,6 +5,9 @@ import './GraphCanvas.css'
 export interface GraphCanvasHandle {
   fit(): void
   zoomBy(factor: number): void
+  /** For a scripted pointer (the landing page's demo): where a node is, and the pointer, in canvas pixels. */
+  pointOf(id: string): { x: number; y: number } | undefined
+  pointer(type: 'down' | 'move' | 'up' | 'leave', x: number, y: number): void
 }
 
 interface GraphCanvasProps {
@@ -32,6 +35,8 @@ export const GraphCanvas = forwardRef<GraphCanvasHandle, GraphCanvasProps>(funct
   useImperativeHandle(handle, () => ({
     fit: () => engineRef.current?.fit(),
     zoomBy: (factor) => engineRef.current?.zoomBy(factor),
+    pointOf: (id) => engineRef.current?.pointOf(id),
+    pointer: (type, x, y) => engineRef.current?.pointer(type, x, y),
   }))
 
   useEffect(() => {

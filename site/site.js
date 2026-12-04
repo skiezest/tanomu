@@ -1,4 +1,4 @@
-// Fills the page from config.js and reveals the closing section. The app preview is app.js.
+// Fills the page from config.js and reveals the closing section. The app demo is demo.js (built from demo/).
 ;(() => {
   const site = window.SITE
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches

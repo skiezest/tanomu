@@ -1,7 +1,7 @@
 /*
  * The landing page. Dark only. Tokens are copied from the app (src/renderer/src/ds/tokens.css)
  * so the site deploys on its own; keep names and values in step with that file when it changes.
- * The app preview's own styles are in app.css.
+ * The app demo's own styles are in demo.css (built from demo/demo.css).
  */
 
 @font-face {
@@ -194,8 +194,8 @@ button {
   text-decoration: none;
 }
 .brand-mark {
-  width: 22px;
-  height: 22px;
+  width: 24px;
+  height: 24px;
   flex: none;
 }
 /* The source, on the nav's right: quiet until hovered. */
@@ -607,18 +607,12 @@ button {
 }
 
 /* ── Small things that answer the pointer ── */
-.brand-mark {
-  transition: transform 600ms var(--ease-out);
-}
 .eyebrow {
   transition:
     background-color var(--duration-normal) var(--ease-out),
     color var(--duration-normal) var(--ease-out);
 }
 @media (hover: hover) {
-  .brand:hover .brand-mark {
-    transform: rotate(90deg);
-  }
   .eyebrow:hover {
     background: #ffffff0f;
     color: var(--fg-primary);

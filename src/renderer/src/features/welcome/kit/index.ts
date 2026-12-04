@@ -1,5 +1,6 @@
 // A trimmed copy of the Stageshow kit (MIT, see LICENSE and NOTICE.md): only
-// the parts the welcome demo uses. Each component imports its own CSS.
+// the parts the welcome demo and the landing page's demo (site/demo) use. Each
+// component imports its own CSS.
 // To add a part, copy it from the skill's kit/ with its dependencies.
 
 export { Stage } from './stage'

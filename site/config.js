@@ -1,7 +1,7 @@
 /*
  * Everything that changes when the name, domain or release changes lives here.
  * The page reads it on load; nothing else in site/ names the product.
- * The mark (#mark in index.html, and favicon.svg) is the current app icon: swap it with the name.
+ * The mark (icon-64.png, icon-128.png and apple-touch-icon.png) is the app icon, rendered from build/icon.icon.
  */
 window.SITE = {
   name: 'Tanomu',
@@ -14,12 +14,12 @@ window.SITE = {
     'A Mac app for the skills your coding agents read: plain .md files you write, link to each other and see as a graph, starting from the skills already in your repo.',
   domain: 'tanomu.app', // not bought yet (see knowledge/concepts/shipping.md)
 
-  // The newest signed, notarized dmg: scop.cucos.zip (Vercel, release-host/) redirects to it on
-  // GitHub Releases. The same link stays right for every release (RELEASING.md).
-  downloadUrl: 'https://scop.cucos.zip/download',
+  // The newest dmg, signed with Tanomu's own certificate: tanomu.cucos.zip (Vercel, release-host/)
+  // redirects to it on GitHub Releases. The same link stays right for every release (RELEASING.md).
+  downloadUrl: 'https://tanomu.cucos.zip/download',
   requirements: 'macOS 14 or later · Apple silicon or Intel',
 
-  // The source, public (FSL-1.1-MIT): linked from the nav and the footer.
+  // The source, public (PolyForm Noncommercial 1.0.0): linked from the nav and the footer.
   githubUrl: 'https://github.com/skiezest/tanomu',
 
   // Footer links. Placeholders until the pages and the account exist.

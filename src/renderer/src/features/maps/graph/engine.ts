@@ -285,6 +285,20 @@ export class GraphEngine {
     this.requestFrame()
   }
 
+  /** Where a node is drawn, in canvas pixels, for a scripted pointer to aim at (the landing page's demo). */
+  pointOf(id: string): { x: number; y: number } | undefined {
+    const node = this.nodes.find((n) => n.id === id)
+    return node && { x: node.x! * this.view.k + this.view.x, y: node.y! * this.view.k + this.view.y }
+  }
+
+  /** A scripted pointer, in canvas pixels: handled exactly as the real pointer events are. */
+  pointer(type: 'down' | 'move' | 'up' | 'leave', sx: number, sy: number) {
+    if (type === 'down') this.press(sx, sy)
+    else if (type === 'move') this.move(sx, sy)
+    else if (type === 'up') this.release(true)
+    else if (!this.drag) this.setHovered(undefined)
+  }
+
   destroy() {
     cancelAnimationFrame(this.frame)
     this.simulation.stop()
@@ -539,52 +553,12 @@ export class GraphEngine {
     on('pointerdown', (e) => {
       if (e.button !== 0) return
       this.canvas.setPointerCapture(e.pointerId)
-      const node = this.hit(e.offsetX, e.offsetY)
-      this.drag = { node, startX: e.offsetX, startY: e.offsetY, lastX: e.offsetX, lastY: e.offsetY, moved: false }
-      if (node && this.layout === 'graph') {
-        node.fx = node.x
-        node.fy = node.y
-      }
+      this.press(e.offsetX, e.offsetY)
     })
-
-    on('pointermove', (e) => {
-      const drag = this.drag
-      if (!drag) return this.setHovered(this.hit(e.offsetX, e.offsetY))
-      // The tree places every node itself, so dragging there pans instead.
-      const pullsNode = !!drag.node && this.layout === 'graph'
-      if (!drag.moved && Math.hypot(e.offsetX - drag.startX, e.offsetY - drag.startY) > 3) {
-        drag.moved = true
-        this.autoFit = false
-        // Keep the simulation warm while dragging so linked notes follow along.
-        if (pullsNode) this.simulation.alphaTarget(0.3).alpha(Math.max(this.simulation.alpha(), 0.3))
-      }
-      if (!drag.moved) return
-      if (pullsNode) {
-        const [x, y] = this.toWorld(e.offsetX, e.offsetY)
-        drag.node!.fx = x
-        drag.node!.fy = y
-      } else {
-        this.view = { ...this.view, x: this.view.x + e.offsetX - drag.lastX, y: this.view.y + e.offsetY - drag.lastY }
-        this.canvas.dataset.panning = 'true'
-      }
-      drag.lastX = e.offsetX
-      drag.lastY = e.offsetY
-      this.requestFrame()
-    })
-
+    on('pointermove', (e) => this.move(e.offsetX, e.offsetY))
     const end = (e: PointerEvent) => {
-      const drag = this.drag
-      if (!drag) return
-      this.drag = undefined
-      delete this.canvas.dataset.panning
       if (this.canvas.hasPointerCapture(e.pointerId)) this.canvas.releasePointerCapture(e.pointerId)
-      if (drag.node) {
-        drag.node.fx = null
-        drag.node.fy = null
-        this.simulation.alphaTarget(0)
-        if (!drag.moved && e.type === 'pointerup') this.callbacks.onOpen(drag.node.id)
-      }
-      this.requestFrame()
+      this.release(e.type === 'pointerup')
     }
     on('pointerup', end)
     on('pointercancel', end)
@@ -605,6 +579,57 @@ export class GraphEngine {
     on('dblclick', (e) => {
       if (!this.hit(e.offsetX, e.offsetY)) this.fit()
     })
+  }
+
+  /** A press at (sx, sy), in canvas pixels: on a node it grabs it (in the graph), elsewhere it starts a pan. */
+  private press(sx: number, sy: number) {
+    const node = this.hit(sx, sy)
+    this.drag = { node, startX: sx, startY: sy, lastX: sx, lastY: sy, moved: false }
+    if (node && this.layout === 'graph') {
+      node.fx = node.x
+      node.fy = node.y
+    }
+  }
+
+  /** The pointer at (sx, sy): hovers, or carries on a press as a drag once it has moved. */
+  private move(sx: number, sy: number) {
+    const drag = this.drag
+    if (!drag) return this.setHovered(this.hit(sx, sy))
+    // The tree places every node itself, so dragging there pans instead.
+    const pullsNode = !!drag.node && this.layout === 'graph'
+    if (!drag.moved && Math.hypot(sx - drag.startX, sy - drag.startY) > 3) {
+      drag.moved = true
+      this.autoFit = false
+      // Keep the simulation warm while dragging so linked notes follow along.
+      if (pullsNode) this.simulation.alphaTarget(0.3).alpha(Math.max(this.simulation.alpha(), 0.3))
+    }
+    if (!drag.moved) return
+    if (pullsNode) {
+      const [x, y] = this.toWorld(sx, sy)
+      drag.node!.fx = x
+      drag.node!.fy = y
+    } else {
+      this.view = { ...this.view, x: this.view.x + sx - drag.lastX, y: this.view.y + sy - drag.lastY }
+      this.canvas.dataset.panning = 'true'
+    }
+    drag.lastX = sx
+    drag.lastY = sy
+    this.requestFrame()
+  }
+
+  /** The press ends: a dragged node is let go; a click on a node (`open`, and no drag) opens it. */
+  private release(open: boolean) {
+    const drag = this.drag
+    if (!drag) return
+    this.drag = undefined
+    delete this.canvas.dataset.panning
+    if (drag.node) {
+      drag.node.fx = null
+      drag.node.fy = null
+      this.simulation.alphaTarget(0)
+      if (!drag.moved && open) this.callbacks.onOpen(drag.node.id)
+    }
+    this.requestFrame()
   }
 
   private zoomAt(sx: number, sy: number, factor: number) {

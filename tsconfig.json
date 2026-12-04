@@ -20,5 +20,5 @@
       "@/*": ["src/renderer/src/*"]
     }
   },
-  "include": ["src", "electron.vite.config.ts", "vite.web.config.ts"]
+  "include": ["src", "site/demo", "electron.vite.config.ts", "vite.web.config.ts", "vite.site.config.ts"]
 }

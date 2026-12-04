@@ -8,25 +8,18 @@
     <meta name="description" content="" />
     <meta name="color-scheme" content="dark" />
     <meta name="theme-color" content="#090909" />
-    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="icon-64.png" type="image/png" />
+    <link rel="apple-touch-icon" href="apple-touch-icon.png" />
     <link rel="preload" href="fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="stylesheet" href="styles.css?v=11" />
-    <link rel="stylesheet" href="app.css?v=10" />
-    <script src="config.js?v=10"></script>
+    <link rel="stylesheet" href="styles.css?v=12" />
+    <link rel="stylesheet" href="demo.css?v=1" />
+    <script src="config.js?v=11"></script>
     <script>
       if (new URLSearchParams(location.search).has('still')) document.documentElement.classList.add('still')
     </script>
   </head>
   <body>
     <svg width="0" height="0" style="position: absolute" aria-hidden="true">
-      <symbol id="mark" viewBox="-48 -48 1120 1120">
-        <clipPath id="mark-clip"><rect width="1024" height="1024" rx="230" /></clipPath>
-        <g clip-path="url(#mark-clip)">
-          <rect width="1024" height="1024" fill="currentColor" />
-          <path d="M347.5 512.1C922.5 512.1 748.3 61.1 1174.1 61.1M347.5 512.1H1174.1M347.5 512.1C919 512.1 748.3 963.2 1174.1 963.2" fill="none" stroke="var(--bg-page)" stroke-opacity="0.5" stroke-width="122" stroke-linecap="round"/>
-          <circle cx="348.1" cy="512.1" r="212.8" fill="var(--bg-page)"/>
-        </g>
-      </symbol>
       <symbol id="apple" viewBox="0 0 384 512">
         <path
           fill="currentColor"
@@ -44,7 +37,7 @@
     <div class="hero">
       <header class="nav">
         <a class="brand" href="./">
-          <svg class="brand-mark"><use href="#mark" /></svg>
+          <img class="brand-mark" src="icon-64.png" srcset="icon-64.png 2x, icon-128.png 3x" width="24" height="24" alt="" />
           <span data-site="name"></span>
         </a>
         <a class="nav-link" data-site-href="githubUrl">
@@ -69,9 +62,10 @@
           </div>
         </section>
 
-        <!-- The app, rendered and live: open notes from the sidebar, a link or the graph; pull the graph around; switch projects. Built by app.js. -->
-        <section class="stage rise" style="--i: 4" aria-label="A working preview of the app">
-          <div class="window" id="app"></div>
+        <!-- The app's maps, playing on their own (the stageshow kit): a [[link]] adds a note to the tree, then the
+             same notes as a graph you can pull. Built from site/demo by `npm run site:build` into demo.js and demo.css. -->
+        <section class="stage rise" style="--i: 4" role="img" aria-label="Tanomu at work: writing a link adds a note to the tree; the same notes as a graph, hovered and pulled; a note opened from its node.">
+          <div id="demo" aria-hidden="true"></div>
         </section>
       </main>
     </div>
@@ -93,7 +87,7 @@
       <div class="footer-top">
         <div class="footer-brand">
           <a class="brand" href="./">
-            <svg class="brand-mark"><use href="#mark" /></svg>
+            <img class="brand-mark" src="icon-64.png" srcset="icon-64.png 2x, icon-128.png 3x" width="24" height="24" alt="" />
             <span data-site="name"></span>
           </a>
           <p data-site="tagline"></p>
@@ -116,7 +110,7 @@
     </footer>
 
     <script src="liquid.js?v=10"></script>
-    <script src="site.js?v=10"></script>
-    <script src="app.js?v=12"></script>
+    <script src="site.js?v=11"></script>
+    <script src="demo.js?v=1"></script>
   </body>
 </html>
