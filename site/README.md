@@ -20,16 +20,20 @@ Everything product-specific is in [`config.js`](config.js): name, tagline, descr
 
 Dark only. Tokens are copied from `src/renderer/src/ds/tokens.css`, with Inter from the app's bundled font.
 
-The demo (`demo/`) is built with the stageshow kit (`src/renderer/src/features/welcome/kit`, the same copy the onboarding uses) and plays on its own, on a loop, while it's on screen; nothing in it can be clicked. Its window is the app's at its real sizes, with the app's own icons, and its graph is the app's own (`GraphCanvas` and its engine: the same forces, tree layout and drawing), moved through the engine's scripted pointer. The beats, about 21 seconds:
+The demo (`demo/`) is built with the stageshow kit (`src/renderer/src/features/welcome/kit`, the same copy the onboarding uses) and plays on its own, on a loop, while it's on screen; nothing in it can be clicked. Its window is the app's at its real sizes, with the app's own icons, and its graph is the app's own (`GraphCanvas` and its engine: the same forces, tree layout and drawing), moved through the engine's scripted pointer. The beats, about half a minute:
 
-1. In `architecture`, a new line: `[[` opens the completions, `off` narrows them to `offline-sync`, Return picks it, and `offline-sync` (a note nothing linked to, at the foot of the tree) joins the tree beside `networking`.
-2. The panel turns from Tree to Graph.
-3. Hovering `architecture` lights the notes it touches.
-4. Pulling `offline-sync` drags its links along.
-5. Back to Tree; `offline-sync` opens from its node, and its Linked mentions show the line that links it.
-6. Following that mention back, and ⌘Z, puts `offline-sync` back on its own, where the loop started.
+1. The Delegate opens from its pill (⌘J), and the graph moves over beside its window.
+2. Asked what's missing, it reads the map (what it reads lights up on the graph), finds nothing broken, only topics missing, and offers a branch.
+3. Yes: it proposes three notes as a checklist, hanging off the index on the graph as dashed outlines.
+4. Add branch: it writes them one by one and links them from the index; they grow onto the graph and into the note.
+5. Hovering a new note lights its links.
+6. The columns take turns, as the app's do (`knowledge/design/sliding-columns.md`): docked (⌘⇧J) with the maps sidebar open too (⌘\), there's no room for all four, so the sidebar comes in and the Delegate waits at the window's right edge, 60px of it showing under a veil. The pointer rests on it and the whole row leans toward it, a glass button on it; a click slides the columns over, and the sidebar waits at the left edge.
+7. Undo on each change takes them away again.
+8. A new conversation, then closing the Delegate and the sidebar: where it started.
 
-The notes are in `demo/notes.ts` (tested in `notes.test.ts`), the script and the window in `demo/Demo.tsx`, its styles in `demo/demo.css`. The stage scales the window (960×600) to the hero's column, a little past its size on wide screens; under 600px of column it switches to a phone layout with the note above the graph. Reduced motion, or `?still`, shows the poster instead: the same notes as a graph, linked.
+Under 600px of column (a phone) there's no room for columns, so beat 6 is left out.
+
+The notes are in `demo/notes.ts` (tested in `notes.test.ts`), the script and the window in `demo/Demo.tsx`, its styles in `demo/demo.css`. The stage scales the window (1000×720) to the hero's column, a little past its size on wide screens; under 600px of column it switches to a phone layout, the graph above the Delegate and no note. Reduced motion, or `?still`, shows the poster instead: the same notes as a graph, linked.
 
 Behind the hero, `liquid.js` renders a WebGL shader (liquid chrome with a split-colour edge, after Paper's liquid metal) at half resolution; it flows slowly, bends toward the pointer, and pauses off screen. Below the fold, a closing section repeats the download under a curved horizon, then the footer.
 

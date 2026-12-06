@@ -1,5 +1,5 @@
 import { useMemo, type ReactNode } from 'react'
-import { ArrowLeft, ArrowRight, ArrowUp, ArrowUpRight, Check, ChevronDown, Focus, GitFork, History, Link2, Mic, Minus, PanelLeft, PanelRight, Paperclip, Plus, Search, SlidersHorizontal, SquarePen, Undo2, Waypoints, X } from '../../src/renderer/src/ds/icons'
+import { ArrowDownUp, ArrowLeft, ArrowRight, ArrowUp, ArrowUpRight, Check, ChevronDown, ChevronLeft, ChevronRight, ChevronsDownUp, FilePlus2, Focus, FolderPlus, GitFork, History, Link2, Mic, Minus, PanelLeft, PanelRight, Paperclip, Plus, Search, SlidersHorizontal, SquarePen, Undo2, Waypoints, X } from '../../src/renderer/src/ds/icons'
 import { GraphCanvas, type GraphCanvasHandle } from '../../src/renderer/src/features/maps/graph/GraphCanvas'
 import { withProposed } from '../../src/renderer/src/features/maps/graph/proposed'
 import type { GraphDisplay, GraphForces } from '../../src/renderer/src/features/maps/graph/engine'
@@ -19,7 +19,11 @@ import './demo.css'
 // The graph shows the Delegate at work as the app's does (GraphIsland): what it reads lights up, the
 // notes it proposes hang off the index as dashed outlines, and each one it writes turns solid and stays
 // lit for a moment. Undone, they shrink away.
-// Undo on each change takes them away again; a new conversation and closing the window are the start.
+// Then the columns take turns, as the app's do (knowledge/design/sliding-columns.md): docked beside the note and
+// the graph (⌘⇧J) with the maps sidebar open too (⌘\), there's no room for all four, so the sidebar comes in and the
+// Delegate waits at the window's right edge, 60px of it showing under a veil. The pointer rests on it and the whole
+// row leans toward it, a glass button on it; a click slides the columns over, and the sidebar waits at the left.
+// Undo on each change takes them away again; a new conversation, closing the Delegate and the sidebar are the start.
 //
 // The graph is the app's own (GraphCanvas and its engine); the Delegate is the app's markup and styles
 // (DelegateWindow, DelegateIsland, DelegateMessageView, Snippet, ChangeRows, DelegateComposer) at its real sizes, with
@@ -47,6 +51,14 @@ type S = {
   hover: string | null
   /** A button being pressed. */
   pressed: string | null
+  /** The Delegate docked beside the note and the graph (⌘⇧J) instead of floating. */
+  docked: boolean
+  /** The maps sidebar is open (⌘\). */
+  sidebar: boolean
+  /** With the sidebar and the docked Delegate open there's no room for both: one waits at its edge of the window. */
+  parked: 'sidebar' | 'delegate' | null
+  /** The pointer rests on the waiting one's peek, and the row leans toward it. */
+  lean: boolean
 }
 
 const MAP = 'iOS playbook'
@@ -56,7 +68,7 @@ const YES = 'Yes, propose a branch'
 const EXAMPLES = [ASK, 'Find notes that say the same thing', 'Write a skill for how we release']
 const CHANGES = [...BRANCH.map((note) => `Added ${MAP}/${note.name}.md`), `Edited ${MAP}/${ENTRY}.md`]
 
-const initial: S = { open: false, step: 'empty', draft: '', typing: false, activity: '', written: 0, linked: false, undone: 0, hover: null, pressed: null }
+const initial: S = { open: false, step: 'empty', draft: '', typing: false, activity: '', written: 0, linked: false, undone: 0, hover: null, pressed: null, docked: false, sidebar: false, parked: null, lean: false }
 const poster: S = { ...initial, open: true, step: 'added', written: BRANCH.length, linked: true }
 
 const W = 1000
@@ -180,12 +192,48 @@ async function script(a: Act<S>, pace: number) {
   feel(node)
   await hold(1500)
 
-  // 7. Undo each change, last first: the index edit, then the notes
+  // 7. The columns take turns (wide only; a phone has no room for columns). Dock the Delegate, then open the
+  // sidebar: the sidebar comes in and the Delegate waits at the right edge. Rest on its peek, the row leans
+  // toward it; click, and the columns slide over, the sidebar waiting at the left edge instead.
+  let left = false
+  if (a.layout === 'wide') {
+    a.mark('dock')
+    await a.move({ at: 'graph-canvas', x: 0.2, y: 0.88 }, { onMove: feel })
+    pointer(a, 'leave', node)
+    left = true
+    await a.key('shift+cmd+j')
+    await a.set({ docked: true })
+    await settle(a)
+    await hold(500)
+
+    a.mark('sidebar')
+    await a.key('cmd+\\')
+    await a.set({ sidebar: true, parked: 'delegate' })
+    await settle(a)
+    await hold(400)
+
+    a.mark('peek')
+    await a.move({ at: 'peek', x: 0.62, y: 0.6 })
+    await a.cursor('hand')
+    await a.wait(80)
+    await a.set({ lean: true })
+    await hold(1300)
+
+    a.mark('switch')
+    await press(a, 'peek-button')
+    await a.set({ lean: false, parked: 'sidebar' })
+    await a.cursor('pointer')
+    await settle(a)
+    await hold(500)
+  }
+
+  // 8. Undo each change, last first: the index edit, then the notes
   a.mark('undo')
   for (let i = CHANGES.length - 1; i >= 0; i--) {
     const row = `change-${i}`
-    await a.move({ at: row, x: 0.86, y: 0.5 }, i === CHANGES.length - 1 ? { onMove: feel } : { duration: 260 })
-    if (i === CHANGES.length - 1) pointer(a, 'leave', node)
+    const first = i === CHANGES.length - 1
+    await a.move({ at: row, x: 0.86, y: 0.5 }, first && !left ? { onMove: feel } : first ? {} : { duration: 260 })
+    if (first && !left) pointer(a, 'leave', node)
     await a.set({ hover: row })
     await press(a, `undo-${i}`)
     await a.set({ undone: CHANGES.length - i })
@@ -194,19 +242,34 @@ async function script(a: Act<S>, pace: number) {
   await a.set({ hover: null })
   await hold(700)
 
-  // 8. A new conversation, then close the window: where it started
+  // 9. A new conversation, then close the Delegate (and the sidebar, if it's open): where it started
   a.mark('new')
   await a.move('new-chat')
   await press(a, 'new-chat')
-  await a.set({ ...initial, open: true })
+  await a.set((s) => ({ ...initial, open: true, docked: s.docked, sidebar: s.sidebar, parked: s.parked }))
   await hold(500)
   a.mark('close')
   await a.move('close', { duration: 320 })
   await press(a, 'close')
-  await a.set({ open: false })
-  await fitGraph(a)
+  await a.set({ open: false, parked: null })
+  if (a.layout === 'wide') {
+    await settle(a)
+    await a.move(REST)
+    await hold(300)
+    a.mark('sidebar-off')
+    await a.key('cmd+\\')
+    await a.set({ sidebar: false })
+    await settle(a)
+    await a.snap({ docked: false })
+  } else await fitGraph(a)
   await a.move(REST)
   await hold(1200)
+}
+
+/** The columns slide (--td-slide, 800ms): once they've landed, ease the graph to fit its island. */
+async function settle(a: Act<S>) {
+  await a.wait(800)
+  graph.current?.fit()
 }
 
 /** The graph's canvas has just changed size (the Delegate opened or closed): once it has its new size, ease the graph to fit it. */
@@ -246,14 +309,20 @@ function Scene({ s, rect }: { s: S; rect: (name: string) => Rect }) {
   const data = useMemo(() => withProposed(graphOf(notes), ghosts, (id) => id, ENTRY), [notes, ghosts])
   return (
     <div className="td-window">
-      <TopBar />
-      <Editor notes={notes} />
-      <aside className="td-island td-graph">
-        <header className="td-graph__head">
+      <TopBar sidebar={s.sidebar} />
+      {/* The columns, in a frame that fades them out at the window's sides while one waits there; the row inside
+          leans toward the waiting one (App.css and StripEdge.css in the app). */}
+      <div className="td-frame" data-open={s.open || undefined} data-docked={s.docked || undefined} data-sidebar={s.sidebar || undefined} data-parked={s.parked ?? undefined} data-lean={s.lean || undefined}>
+        <div className="td-row">
+          <Sidebar notes={notes} />
+          <div className="td-main">
+            <Editor notes={notes} />
+            <aside className="td-island td-graph">
+            <header className="td-graph__head">
           <Segmented rect={rect} />
           <span className="td-meta">This map · {Object.keys(notes).length} notes</span>
-        </header>
-        <div className="td-graph__stage" data-target="graph-canvas" data-beside={s.open || undefined}>
+            </header>
+        <div className="td-graph__stage" data-target="graph-canvas" data-beside={(s.open && !s.docked) || undefined}>
           <GraphCanvas ref={(h) => void (graph.current = h)} data={data} layout="graph" roots={ROOTS} activeId={ENTRY} forces={FORCES} display={DISPLAY} onOpen={noop} />
           <span className="td-tool td-graph__settings">
             <SlidersHorizontal size={14} />
@@ -264,16 +333,20 @@ function Scene({ s, rect }: { s: S; rect: (name: string) => Rect }) {
             <span className="td-tool"><Plus size={14} /></span>
           </span>
         </div>
-      </aside>
-      <Delegate s={s} />
+            </aside>
+          </div>
+          <Delegate s={s} />
+        </div>
+        <Peek s={s} />
+      </div>
       <Launcher s={s} />
       <span className="td-rest" data-target="rest" />
     </div>
   )
 }
 
-/** The window's top bar (TopBar.css): the traffic lights, history, the project switcher, the panel buttons. The maps sidebar is hidden, the graph shown. */
-function TopBar() {
+/** The window's top bar (TopBar.css): the traffic lights, history, the project switcher, the panel buttons: the maps sidebar's (on while it's open) and the graph's. */
+function TopBar({ sidebar }: { sidebar: boolean }) {
   return (
     <header className="td-bar">
       <span className="td-lights">
@@ -290,13 +363,54 @@ function TopBar() {
         {PROJECT}
         <ChevronDown size={12} />
       </span>
-      <span className="td-tool td-bar__sidebar"><PanelLeft size={14} /></span>
+      <span className="td-tool td-bar__sidebar" data-on={sidebar || undefined}><PanelLeft size={14} /></span>
       <span className="td-spacer" />
       <span className="td-bar__trail">
         <span className="td-tool"><Search size={14} /></span>
         <span className="td-tool" data-on><PanelRight size={14} /></span>
       </span>
     </header>
+  )
+}
+
+/** The maps sidebar (MapsSidebar.css, FileTree.css), on the window's glass: the way back to every map, then the map's notes. */
+function Sidebar({ notes }: { notes: Record<string, string> }) {
+  return (
+    <nav className="td-sidebar">
+      <span className="td-back">
+        <ChevronLeft size={14} className="td-back__chevron" />
+        <Waypoints size={14} className="td-back__icon" />
+        {MAP}
+      </span>
+      <div className="td-files__bar">
+        <span className="td-files__heading">Notes</span>
+        <span className="td-tool"><FilePlus2 size={14} /></span>
+        <span className="td-tool"><FolderPlus size={14} /></span>
+        <span className="td-tool"><ArrowDownUp size={14} /></span>
+        <span className="td-tool"><ChevronsDownUp size={14} /></span>
+      </div>
+      <div className="td-files">
+        {Object.keys(notes)
+          .sort()
+          .map((name) => (
+            <span className="td-file" aria-current={name === ENTRY || undefined} key={name}>
+              {name}
+            </span>
+          ))}
+      </div>
+    </nav>
+  )
+}
+
+/** Over the waiting column's peek (StripEdge): the target, and the glass button with a chevron toward its side that fades in while the row leans. */
+function Peek({ s }: { s: S }) {
+  const side = s.parked === 'sidebar' ? 'left' : 'right'
+  return (
+    <span className="td-peek" data-target="peek" data-side={side} data-shown={s.parked ? true : undefined}>
+      <span className="td-peek__button" data-target="peek-button" data-pressed={s.pressed === 'peek-button' || undefined}>
+        {side === 'left' ? <ChevronLeft size={16} /> : <ChevronRight size={16} />}
+      </span>
+    </span>
   )
 }
 

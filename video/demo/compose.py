@@ -6,13 +6,18 @@
 # inside the frame, so moves start and land softly and never snag on an edge. Shots are fixed framings
 # timed from the recorded beats (the stage's data-mark), each landing before the thing it frames happens.
 # No text: the app shows it. The demo plays at its quick pace (studio.html), and the camera moves only when
-# something new happens: the question, the graph lighting and growing beside the Delegate, a new note's links.
-# The Delegate opens from its pill at the start and folds back into it at the end, so the loop meets itself.
+# something new happens: the question, the graph lighting up as the Delegate reads, its reply, the branch it
+# proposes, the graph growing, a new note's links, then the columns taking turns: the Delegate docking, the sidebar
+# coming in, the Delegate's peek at the right edge leaning in under the pointer and sliding back on a click. The
+# camera goes close on the graph, where most of it happens. The Delegate opens from its pill at the start and folds
+# back into it at the end, so the loop meets itself. Every frame gets a little grain, so the backdrop's glow doesn't
+# band.
 # Uses the demo's second run, which starts in the state the first ends in.
 #
 # python3 video/demo/compose.py <recording> <cards> <out.mp4>       (cards from cards.mjs)
 # python3 video/demo/compose.py <recording> <cards> <dir> 1.5,9.2   (those run times as PNGs, to check)
 import json, subprocess, sys
+import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 
 rec, cards, out = sys.argv[1:4]
@@ -44,7 +49,7 @@ def at(t):
     """The log entry at a run time."""
     return log[RUN0 + int(round(t * FPS))]
 
-T = {name: beat(name) for name in ['open', 'ask', 'read', 'check', 'propose', 'add', 'hover', 'undo', 'new', 'close']}
+T = {name: beat(name) for name in ['open', 'ask', 'read', 'check', 'propose', 'add', 'hover', 'dock', 'sidebar', 'peek', 'switch', 'undo', 'new', 'close']}
 
 REGION = (40, 40, 1000, 1000)   # where shots put what they frame: the square, less a margin
 
@@ -63,9 +68,18 @@ def union(a, b):
 FULL = (540, 540, 1.0)
 dg = at(T['propose'])['delegate']
 ASK = fit((dg[0], dg[1] + dg[3] - 330, dg[2], 330), 1.75)       # the examples and the message box
-WORK = fit(union(at(T['read'])['graph'], dg), 1.4)               # the graph beside the Delegate: reads, proposals, new notes
-node = at(T['undo'] - 0.05)['cursor']                             # where the hover ended: the new note
+g = at(T['read'])['graph']
+canvas = (g[0], g[1], dg[0] - 8 - g[0], g[3])                    # the graph's canvas, beside the Delegate's window
+GRAPH = fit((canvas[0] + 18, canvas[1] + 150, canvas[2] - 36, 330), 1.8)  # the notes: lighting up, proposed, growing in
+REPLY = fit(dg, 1.6)                                              # the Delegate's answer
+WORK = fit(union(canvas, dg), 1.4)                                # the branch it proposes, beside its outlines on the graph
+node = at(T['dock'] - 0.05)['cursor']                             # where the hover ended: the new note
 HOVER = fit((node[0] - 170, node[1] - 110, 340, 220), 1.9)
+# The columns: the Delegate's peek at the right edge as the row leans toward it, then the Delegate docked and in view
+win = at(T['peek'])['window']
+PEEK = fit((win[0] + win[2] - 340, win[1] + 190, 340, 420), 1.8)
+docked = at(T['undo'])['delegate']
+DOCKED = fit((docked[0] - 200, docked[1], docked[2] + 200, docked[3]), 1.5)
 
 # The end, in run time: the window closes once the demo is back at rest, just before the next run starts
 CLOSE_AT = RUN / FPS - 0.5
@@ -88,9 +102,14 @@ def square(cx, cy, z):
 SCHEDULE = [
     (0, FULL),
     (T['ask'] - 0.1, ASK),
-    (T['read'] + 0.1, WORK),
+    (T['read'] + 0.05, GRAPH),
+    (T['check'] - 0.15, REPLY),
+    (T['propose'] + 1.3, WORK),
+    (T['add'] + 0.1, GRAPH),
     (T['hover'] - 0.1, HOVER),
-    (T['undo'] - 0.05, WORK),
+    (T['dock'] - 0.1, FULL),
+    (T['peek'] - 0.25, PEEK),
+    (T['switch'] + 0.55, DOCKED),
     (T['new'] - 0.2, FULL),
 ]
 
@@ -165,9 +184,18 @@ def end_frame(t, footage):
         canvas.alpha_composite(with_alpha(icon.resize((n, n), Image.LANCZOS), a_i), ((SIZE - n) // 2, (SIZE - n) // 2))
     return canvas
 
+# Grain: a fresh field of faint noise on every frame (σ 1.3 of 255), so the glow's 8-bit steps dither away instead of
+# showing as rings. The encoder is told to keep it.
+GRAIN = 1.3
+
+def grained(frame, n):
+    a = np.asarray(frame, dtype=np.float32)
+    noise = np.random.default_rng(n).normal(0, GRAIN, a.shape[:2])[..., None]
+    return Image.fromarray(np.clip(a + noise + 0.5, 0, 255).astype(np.uint8))
+
 ff = None if only else subprocess.Popen(
     ['ffmpeg', '-y', '-loglevel', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{SIZE}x{SIZE}', '-r', str(FPS), '-i', '-',
-     '-c:v', 'libx264', '-preset', 'slow', '-crf', '15', '-pix_fmt', 'yuv420p', '-profile:v', 'high', '-movflags', '+faststart', out],
+     '-c:v', 'libx264', '-preset', 'slow', '-tune', 'grain', '-crf', '17', '-pix_fmt', 'yuv420p', '-profile:v', 'high', '-movflags', '+faststart', out],
     stdin=subprocess.PIPE)
 
 omega, dt = 8.0, 1 / FPS
@@ -197,7 +225,7 @@ for i in range(LOOP):
     else:
         src = Image.open(f'{rec}/frames/{START + i:05d}.jpg')
         frame = src.resize((SIZE, SIZE), Image.LANCZOS, box=(x * 2, y * 2, (x + w) * 2, (y + w) * 2)).convert('RGBA')
-    frame = frame.convert('RGB')
+    frame = grained(frame.convert('RGB'), i)
 
     if only is not None:
         frame.save(f'{out}/t{t:06.2f}.png')

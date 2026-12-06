@@ -35,12 +35,14 @@ npm run x icons           # out/icons/x.mp4, the file to post
 
 `demo/` makes a square loop (1080x1080, 60 fps) from the landing page's demo (`site/demo`), the way Screen Studio
 would, with no text: the demo plays at its quick pace (shorter holds), the camera follows the beats in springs, and
-at the end the window shrinks into the app icon and opens back out of it onto the first frame. It records the real
-page, so after changing `site/demo`, run `npm run site:build` in the repo root first. It needs Google Chrome, Python 3 with Pillow, and ffmpeg; nothing here
-uses Remotion.
+at the end the window shrinks into the app icon and opens back out of it onto the first frame. The camera goes close
+on the graph as it lights up and grows, and on the Delegate's peek as the row leans toward it. The backdrop is a single
+eased glow from the bottom, and every frame gets a little grain so it doesn't band. It records the real page, so after
+changing `site/demo`, run `npm run site:build` in the repo root first. It needs Google Chrome, Python 3 with Pillow
+and NumPy, and ffmpeg; nothing here uses Remotion.
 
 ```sh
-node video/demo/record.mjs out/demo-rec 2700 1.3   # frames on the demo's virtual clock at 1.3x, and log.json (about 3 min)
+node video/demo/record.mjs out/demo-rec 3150 1.3   # frames on the demo's virtual clock at 1.3x, and log.json (about 3 min)
 node video/demo/cards.mjs out/demo-cards           # the backdrop and the icon (cards.html)
 python3 video/demo/compose.py out/demo-rec out/demo-cards out/demo-x.mp4
 python3 video/demo/compose.py out/demo-rec out/demo-cards out/stills 3.5,12.8   # those moments as PNGs
@@ -60,9 +62,10 @@ peek at the other edge. It isn't Tanomu's UI, and there are three scenes, all li
 - `columns.html` (the default): one Mail window, too narrow for its four columns (mailboxes, list, message, details).
   The details column peeks in at the window's right edge under the title bar; after the switch the mailboxes peek at
   the left.
-- `aqua.html`: the same Mail window as islands in a padded window, like Tanomu's, in a modern take on Aqua kept to
-  where it counts: SF Pro and SF Symbols, continuous corners, gel lights and a gel default button, glassy capsule
-  toolbar buttons, documents drawn as Aqua drew them, pinstripes in the chrome, a blue swoosh on the desktop. The
+- `aqua.html`: the same Mail window as islands in a padded window, like Tanomu's, with a nod to Aqua rather than the
+  whole look: SF Pro and SF Symbols, continuous corners, pinstripes in the translucent chrome over a blue swoosh on
+  the desktop, one soft gel sheen on the default button, documents drawn as Aqua drew them, and the rest (the
+  lights, the buttons, the search, what's selected) flat, as the Mac draws it today. The
   title bar shows which columns are in view: a bar for each, filled as far as it shows. 60px of the island that
   doesn't fit peeks in under a veil, like a closed drawer; point at it and the pointing hand comes up, the whole row
   slides 100px toward it, nothing overlapping, and a small glass button with an arrow fades in on the island; click
@@ -70,7 +73,7 @@ peek at the other edge. It isn't Tanomu's UI, and there are three scenes, all li
   Symbols as glyphs: the scene sets them as text and centres each on its ink, so the repo holds only their code
   points (`sf-codepoints.swift` finds one from a symbol's name). (Earlier Aqua cuts: the island sliding out over its
   neighbour at bb91765, the row sliding with a label beside it at 4e2f28d, Inter and drawn icons at b093d2a, gel
-  avatars and a named gel pill at 945173d.)
+  avatars and a named gel pill at 945173d, gel lights at 49f39ae.)
 - `windows.html`: four made-up apps (Notes, Mail, Calendar, Reminders) in a strip across a desktop, the current one in
   the middle and its neighbours peeking in at the screen's edges.
 

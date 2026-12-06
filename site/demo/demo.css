@@ -18,8 +18,9 @@
   pointer-events: none;
 }
 
-/* The window: the top bar across it, then the note and the graph in islands, on liquid glass, with the
-   Delegate's window floating at the bottom right. The maps sidebar is hidden (its button in the top bar is off). */
+/* The window: the top bar across it, then the columns: the note and the graph in islands, on liquid glass, with the
+   Delegate's window floating at the bottom right, or docked as a column at the right, and the maps sidebar at the
+   left while it's open. */
 .td-window {
   position: absolute;
   inset: 0;
@@ -33,8 +34,22 @@
   /* What the Delegate's window covers of the graph island, from its right edge: the window (384), its
      20px from the window's edge less the window's inset, and a little air. The graph fits beside it. */
   --dg-room: 408px;
+  /* The sliding columns (the app's tokens.css and knowledge/design/sliding-columns.md): how much of a waiting column
+     shows, how far the row leans toward it, the widths that slide, and the springs as CSS: the lean critically
+     damped (ω 13), the slide ω 10, ζ 0.8. */
+  --td-peek: 60px;
+  --td-lean: 100px;
+  --td-side: 220px;
+  --td-dock: 384px;
+  --td-fade: 36px;
+  --td-fade-lean: 26px;
+  --td-veil: linear-gradient(rgb(10 10 10 / 0.66), rgb(10 10 10 / 0.7));
+  --td-lean-time: 540ms;
+  --td-slide: 800ms;
+  --ease-settle: linear(0, 0.049, 0.156, 0.283, 0.408, 0.522, 0.62, 0.702, 0.769, 0.822, 0.864, 0.897, 0.922, 0.941, 0.956, 0.967, 0.976, 0.982, 0.987, 0.99, 1);
+  --ease-slide: linear(0, 0.0273, 0.0955, 0.1875, 0.2909, 0.3965, 0.4982, 0.5921, 0.6759, 0.7488, 0.8104, 0.8615, 0.9028, 0.9355, 0.9607, 0.9796, 0.9933, 1.0029, 1.0091, 1.0129, 1.0147, 1.0152, 1.0147, 1.0136, 1.0122, 1.0107, 1.0091, 1.0075, 1.0061, 1.0048, 1.0038, 1.0028, 1);
   display: grid;
-  grid-template-columns: 240px minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: var(--titlebar-height) minmax(0, 1fr);
   gap: 0 8px;
   padding: 0 var(--window-inset) var(--window-inset);
@@ -136,6 +151,169 @@
   font-weight: var(--weight-semibold);
 }
 .td-spacer { flex: 1; }
+
+/* ── The columns ─────────────────────────────────────── */
+/* The frame stays put and fades the columns out at the window's sides where one is cut (transparent at the edge,
+   60% at 0.45 of the way, solid at --td-fade; narrower on the side the row leans toward). It runs to the window's
+   edges, past its padding. */
+@property --td-fade-l {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+@property --td-fade-r {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+.td-frame {
+  position: relative;
+  min-height: 0;
+  margin: 0 calc(-1 * var(--window-inset)) calc(-1 * var(--window-inset));
+  --lane-l: 0px;
+  --lane-r: 0px;
+  -webkit-mask-image: linear-gradient(to right, transparent, rgb(0 0 0 / 0.6) calc(var(--td-fade-l) * 0.45), #000 var(--td-fade-l), #000 calc(100% - var(--td-fade-r)), rgb(0 0 0 / 0.6) calc(100% - var(--td-fade-r) * 0.45), transparent);
+  mask-image: linear-gradient(to right, transparent, rgb(0 0 0 / 0.6) calc(var(--td-fade-l) * 0.45), #000 var(--td-fade-l), #000 calc(100% - var(--td-fade-r)), rgb(0 0 0 / 0.6) calc(100% - var(--td-fade-r) * 0.45), transparent);
+  transition: --td-fade-l var(--td-lean-time) var(--ease-settle), --td-fade-r var(--td-lean-time) var(--ease-settle);
+}
+.td-frame[data-parked='sidebar'] { --td-fade-l: var(--td-fade); }
+.td-frame[data-parked='sidebar'][data-lean] { --td-fade-l: var(--td-fade-lean); --td-fade-r: var(--td-fade); }
+.td-frame[data-parked='delegate'] { --td-fade-r: var(--td-fade); }
+.td-frame[data-parked='delegate'][data-lean] { --td-fade-r: var(--td-fade-lean); --td-fade-l: var(--td-fade); }
+/* Where the note and the graph end: the room the sidebar and the docked Delegate take, all of it in view, the
+   peek and its gap while one waits at its edge. They change as the columns slide. */
+.td-frame[data-sidebar] { --lane-l: calc(var(--td-side) + 8px); }
+.td-frame[data-parked='sidebar'] { --lane-l: calc(var(--td-peek) + 8px); }
+.td-frame[data-docked][data-open] { --lane-r: calc(var(--td-dock) + 8px); }
+.td-frame[data-docked][data-open][data-parked='delegate'] { --lane-r: calc(var(--td-peek) + 8px); }
+
+/* The row of columns: under the pointer it leans toward the waiting one, nothing covering a neighbour; the column
+   at the far end goes under the window's other side. */
+.td-row { position: absolute; inset: 0; transition: translate var(--td-lean-time) var(--ease-settle); }
+.td-frame[data-lean][data-parked='delegate'] .td-row { translate: calc(-1 * var(--td-lean)) 0; }
+.td-frame[data-lean][data-parked='sidebar'] .td-row { translate: var(--td-lean) 0; }
+.td-main {
+  position: absolute;
+  top: 0;
+  bottom: var(--window-inset);
+  left: calc(var(--window-inset) + var(--lane-l));
+  right: calc(var(--window-inset) + var(--lane-r));
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
+  gap: 8px;
+  transition: left var(--td-slide) var(--ease-slide), right var(--td-slide) var(--ease-slide);
+}
+
+/* ── The maps sidebar, on the window's glass (MapsSidebar.css, FileTree.css): out past the window's left edge while
+   it's closed, its last 60px showing while it waits there ── */
+.td-sidebar {
+  position: absolute;
+  top: 0;
+  bottom: var(--window-inset);
+  left: var(--window-inset);
+  display: flex;
+  flex-direction: column;
+  width: var(--td-side);
+  padding: 0 var(--space-3) 0 var(--space-1);
+  color: var(--fg-secondary);
+  transform: translateX(calc(-100% - var(--window-inset) - 8px));
+  transition: transform var(--td-slide) var(--ease-slide);
+}
+.td-frame[data-sidebar] .td-sidebar { transform: none; }
+.td-frame[data-parked='sidebar'] .td-sidebar { transform: translateX(calc(var(--td-peek) - 100%)); }
+/* The way back to every map, on the line of the islands' headers: ‹, the map's mark and name. */
+.td-back {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: var(--island-header-height);
+  padding: 0 var(--space-4) 0 var(--space-2);
+  flex: none;
+  color: var(--fg-primary);
+  font-weight: var(--weight-medium);
+  white-space: nowrap;
+}
+.td-back__chevron { color: var(--fg-quaternary); }
+.td-back__icon { margin-left: var(--space-1); color: var(--fg-tertiary); }
+/* "Notes" and its actions, quiet at its end. */
+.td-files__bar {
+  display: flex;
+  align-items: center;
+  height: var(--control-height-sm);
+  padding: 0 var(--space-1) 0 var(--space-4);
+  flex: none;
+}
+.td-files__heading { flex: 1; color: var(--fg-quaternary); font-size: var(--text-mini); font-weight: var(--weight-medium); }
+.td-files__bar .td-tool { color: var(--fg-quaternary); }
+/* Labels start where the sidebar's others do, after an item's padding, icon and gap. */
+.td-files { display: flex; flex-direction: column; padding: var(--space-1) 0 var(--space-4); }
+.td-file {
+  display: flex;
+  align-items: center;
+  height: 26px;
+  padding: 0 var(--space-2) 0 calc(var(--space-4) * 2 + 14px);
+  border-radius: var(--radius-sm);
+  color: var(--fg-secondary);
+  white-space: nowrap;
+  animation: td-note-in var(--duration-normal) var(--ease-out);
+}
+.td-file[aria-current] { background: var(--bg-selected); color: var(--fg-primary); }
+
+/* A waiting column is veiled with the window's colour, like a closed drawer: falling as it goes out, thinning while
+   the row leans toward it, lifting as it comes in. */
+.td-sidebar::after,
+.td-dg::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  border-radius: inherit;
+  background: var(--td-veil);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 780ms var(--ease-settle);
+}
+.td-frame[data-parked='sidebar'] .td-sidebar::after,
+.td-frame[data-parked='delegate'] .td-dg::after { opacity: 1; transition-duration: 1000ms; }
+.td-frame[data-parked='sidebar'][data-lean] .td-sidebar::after,
+.td-frame[data-parked='delegate'][data-lean] .td-dg::after { opacity: 0.72; transition-duration: 580ms; }
+
+/* Over the waiting column's peek (StripEdge.css): the target, as wide as what shows of it, and a 32px glass button
+   with a chevron toward its side, halfway down the column over the part clear of the fade. It fades in as the row
+   leans, and doesn't travel. */
+.td-peek {
+  position: absolute;
+  top: 0;
+  bottom: var(--window-inset);
+  z-index: 7;
+  width: calc(var(--window-inset) + var(--td-peek) + 8px);
+  visibility: hidden;
+}
+.td-peek[data-shown] { visibility: visible; }
+.td-peek[data-side='left'] { left: 0; }
+.td-peek[data-side='right'] { right: 0; }
+.td-frame[data-lean] .td-peek { width: calc(var(--window-inset) + var(--td-peek) + var(--td-lean) + 8px); }
+.td-peek__button {
+  position: absolute;
+  top: 50%;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--bg-raised) 62%, transparent);
+  -webkit-backdrop-filter: var(--blur-overlay);
+  backdrop-filter: var(--blur-overlay);
+  box-shadow: inset 0 0 0 0.5px #ffffff2e, 0 0 0 0.5px #00000099, var(--shadow-sm);
+  color: var(--fg-primary);
+  opacity: 0;
+  scale: 0.96;
+  transition: opacity 290ms var(--ease-settle), scale 290ms var(--ease-settle);
+}
+.td-peek[data-side='left'] .td-peek__button { left: calc(var(--window-inset) + (var(--td-fade-lean) + var(--td-peek) + var(--td-lean)) / 2); translate: -50% -50%; }
+.td-peek[data-side='right'] .td-peek__button { right: calc(var(--window-inset) + (var(--td-fade-lean) + var(--td-peek) + var(--td-lean)) / 2); translate: 50% -50%; }
+.td-frame[data-lean] .td-peek__button { opacity: 1; scale: 1; transition-duration: 390ms; }
+.td-frame[data-lean] .td-peek__button[data-pressed] { scale: 0.92; transition-duration: var(--duration-instant); }
 
 /* ── Islands ─────────────────────────────────────────── */
 .td-island {
@@ -321,6 +499,30 @@
   transform: none;
   visibility: visible;
   transition: opacity 200ms var(--ease-out), transform 420ms var(--spring-panel), visibility 0s;
+}
+.td-frame[data-docked] .td-dg[data-open] {
+  right: var(--window-inset);
+  bottom: var(--window-inset);
+  height: calc(100% - var(--window-inset));
+  border-radius: var(--radius-island);
+  background: var(--bg-island);
+  box-shadow: 0 0 0 1px var(--border-subtle), var(--shadow-inset-top);
+  transform: none;
+  transition:
+    right 420ms var(--spring-panel), bottom 420ms var(--spring-panel), height 420ms var(--spring-panel), border-radius 420ms var(--spring-panel),
+    background-color 200ms var(--ease-out), box-shadow 200ms var(--ease-out), transform var(--td-slide) var(--ease-slide), visibility 0s;
+}
+/* Docked, waiting at the window's right edge: its first 60px show. Closed, it slides out past the edge. */
+.td-frame[data-parked='delegate'] .td-dg[data-open] { transform: translateX(calc(100% - var(--td-peek))); }
+.td-frame[data-docked] .td-dg:not([data-open]) {
+  right: var(--window-inset);
+  bottom: var(--window-inset);
+  height: calc(100% - var(--window-inset));
+  border-radius: var(--radius-island);
+  background: var(--bg-island);
+  opacity: 1;
+  transform: translateX(calc(100% + var(--window-inset) + 8px));
+  transition: transform var(--td-slide) var(--ease-slide), visibility 0s var(--td-slide);
 }
 .td-dg__head {
   display: flex;
@@ -570,7 +772,9 @@
    foot, the graph fitting above it while it's open. */
 .ss-stage[data-layout='compact'] .td-editor,
 .ss-stage[data-layout='compact'] .td-zoom { display: none; }
-.ss-stage[data-layout='compact'] .td-window { grid-template-columns: minmax(0, 1fr); }
+.ss-stage[data-layout='compact'] .td-main { grid-template-columns: minmax(0, 1fr); }
+.ss-stage[data-layout='compact'] .td-sidebar,
+.ss-stage[data-layout='compact'] .td-peek { display: none; }
 .ss-stage[data-layout='compact'] .td-dg { left: 20px; width: auto; height: 440px; }
 .ss-stage[data-layout='compact'] .td-graph__stage[data-beside] .maps-graph-canvas { right: 0; bottom: 464px; }
 .ss-stage[data-layout='compact'] .td-rest { left: 300px; top: 200px; }

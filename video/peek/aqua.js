@@ -39,7 +39,7 @@ const FADE_REST = 36 // the mask's ramp at the window's inside edge
 const FADE_HOVER = 26 // and once an island is out: it shows more, and more solid
 const ZONE_SLACK = 12 // a peek answers the pointer a little before its visible edge
 const VEIL_HOVER = 0.72 // how much of the veil stays while a peek is pointed at
-const PILL_ABOVE = 46 // the pill's centre above where the pointer rests on a peek, so the hand doesn't cover it
+const PILL_Y = TOP + (ISLANDS_TOP + H - INSET) / 2 // the pill's centre: halfway down the column
 
 const LOOP = 10 // s
 const REST = { x: 700, y: 872 }
@@ -154,8 +154,8 @@ const X0 = LEFT + INSET
 let ADD = { x: 0, y: 0 }
 const PLACES = {
   rest: REST,
-  right: { x: X0 + CW - 30, y: 556 }, // over the middle of the peek
-  left: { x: X0 + 30, y: 556 },
+  right: { x: X0 + CW - 30, y: 600 }, // on the peek, a little under its button so the hand doesn't cover it
+  left: { x: X0 + 30, y: 600 },
   add: ADD,
 }
 
@@ -313,8 +313,8 @@ function render() {
     el.style.filter = `saturate(${(1 - 0.5 * a).toFixed(3)})` // always set, so the island renders the same way at rest
   }
 
-  // The pill: on the peeking island, centred over the part of it that shows clear of the mask, at a set height a
-  // little above where the pointer rests on a peek. It only fades in (with a touch of scale); it doesn't travel.
+  // The pill: on the peeking island, centred over the part of it that shows clear of the mask, and halfway down the
+  // column. It only fades in (with a touch of scale); it doesn't travel.
   const v = clamp(vis.x)
   const lw = label.offsetWidth
   const lh = label.offsetHeight
@@ -324,7 +324,7 @@ function render() {
   const fade = right ? fr : fl
   const mid = right ? (shownFrom + shownTo - fade) / 2 : (shownFrom + fade + shownTo) / 2
   const lx = X0 + mid - lw / 2
-  const ly = PLACES[labelSide].y - PILL_ABOVE - lh / 2
+  const ly = PILL_Y - lh / 2
   label.style.opacity = (v * v).toFixed(3)
   label.style.transform = `translate3d(${lx.toFixed(2)}px, ${ly.toFixed(2)}px, 0) scale(${(0.96 + 0.04 * v).toFixed(4)})`
   $('.label__back', label).style.display = right ? 'none' : ''
