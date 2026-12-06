@@ -3,7 +3,7 @@ import { ArrowDownUp, ArrowLeft, ArrowRight, ArrowUp, ArrowUpRight, Check, Chevr
 import { GraphCanvas, type GraphCanvasHandle } from '../../src/renderer/src/features/maps/graph/GraphCanvas'
 import { withProposed } from '../../src/renderer/src/features/maps/graph/proposed'
 import type { GraphDisplay, GraphForces } from '../../src/renderer/src/features/maps/graph/engine'
-import { Stage, type Act, type Point, type Rect } from '../../src/renderer/src/features/welcome/kit'
+import { Stage, type Act, type Point } from '../../src/renderer/src/features/welcome/kit'
 import { BRANCH, ENTRY, NOTES, checkReply, graphOf, linksOf, listed, mentionsOf, withBranch } from './notes'
 import './demo.css'
 
@@ -298,12 +298,12 @@ export function Demo({ still, quick }: { still?: boolean; quick?: boolean }) {
       className="td"
       unframed
     >
-      {(s, rect) => <Scene s={s} rect={rect} />}
+      {(s) => <Scene s={s} />}
     </Stage>
   )
 }
 
-function Scene({ s, rect }: { s: S; rect: (name: string) => Rect }) {
+function Scene({ s }: { s: S }) {
   const notes = useMemo(() => mapOf(s), [s.written, s.linked, s.undone])
   const ghosts = useMemo(() => ghostsOf(s), [s.step, s.written])
   const data = useMemo(() => withProposed(graphOf(notes), ghosts, (id) => id, ENTRY), [notes, ghosts])
@@ -319,7 +319,7 @@ function Scene({ s, rect }: { s: S; rect: (name: string) => Rect }) {
             <Editor notes={notes} />
             <aside className="td-island td-graph">
             <header className="td-graph__head">
-          <Segmented rect={rect} />
+          <Segmented />
           <span className="td-meta">This map · {Object.keys(notes).length} notes</span>
             </header>
         <div className="td-graph__stage" data-target="graph-canvas" data-beside={(s.open && !s.docked) || undefined}>
@@ -414,18 +414,16 @@ function Peek({ s }: { s: S }) {
   )
 }
 
-/** Tree or Graph (Controls.css), on Graph. */
-function Segmented({ rect }: { rect: (name: string) => Rect }) {
-  const seg = rect('seg')
-  const on = rect('mode-graph')
+/** Tree or Graph (Controls.css), on Graph: the pill inside the chosen item, so it sits exactly in the track. */
+function Segmented() {
   return (
     <span className="td-seg" data-target="seg">
-      {on.width > 0 && <span className="td-seg__pill" style={{ width: on.width, transform: `translateX(${on.x - seg.x - 2}px)` }} />}
       <span className="td-seg__item" data-target="mode-tree">
         <GitFork size={13} />
         Tree
       </span>
       <span className="td-seg__item" data-target="mode-graph" aria-pressed>
+        <span className="td-seg__pill" />
         <Waypoints size={13} />
         Graph
       </span>

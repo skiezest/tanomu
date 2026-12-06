@@ -16,7 +16,9 @@
   flex: 0 1 auto;
   min-width: 72px;
   max-width: 200px;
-  height: var(--control-height-md);
+  /* A small control's height, so the first tab sits --island-corner-inset from the pane's top and side, concentric
+     with its corner. */
+  height: var(--control-height-sm);
   padding: 0 var(--space-2) 0 var(--space-5);
   border-radius: var(--radius-sm);
   color: var(--fg-tertiary);

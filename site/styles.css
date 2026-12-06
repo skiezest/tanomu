@@ -66,7 +66,7 @@
   --space-8: 24px;
 
   /* The top bar and the project switcher, as in the app (TopBar.css, ProjectSwitcher). */
-  --radius-segmented: 10px;
+  --radius-segmented: calc(var(--radius-island) - var(--island-corner-inset));
   --topbar-gap: var(--space-6);
   --topbar-glyph-inset: 7px;
   --traffic-lights-start: 20px;
@@ -146,9 +146,57 @@ html {
   letter-spacing: var(--tracking-tight);
   -webkit-font-smoothing: antialiased;
 }
+/* The brand's background, as on the app icon and the cut for X (video/demo/backdrop.css): near-black, with a soft
+   glow rising from the bottom of the first screen under the window, and the same glow rising from the bottom of the
+   page behind the footer. They're drawn on the page rather than on the hero, so the first one carries on past the
+   hero's edge into the closing ask and meets the second, with no seam. Each eases out (1 − smootherstep, sampled in
+   16 stops), so there's no edge for the eye to catch; the grain (body::after) keeps them from banding. The first
+   screen's glow sits where the hero's own did: 62% of the screen tall, centred 8% of it below the screen. */
 body {
+  position: relative;
   margin: 0;
-  background: var(--bg-page);
+  background:
+    radial-gradient(
+      100% 62svh at 50% 108svh,
+      rgb(255 255 255 / 0.1300) 0%,
+      rgb(255 255 255 / 0.1297) 6.25%,
+      rgb(255 255 255 / 0.1279) 12.5%,
+      rgb(255 255 255 / 0.1237) 18.75%,
+      rgb(255 255 255 / 0.1165) 25%,
+      rgb(255 255 255 / 0.1066) 31.25%,
+      rgb(255 255 255 / 0.0942) 37.5%,
+      rgb(255 255 255 / 0.0801) 43.75%,
+      rgb(255 255 255 / 0.0650) 50%,
+      rgb(255 255 255 / 0.0499) 56.25%,
+      rgb(255 255 255 / 0.0358) 62.5%,
+      rgb(255 255 255 / 0.0234) 68.75%,
+      rgb(255 255 255 / 0.0135) 75%,
+      rgb(255 255 255 / 0.0063) 81.25%,
+      rgb(255 255 255 / 0.0021) 87.5%,
+      rgb(255 255 255 / 0.0003) 93.75%,
+      transparent 100%
+    ),
+    radial-gradient(
+      100% 62svh at 50% calc(100% + 8svh),
+      rgb(255 255 255 / 0.1300) 0%,
+      rgb(255 255 255 / 0.1297) 6.25%,
+      rgb(255 255 255 / 0.1279) 12.5%,
+      rgb(255 255 255 / 0.1237) 18.75%,
+      rgb(255 255 255 / 0.1165) 25%,
+      rgb(255 255 255 / 0.1066) 31.25%,
+      rgb(255 255 255 / 0.0942) 37.5%,
+      rgb(255 255 255 / 0.0801) 43.75%,
+      rgb(255 255 255 / 0.0650) 50%,
+      rgb(255 255 255 / 0.0499) 56.25%,
+      rgb(255 255 255 / 0.0358) 62.5%,
+      rgb(255 255 255 / 0.0234) 68.75%,
+      rgb(255 255 255 / 0.0135) 75%,
+      rgb(255 255 255 / 0.0063) 81.25%,
+      rgb(255 255 255 / 0.0021) 87.5%,
+      rgb(255 255 255 / 0.0003) 93.75%,
+      transparent 100%
+    ),
+    var(--bg-page);
 }
 a {
   color: inherit;
@@ -171,32 +219,7 @@ button {
 }
 
 /* ── Hero: fills the first screen, so the footer sits below the fold ── */
-/* The brand's background, as on the app icon and the cut for X (video/demo/backdrop.css): near-black, with one soft
-   glow rising from the bottom of the first screen under the window. The glow eases out (1 − smootherstep, sampled in
-   16 stops), so there's no edge for the eye to catch; the grain below (.hero::after) keeps it from banding. */
 .hero {
-  background:
-    radial-gradient(
-      100% 62% at 50% 108%,
-      rgb(255 255 255 / 0.1300) 0%,
-      rgb(255 255 255 / 0.1297) 6.25%,
-      rgb(255 255 255 / 0.1279) 12.5%,
-      rgb(255 255 255 / 0.1237) 18.75%,
-      rgb(255 255 255 / 0.1165) 25%,
-      rgb(255 255 255 / 0.1066) 31.25%,
-      rgb(255 255 255 / 0.0942) 37.5%,
-      rgb(255 255 255 / 0.0801) 43.75%,
-      rgb(255 255 255 / 0.0650) 50%,
-      rgb(255 255 255 / 0.0499) 56.25%,
-      rgb(255 255 255 / 0.0358) 62.5%,
-      rgb(255 255 255 / 0.0234) 68.75%,
-      rgb(255 255 255 / 0.0135) 75%,
-      rgb(255 255 255 / 0.0063) 81.25%,
-      rgb(255 255 255 / 0.0021) 87.5%,
-      rgb(255 255 255 / 0.0003) 93.75%,
-      transparent 100%
-    ),
-    var(--bg-page);
   position: relative;
   display: flex;
   flex-direction: column;
@@ -549,11 +572,12 @@ button {
   }
 }
 
-/* ── Depth: film grain, so the black and the glow aren't flat ── */
-.hero::after {
+/* ── Depth: film grain over the whole page, so the black and the glow aren't flat ── */
+body::after {
   content: '';
   position: absolute;
   inset: 0;
+  z-index: 0;
   background:
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   opacity: 0.5;
@@ -561,7 +585,9 @@ button {
   pointer-events: none;
 }
 .nav,
-.hero-body {
+.hero-body,
+.closing,
+.footer {
   z-index: 1;
 }
 

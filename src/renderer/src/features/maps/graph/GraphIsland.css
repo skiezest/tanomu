@@ -3,7 +3,8 @@
   align-items: center;
   gap: var(--space-5);
   height: var(--island-header-height);
-  padding: 0 var(--island-corner-inset) 0 var(--space-5);
+  /* Tree or Graph in the corner, concentric with it. */
+  padding: 0 var(--island-corner-inset);
   flex: none;
 }
 .maps-graph__meta {
@@ -20,8 +21,8 @@
 
 .maps-graph__controls {
   position: absolute;
-  right: var(--space-4);
-  bottom: var(--space-4);
+  right: var(--island-corner-inset);
+  bottom: var(--island-corner-inset);
   display: flex;
   gap: var(--space-1);
   opacity: 0;

@@ -44,12 +44,14 @@
   transform: translateX(calc(var(--strip-shown) - var(--maps-sidebar-slide-width)));
 }
 .maps-view[data-lane='peek'] .maps-view__sidebar > .sidebar { --strip-shown: var(--strip-peek); }
-/* Veiled while it waits, as the Delegate is (App.css). Always there, clear while it's in view, so it can fade in. */
+/* Veiled while it waits, as the Delegate is (App.css). Always there, clear while it's in view, so it can fade in. The
+   sidebar isn't an island, but its veil shows as one beside the editor's, so it takes the islands' corners. */
 .maps-view__sidebar > .sidebar::before {
   content: '';
   position: absolute;
   inset: 0;
   z-index: 3;
+  border-radius: var(--radius-island);
   background: var(--strip-veil);
   pointer-events: none;
   opacity: 0;

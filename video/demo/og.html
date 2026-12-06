@@ -4,9 +4,10 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=1200" />
     <meta name="color-scheme" content="dark" />
-    <!-- The landing page's link preview (og.jpg, 1200×630, captured at 2x): the icon at the top left and the line at
-         the bottom left, and the landing demo's window on the right, running off the right edge, on the brand's
-         background (near-black, one eased glow from the bottom; cover.py adds the grain). og.mjs steps the demo to a moment and captures it. -->
+    <!-- The landing page's link preview (og.jpg, 1200×630, captured at 2x): the app icon at the top left, the name at
+         the bottom left, and the landing demo's window on the right, running off the edges, on the brand's background
+         (near-black, one eased glow from the bottom; cover.py adds the grain). og.mjs steps the demo to a moment
+         (dock + 1800 ms: the Delegate docked beside the graph, its three new notes written) and captures it. -->
     <link rel="stylesheet" href="../../site/styles.css" />
     <link rel="stylesheet" href="../../site/demo.css" />
     <script src="../../site/config.js"></script>
@@ -26,34 +27,45 @@
           ),
           #0a0a0a;
       }
-      /* The icon large at the top left, aligned with the window's top, and the line set big at the bottom left. */
-      /* build/icon.png is the ictool render: its squircle is 824 of 1024, so 120px of squircle is a 149px image. */
-      .icon { position: absolute; left: calc(56px - 14.5px); top: calc(56px - 14.5px); width: 149px; height: 149px; }
-      .line {
+      /* 80px from the edges. build/icon.png is the ictool render: its squircle is 824 of 1024, so 148px of squircle
+         is a 184px image, 18px of margin. */
+      .icon { position: absolute; z-index: 3; left: calc(80px - 18px); top: calc(80px - 18px); width: 184px; height: 184px; }
+      /* The name at the bottom left, its baseline 80px from the bottom (line-height 0.74 puts the box's bottom on it). */
+      .name {
         position: absolute;
-        left: 56px;
-        bottom: 48px;
+        z-index: 3;
+        left: 75px;
+        bottom: 80px;
         margin: 0;
         color: #f7f7f7;
-        font-size: 62px;
-        font-weight: 510;
-        line-height: 1.04;
-        letter-spacing: -0.042em;
+        font-family: InterVariable, sans-serif;
+        font-optical-sizing: auto;
+        font-feature-settings: 'cv01' 1, 'cv02' 1, 'ss03' 1;
+        font-size: 100px;
+        font-weight: 600;
+        line-height: 0.74;
+        letter-spacing: -0.035em;
       }
-      .line span { display: block; white-space: nowrap; }
-      .line span + span { color: #666; }
-      /* The window at its design size (1000×720), scaled to 76%, on the right: whole from top to bottom, running off
-         the right edge. Without the pointer, which reads as a stray cursor in a still. */
-      .stage { position: absolute; z-index: 2; left: 660px; top: 56px; width: 1000px; max-width: none; padding: 0; transform: scale(0.76); transform-origin: 0 0; }
-      /* The graph drawn 40px higher in its column, so its notes sit in the middle of the part that shows. */
-      .stage [data-target='graph-canvas'] { translate: 0 -40px; }
+      /* The whole window at its design size (1000×720), at 86%, its top level with the icon's: it runs off the right
+         and bottom edges. Without the pointer, which reads as a stray cursor in a still. */
+      .stage {
+        position: absolute;
+        z-index: 2;
+        left: 600px;
+        top: 80px;
+        width: 1000px;
+        max-width: none;
+        padding: 0;
+        transform: scale(0.86);
+        transform-origin: 0 0;
+      }
       .stage .ss-cursor { display: none; }
       .stage .td-window { box-shadow: 0 0 0 0.5px #ffffff1f, 0 40px 90px -20px #000000cc; }
     </style>
   </head>
   <body>
     <img class="icon" src="../../build/icon.png" alt="" />
-    <p class="line"><span>Teach your agents.</span><span>See what they know.</span></p>
+    <h1 class="name">Tanomu</h1>
     <section class="stage"><div id="demo"></div></section>
     <script src="../../site/demo.js"></script>
   </body>

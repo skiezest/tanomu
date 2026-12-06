@@ -35,7 +35,8 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  height: 24px;
+  /* The track is a small control's height, so in a pane's header it sits --island-corner-inset from the top. */
+  height: calc(var(--control-height-sm) - 4px);
   padding: 0 10px;
   border-radius: calc(var(--radius-segmented) - 2px);
   min-width: 0;

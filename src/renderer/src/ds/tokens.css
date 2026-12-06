@@ -83,8 +83,9 @@
   --menu-padding: 6px;
   --radius-menu-item: 8px;
   --radius-menu: calc(var(--radius-menu-item) + var(--menu-padding));
-  /* Segmented controls: 10 outside, the selected segment concentric inside the 2px track. */
-  --radius-segmented: 10px;
+  /* Segmented controls: a corner control's radius, so one in a pane's corner is concentric with the pane, and the
+     selected segment concentric inside the 2px track. */
+  --radius-segmented: calc(var(--radius-island) - var(--island-corner-inset));
 
   /* ── Motion ───────────────────────────────────────── */
   /* Linear-style: fast in, long gentle settle. */
