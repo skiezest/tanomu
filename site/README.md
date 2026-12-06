@@ -35,7 +35,7 @@ Under 600px of column (a phone) there's no room for columns, so beat 6 is left o
 
 The notes are in `demo/notes.ts` (tested in `notes.test.ts`), the script and the window in `demo/Demo.tsx`, its styles in `demo/demo.css`. The stage scales the window (1000×720) to the hero's column, a little past its size on wide screens; under 600px of column it switches to a phone layout, the graph above the Delegate and no note. Reduced motion, or `?still`, shows the poster instead: the same notes as a graph, linked.
 
-Behind the hero, `liquid.js` renders a WebGL shader (liquid chrome with a split-colour edge, after Paper's liquid metal) at half resolution; it flows slowly, bends toward the pointer, and pauses off screen. Below the fold, a closing section repeats the download under a curved horizon, then the footer.
+Behind the hero is the brand's background, as on the app icon and the cut for X: near-black, one soft glow rising from the bottom of the first screen, eased so it has no edge, and film grain over it so it doesn't band. Below the fold, a closing section repeats the download under a curved horizon, then the footer.
 
 Motion follows Emil Kowalski's design-engineering notes: custom ease-out curves, UI transitions under 300ms, a slight scale on press, short staggers, and nothing animates when reduced motion is on.
 

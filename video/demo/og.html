@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=1200" />
+    <meta name="color-scheme" content="dark" />
+    <!-- The landing page's link preview (og.jpg, 1200×630, captured at 2x): the icon at the top left and the line at
+         the bottom left, and the landing demo's window on the right, running off the right edge, on the brand's
+         background (near-black, one eased glow from the bottom; cover.py adds the grain). og.mjs steps the demo to a moment and captures it. -->
+    <link rel="stylesheet" href="../../site/styles.css" />
+    <link rel="stylesheet" href="../../site/demo.css" />
+    <script src="../../site/config.js"></script>
+    <style>
+      html, body { margin: 0; width: 1200px; height: 630px; overflow: hidden; }
+      body {
+        position: relative;
+        background:
+          radial-gradient(
+            100% 62% at 50% 108%,
+            rgb(255 255 255 / 0.1300) 0%, rgb(255 255 255 / 0.1297) 6.25%, rgb(255 255 255 / 0.1279) 12.5%,
+            rgb(255 255 255 / 0.1237) 18.75%, rgb(255 255 255 / 0.1165) 25%, rgb(255 255 255 / 0.1066) 31.25%,
+            rgb(255 255 255 / 0.0942) 37.5%, rgb(255 255 255 / 0.0801) 43.75%, rgb(255 255 255 / 0.0650) 50%,
+            rgb(255 255 255 / 0.0499) 56.25%, rgb(255 255 255 / 0.0358) 62.5%, rgb(255 255 255 / 0.0234) 68.75%,
+            rgb(255 255 255 / 0.0135) 75%, rgb(255 255 255 / 0.0063) 81.25%, rgb(255 255 255 / 0.0021) 87.5%,
+            rgb(255 255 255 / 0.0003) 93.75%, transparent 100%
+          ),
+          #0a0a0a;
+      }
+      /* The icon large at the top left, aligned with the window's top, and the line set big at the bottom left. */
+      /* build/icon.png is the ictool render: its squircle is 824 of 1024, so 120px of squircle is a 149px image. */
+      .icon { position: absolute; left: calc(56px - 14.5px); top: calc(56px - 14.5px); width: 149px; height: 149px; }
+      .line {
+        position: absolute;
+        left: 56px;
+        bottom: 48px;
+        margin: 0;
+        color: #f7f7f7;
+        font-size: 62px;
+        font-weight: 510;
+        line-height: 1.04;
+        letter-spacing: -0.042em;
+      }
+      .line span { display: block; white-space: nowrap; }
+      .line span + span { color: #666; }
+      /* The window at its design size (1000×720), scaled to 76%, on the right: whole from top to bottom, running off
+         the right edge. Without the pointer, which reads as a stray cursor in a still. */
+      .stage { position: absolute; z-index: 2; left: 660px; top: 56px; width: 1000px; max-width: none; padding: 0; transform: scale(0.76); transform-origin: 0 0; }
+      /* The graph drawn 40px higher in its column, so its notes sit in the middle of the part that shows. */
+      .stage [data-target='graph-canvas'] { translate: 0 -40px; }
+      .stage .ss-cursor { display: none; }
+      .stage .td-window { box-shadow: 0 0 0 0.5px #ffffff1f, 0 40px 90px -20px #000000cc; }
+    </style>
+  </head>
+  <body>
+    <img class="icon" src="../../build/icon.png" alt="" />
+    <p class="line"><span>Teach your agents.</span><span>See what they know.</span></p>
+    <section class="stage"><div id="demo"></div></section>
+    <script src="../../site/demo.js"></script>
+  </body>
+</html>

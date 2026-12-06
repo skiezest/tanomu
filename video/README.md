@@ -52,6 +52,20 @@ Shots are timed from the demo's beats (`a.mark` in `site/demo/Demo.tsx`), so the
 timing changes; the shots themselves are in `compose.py`. Record at least two runs and a bit: the cut uses the second,
 which starts in the state the first ended in, so the loop is seamless.
 
+## Link-preview covers
+
+Covers for the landing page's `og.jpg` (1200×630, captured at 2x), on the brand's background: near-black, one eased
+glow from the bottom, and the cut's grain (`cover.py`).
+
+```sh
+# The icon at the top left and the name lettered at the bottom left
+"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --hide-scrollbars --force-device-scale-factor=2 \
+  --window-size=1200,630 --virtual-time-budget=3000 --allow-file-access-from-files --screenshot=$PWD/out/cover.png "file://$PWD/video/demo/cover.html"
+# The line, and the landing demo's window rising out of the bottom edge, stepped to a beat ('dock' + 1.8 s)
+node video/demo/og.mjs out/cover.png dock 1800
+python3 video/demo/cover.py out/cover.png out/og.jpg   # adds the grain
+```
+
 ## Peeking columns and windows
 
 `peek/` makes square loops (1080x1080, 60 fps) showing off a way to switch between things without a handle: what

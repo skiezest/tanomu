@@ -1,6 +1,6 @@
 import { useId } from 'react'
 
-/** The mark's canvas: the app icon's 1024 square (build/icon.icon/Assets), so the mark is the icon's own drawing. */
+/** The mark's canvas: the app icon's 1024 square (its flat drawing, build/icon-mark), so the mark is the icon's own drawing. */
 export const SCOP_MARK_VIEWBOX = '0 0 1024 1024'
 
 /**

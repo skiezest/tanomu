@@ -1,7 +1,7 @@
 import { nativeImage, type NativeImage } from 'electron'
 
 /**
- * The menu bar icon: the app icon's rounded square with its note and links cut out (build/icon.icon/Assets), 16pt
+ * The menu bar icon: the app icon's rounded square with its note and links cut out (the mark's flat drawing, build/icon-mark), 16pt
  * on an 18pt canvas, at 1x and 2x. The links are cut at 60%, so they read lighter than the note, as in the icon.
  * Black on clear and marked as a template, so macOS tints it for a light or dark menu bar.
  * Kept in the code so it ships with the app without a resources entry of its own.

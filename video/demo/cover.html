@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <!-- A link-preview cover (1200×630, captured at 2x): the app icon large at the top left and the name lettered
+         at the bottom left, on the brand's background (near-black, one eased glow from the bottom; cover.py adds the
+         grain). Inter at display size: its optical size goes to Display (opsz 32) on its own, tracked as Inter's
+         dynamic metrics give for 200px (−0.022em). -->
+    <style>
+      @font-face { font-family: InterVariable; src: url(../../site/fonts/InterVariable.woff2) format('woff2'); font-weight: 100 900; }
+      html, body { margin: 0; width: 1200px; height: 630px; overflow: hidden; }
+      body {
+        position: relative;
+        background:
+          radial-gradient(
+            100% 62% at 50% 108%,
+            rgb(255 255 255 / 0.1300) 0%, rgb(255 255 255 / 0.1297) 6.25%, rgb(255 255 255 / 0.1279) 12.5%,
+            rgb(255 255 255 / 0.1237) 18.75%, rgb(255 255 255 / 0.1165) 25%, rgb(255 255 255 / 0.1066) 31.25%,
+            rgb(255 255 255 / 0.0942) 37.5%, rgb(255 255 255 / 0.0801) 43.75%, rgb(255 255 255 / 0.0650) 50%,
+            rgb(255 255 255 / 0.0499) 56.25%, rgb(255 255 255 / 0.0358) 62.5%, rgb(255 255 255 / 0.0234) 68.75%,
+            rgb(255 255 255 / 0.0135) 75%, rgb(255 255 255 / 0.0063) 81.25%, rgb(255 255 255 / 0.0021) 87.5%,
+            rgb(255 255 255 / 0.0003) 93.75%, transparent 100%
+          ),
+          #0a0a0a;
+        color: #f7f7f7;
+        font-family: InterVariable, sans-serif;
+        font-optical-sizing: auto;
+        font-feature-settings: 'cv01' 1, 'cv02' 1, 'ss03' 1;
+        -webkit-font-smoothing: antialiased;
+      }
+      /* The ictool render: the squircle is 824 of its 1024, so 160px of squircle is a 199px image, 19px of margin. */
+      .icon { position: absolute; left: 53px; top: 53px; width: 199px; height: 199px; }
+      .name {
+        position: absolute;
+        left: 64px;
+        bottom: 70px;
+        margin: 0;
+        font-size: 212px;
+        font-weight: 620;
+        line-height: 0.74;
+        letter-spacing: -0.022em;
+      }
+    </style>
+  </head>
+  <body>
+    <img class="icon" src="../../build/icon.png" alt="" />
+    <h1 class="name">Tanomu</h1>
+  </body>
+</html>
