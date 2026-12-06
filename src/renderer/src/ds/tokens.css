@@ -158,6 +158,10 @@
   /* Room a bottom bar leaves on its right for the Delegate launcher floating over the window's corner. */
   --launcher-clearance: 248px;
   --island-gap: 8px;
+  /* The lane at the window's side where a column waits while the maps' ends take turns (app/StripLip), and its grabber. */
+  --strip-lane: 18px;
+  --strip-lip: 14px;
+  --strip-grabber-height: 28px;
   --row-height: 36px;
   /* A row in a navigation list (the sidebar, Settings' sections) and the icon beside its label. */
   --nav-item-height: 28px;

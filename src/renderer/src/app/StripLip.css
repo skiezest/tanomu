@@ -1,0 +1,56 @@
+/* A column waiting at the window's edge: a thin lip in its own lane, with a grabber, where Slide Over leaves its tab. */
+.strip-lip {
+  position: absolute;
+  z-index: 5;
+  top: 0;
+  bottom: var(--window-inset);
+  width: calc(var(--strip-lip) + var(--lip-lean, 0px));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: transparent;
+  cursor: pointer;
+  -webkit-app-region: no-drag;
+  transition:
+    width var(--duration-fast) var(--ease-out),
+    background-color var(--duration-instant) linear;
+}
+.strip-lip[data-side='left'] { left: calc(var(--window-inset) / 2); }
+.strip-lip[data-side='right'] { right: calc(var(--window-inset) / 2); }
+/* Resting on it, it leans out to fill its lane: there's something here to pull. */
+.strip-lip:hover,
+.strip-lip:focus-visible { width: calc(var(--strip-lane) - var(--window-inset) / 2); background: var(--bg-hover); }
+.strip-lip:focus-visible { outline: 1px solid var(--border-focus); outline-offset: -1px; }
+/* Pulled, it follows the pointer and lifts over the columns, then settles back or slides them over. */
+.strip-lip[data-pulling] { transition: none; background: var(--bg-raised); box-shadow: var(--shadow-md); }
+
+.strip-lip__grabber {
+  width: 4px;
+  height: var(--strip-grabber-height);
+  border-radius: var(--radius-full);
+  background: var(--fg-quaternary);
+  transition: background-color var(--duration-instant) linear;
+}
+.strip-lip:hover .strip-lip__grabber,
+.strip-lip[data-pulling] .strip-lip__grabber { background: var(--fg-tertiary); }
+
+/* The Delegate's news, or its work going on while it waits at the edge. */
+.strip-lip__dot {
+  position: absolute;
+  top: calc(50% - var(--strip-grabber-height) / 2 - 12px);
+  width: 6px;
+  height: 6px;
+  border-radius: var(--radius-full);
+  background: var(--fg-primary);
+}
+.strip-lip[data-working] .strip-lip__dot { animation: strip-lip-pulse var(--duration-pulse) ease-in-out infinite; }
+@keyframes strip-lip-pulse {
+  0%, 100% { opacity: 0.35; }
+  50% { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .strip-lip[data-working] .strip-lip__dot { animation: none; }
+}

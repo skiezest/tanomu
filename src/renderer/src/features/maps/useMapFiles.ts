@@ -113,6 +113,18 @@ async function loadDisk(map: MindMap, force = false): Promise<void> {
 const sortFiles = (files: MapFile[]) => [...files].sort((a, b) => a.path.localeCompare(b.path))
 const stamp = () => new Date().toISOString()
 
+/**
+ * A map's files as they are now, for code outside the map's views (the Delegate's tools): edits still waiting are
+ * saved first, then a map on disk is read again, which also refreshes it where it is open.
+ */
+export async function readMapFiles(map: MindMap): Promise<MapFile[]> {
+  if (!map.rootPath) return useScop.getState().mapFiles[map.id] ?? EMPTY
+  await loadDisk(map, true)
+  const entry = useDisk.getState().entries[map.id]
+  if (entry?.status === 'error') throw new Error(entry.error ?? `Couldn’t read ${map.name}.`)
+  return entry?.files ?? EMPTY
+}
+
 /** Seeds a disk-backed map with files already read (e.g. the scan shown before adding a skills map). */
 export function primeDiskFiles(mapId: ID, files: MapFile[]) {
   setEntry(mapId, { files: sortFiles(files), status: 'ready' })
@@ -242,6 +254,19 @@ export async function writeNote(map: MindMap, path: string, content: string): Pr
     useScop.getState().setMapFiles(map.id, upsert(useScop.getState().mapFiles[map.id] ?? EMPTY, path, content))
     return
   }
+  // An edit of the same note still waiting to be saved would land after this one and undo it.
+  await flushWrites(map.rootPath)
   await bridge.maps.write(map.rootPath, path, content)
   setDiskFiles(map.id, (list) => upsert(list, path, content))
+}
+
+/** Deletes a note: from disk for disk-backed maps, from the workspace otherwise. */
+export async function removeNote(map: MindMap, path: string): Promise<void> {
+  if (!map.rootPath) {
+    useScop.getState().setMapFiles(map.id, (useScop.getState().mapFiles[map.id] ?? EMPTY).filter((f) => f.path !== path))
+    return
+  }
+  await flushWrites(map.rootPath)
+  await bridge.maps.remove(map.rootPath, path)
+  setDiskFiles(map.id, (list) => list.filter((f) => f.path !== path))
 }

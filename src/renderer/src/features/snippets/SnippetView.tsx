@@ -306,15 +306,13 @@ function Footer({ snippet, picks, live, primary, press }: { snippet: Snippet; pi
     )
   }
   if (!snippet.actions.length) return null
-  const inputs = snippet.blocks.filter(isInput)
-  const picked = snippet.blocks.reduce((n, block, i) => n + (isInput(block) ? (picks[i] ?? []).length : 0), 0)
-  const total = inputs.reduce((n, block) => n + block.items.length, 0)
+  // The ticks show what's picked, so the footer is just the buttons. Words only when the main one can't go yet.
   const waiting = primary >= 0 && !canPress(snippet, picks, primary)
   return (
     <footer className="snippet__foot">
-      {inputs.length > 0 && (
+      {snippet.blocks.some(isInput) && (
         <span className="snippet__hint" aria-live="polite">
-          <Morph>{waiting ? 'Pick at least one' : inputs.some((b) => b.type === 'checklist') ? `${picked} of ${total} selected` : ''}</Morph>
+          <Morph>{waiting ? 'Pick at least one' : ''}</Morph>
         </span>
       )}
       <div className="snippet__actions">
@@ -325,7 +323,7 @@ function Footer({ snippet, picks, live, primary, press }: { snippet: Snippet; pi
             variant={VARIANT[action.style]}
             data-action={i}
             disabled={!live || !canPress(snippet, picks, i)}
-            shortcut={i === primary && live ? formatShortcut(SNIPPET_SEND_BINDING).join('') : undefined}
+            shortcut={i === primary && live && !waiting ? formatShortcut(SNIPPET_SEND_BINDING).join('') : undefined}
             onClick={() => press(i)}
           >
             <Morph>{action.label}</Morph>

@@ -18,7 +18,7 @@ Tanomu's knowledge base lives in `knowledge/` at the repo root (this folder was 
 
 ## Rules
 
-- **For now Tanomu is a skills manager** (Alex, 2026-12-01): the board, tasks and the Delegate are switched off by `BOARD_ENABLED` in `src/shared/product.ts`, and Tanomu opens on the mind maps. Build on the maps; keep board code compiling but don't surface it while the switch is off.
+- **For now Tanomu is a skills manager** (Alex, 2026-12-01): the board and tasks are switched off by `BOARD_ENABLED` in `src/shared/product.ts`, and Tanomu opens on the mind maps. Build on the maps; keep board code compiling but don't surface it while the switch is off. The Delegate stays on (`DELEGATE_ENABLED`, Alex, 2026-12-04: "i think it's great for managing skills") and, without the board, looks after the project's maps and skills: never give it task tools or talk about tickets while the board is off.
 
 - The two fundamentals are the **board** (tasks delegated to agents, statuses moved by the agent) and **mind maps** (linked .md files as agent context). New features should strengthen one of them, not add a third.
 - The **Delegate** is the single agent the user talks to; it creates and routes tasks and relays questions. Task agents do the work. Keep those roles separate.

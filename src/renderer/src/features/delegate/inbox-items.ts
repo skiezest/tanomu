@@ -1,3 +1,4 @@
+import { BOARD_ENABLED } from '@shared/product'
 import type { ID, ISODate, PermissionRequest, Project, QuestionChoices, Task, ThreadEntry } from '@shared/types'
 import { questionOf } from '../board/question'
 
@@ -71,3 +72,6 @@ function arrivedAt(task: Task): ISODate {
   const moved = task.thread.findLast((e) => e.kind === 'status' && e.to === task.statusId)
   return moved?.createdAt ?? task.updatedAt
 }
+
+/** What waits on the user now: nothing while the board is off (shared/product), since only tasks ask, even ones left from before. */
+export const waitingItems = (tasks: Task[], projects: Project[]): InboxItem[] => (BOARD_ENABLED ? inboxItems(tasks, projects) : [])

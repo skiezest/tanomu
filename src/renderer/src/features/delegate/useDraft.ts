@@ -10,6 +10,16 @@ const useDraftStore = create<{ text: string; files: Attachment[] }>(() => ({ tex
 const setText = (text: string) => useDraftStore.setState({ text })
 const setFiles = (fn: (files: Attachment[]) => Attachment[]) => useDraftStore.setState((s) => ({ files: fn(s.files) }))
 
+/** Quotes a passage in the message being written (⌘J with text selected in a note), after what's typed already. */
+export function quoteInDraft(text: string) {
+  const quote = text
+    .split('\n')
+    .map((line) => `> ${line}`.trimEnd())
+    .join('\n')
+  const current = useDraftStore.getState().text.trimEnd()
+  setText(current ? `${current}\n\n${quote}\n\n` : `${quote}\n\n`)
+}
+
 /** Adds files to the message being written from outside the Delegate, e.g. dropped on its row in the sidebar. */
 export async function addDraftFiles(files: File[]) {
   const added = await attachFiles(useScop.getState().activeProjectId, files)

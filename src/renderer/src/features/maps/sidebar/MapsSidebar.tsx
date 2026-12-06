@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { motion, useReducedMotion } from 'motion/react'
-import type { MindMap } from '@shared/types'
+import type { ID, MindMap } from '@shared/types'
 import { ChevronLeft, ChevronRight, MoreHorizontal, Plus, Sparkles, Trash2 } from '@/ds/icons'
 import { Menu, Tooltip, motionPresets, spring } from '@/ds'
 import { useActiveProject, useScop } from '@/state/store'
 import { useFileDrop } from '@/features/board/useAttachFiles'
+import { EvalsSection } from '@/features/evals/EvalsSection'
 import { FileTree } from '../files/FileTree'
 import { importNotesToMap } from '../importNotes'
 import { MapIcon } from '../icons'
@@ -17,6 +18,8 @@ interface MapsSidebarProps {
   path?: string
   /** The sidebar lists every map rather than the open one's notes. */
   allMaps: boolean
+  /** The open eval, which the list shows picked. */
+  evalId?: ID
   onNewMap: () => void
   onAddSkills: () => void
   onDelete: (map: MindMap) => void
@@ -27,7 +30,7 @@ interface MapsSidebarProps {
  * codebase's skills), and the open map (its notes and folders). Going in and out are steps in
  * the maps' Back / Forward history, so the top bar's arrows, ⌘[ / ⌘] and Go › Back undo them.
  */
-export function MapsSidebar({ model, path, allMaps, onNewMap, onAddSkills, onDelete }: MapsSidebarProps) {
+export function MapsSidebar({ model, path, allMaps, evalId, onNewMap, onAddSkills, onDelete }: MapsSidebarProps) {
   const level = !model || allMaps ? 'maps' : `map:${model.map.id}`
   const still = useReducedMotion() ?? false
   // A level in comes from the right, back out from the left; the level the sidebar opens on doesn't animate.
@@ -51,7 +54,7 @@ export function MapsSidebar({ model, path, allMaps, onNewMap, onAddSkills, onDel
         {model && !allMaps ? (
           <MapLevel model={model} path={path} />
         ) : (
-          <MapsList currentId={model?.map.id} path={path} onNewMap={onNewMap} onAddSkills={onAddSkills} onDelete={onDelete} />
+          <MapsList currentId={evalId ? undefined : model?.map.id} evalId={evalId} path={path} onNewMap={onNewMap} onAddSkills={onAddSkills} onDelete={onDelete} />
         )}
       </motion.div>
     </nav>
@@ -60,14 +63,15 @@ export function MapsSidebar({ model, path, allMaps, onNewMap, onAddSkills, onDel
 
 interface MapsListProps {
   currentId?: string
+  evalId?: ID
   path?: string
   onNewMap: () => void
   onAddSkills: () => void
   onDelete: (map: MindMap) => void
 }
 
-/** The first level: the project's maps, a new one, a codebase's skills. */
-function MapsList({ currentId, path, onNewMap, onAddSkills, onDelete }: MapsListProps) {
+/** The first level: the project's maps, a new one, a codebase's skills; then the evals that compare setups of them. */
+function MapsList({ currentId, evalId, path, onNewMap, onAddSkills, onDelete }: MapsListProps) {
   const project = useActiveProject()
   const navigate = useScop((s) => s.navigate)
 
@@ -97,6 +101,7 @@ function MapsList({ currentId, path, onNewMap, onAddSkills, onDelete }: MapsList
         <NavItem icon={<Plus />} label="New map" quiet onClick={onNewMap} />
         <NavItem icon={<Sparkles />} label="Add codebase skills" quiet onClick={onAddSkills} />
       </div>
+      <EvalsSection projectId={project.id} currentId={evalId} />
     </div>
   )
 }

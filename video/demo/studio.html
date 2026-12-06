@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=1080" />
+    <meta name="color-scheme" content="dark" />
+    <!-- The landing demo alone on a square, monochrome backdrop, for record.mjs. The site's own files. -->
+    <link rel="stylesheet" href="../../site/styles.css" />
+    <link rel="stylesheet" href="../../site/demo.css" />
+    <link rel="stylesheet" href="backdrop.css" />
+    <script src="../../site/config.js"></script>
+    <style>
+      html, body { margin: 0; width: 1080px; height: 1080px; overflow: hidden; }
+      /* The window at its design size (1000×720), in the middle of the square. */
+      .stage { position: absolute; left: 40px; top: 180px; width: 1000px; max-width: none; padding: 0; }
+    </style>
+  </head>
+  <body class="backdrop">
+    <!-- data-quick: shorter holds between beats; there's nothing to read. -->
+    <section class="stage"><div id="demo" data-quick></div></section>
+    <script src="../../site/demo.js"></script>
+  </body>
+</html>

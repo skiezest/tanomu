@@ -20,6 +20,9 @@
 .maps-view[data-sliding] .maps-view__layout > [data-panel] {
   transition: flex-grow var(--duration-normal) var(--ease-out);
 }
+/* Sliding, the sidebar keeps its width and rides its panel's right edge, so it leaves to the left and comes back from there. */
+.maps-view[data-sliding] .maps-view__sidebar { display: flex; justify-content: flex-end; }
+.maps-view[data-sliding] .maps-view__sidebar > .sidebar { flex: none; width: var(--maps-sidebar-slide-width); }
 @media (prefers-reduced-motion: reduce) {
   [data-panel]:has(> .maps-view__sidebar) + .ds-splitter,
   .maps-view[data-sliding] .maps-view__layout > [data-panel] { transition: none; }

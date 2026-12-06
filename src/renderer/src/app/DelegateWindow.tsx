@@ -3,7 +3,7 @@ import { AnimatePresence, motion } from 'motion/react'
 import { Island, Shortcut, spring, usePanes } from '@/ds'
 import { PROPERTIES_PANE } from '@/features/board'
 import { useActiveProject, useScop } from '@/state/store'
-import { DelegateIsland, inboxItems, provideCommands, useDelegatePlacement, useDelegateUnread } from '@/features/delegate'
+import { DelegateIsland, DelegateMark, provideCommands, useDelegatePlacement, useDelegateTurn, useDelegateUnread, waitingItems } from '@/features/delegate'
 import { commands } from './commands'
 import './DelegateWindow.css'
 
@@ -24,9 +24,12 @@ export function DelegateWindow() {
   const setUi = useScop((s) => s.setUi)
   const tasks = useScop((s) => s.tasks)
   const project = useActiveProject()
-  const waiting = useMemo(() => inboxItems(tasks, [project]).length, [tasks, project])
+  const waiting = useMemo(() => waitingItems(tasks, [project]).length, [tasks, project])
   // Updates this project's Delegate posted on its own while closed: a dot on its mark until you open it.
   const unread = useDelegateUnread(project.id)
+  // Closed while it works: its mark pulses on the pill, with the step it's on as the tooltip.
+  const turn = useDelegateTurn(project.id)
+  const working = turn.turnId !== undefined
 
   useEffect(() => provideCommands(() => commands), [])
 
@@ -49,6 +52,8 @@ export function DelegateWindow() {
           key="launcher"
           className="delegate-launcher"
           onClick={() => setUi({ delegateOpen: true })}
+          title={working ? turn.activity : undefined}
+          aria-label={working ? `Delegate, working${turn.activity ? `: ${turn.activity}` : ''}` : undefined}
           initial={{ opacity: 0, scale: 0.9 }}
           animate={{ opacity: 1, scale: 1 }}
           exit={{ opacity: 0, scale: 0.9 }}
@@ -67,6 +72,7 @@ export function DelegateWindow() {
               />
             )}
           </AnimatePresence>
+          {working && <DelegateMark live />}
           Delegate
           {waiting > 0 ? <span className="delegate-launcher__count">{waiting}</span> : <Shortcut binding="mod+j" />}
         </motion.button>

@@ -24,11 +24,11 @@ export type Apply = (row: ChangeRow) => void | (() => void) | Promise<void | (()
 const undos = new Map<ID, () => void>()
 const confirms = new Map<ID, Apply>()
 
-/** Records a change that already happened. */
-export function recordChange(turnId: ID, summary: string, undo?: () => void): void {
+/** Records a change that already happened; `open` is the note it changed, which its row opens. */
+export function recordChange(turnId: ID, summary: string, undo?: () => void, open?: DelegateChange['open']): void {
   const id = newId()
   if (undo) undos.set(id, undo)
-  appendChange(turnId, { id, summary, state: 'applied' })
+  appendChange(turnId, { id, summary, state: 'applied', ...(open && { open }) })
 }
 
 /** Puts a change in front of the user to confirm. Nothing happens until they do. */

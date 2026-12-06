@@ -5,7 +5,7 @@ Tanomu is a Mac app for delegating work to agents. Two ideas drive everything:
 - **Board.** Linear-like tasks. You write a task and give it context; an agent (Claude Code, on the user's own subscription) picks it up, works, spawns subagents, posts updates and screenshots into the task thread, and moves the card between columns on its own.
 - **Mind maps.** Obsidian-like folders of markdown files joined by `[[wiki links]]`. They hold the context agents need. A codebase's own skills (`.claude/skills`, `.agents/skills`, `CLAUDE.md`, `AGENTS.md`) show up as a mind map too.
 
-**For now the board is off** (`BOARD_ENABLED` in `src/shared/product.ts`, 2026-12-01): Tanomu is a skills manager that opens on the mind maps. Views that need the board fall back home (`src/renderer/src/state/home.ts`), and board commands leave the palette, shortcuts and menu bar (`isBoardCommand`). Board code stays in place.
+**For now the board is off** (`BOARD_ENABLED` in `src/shared/product.ts`, 2026-12-01): Tanomu is a skills manager that opens on the mind maps. Views that need the board fall back home (`src/renderer/src/state/home.ts`), and board commands leave the palette, shortcuts and menu bar (`isBoardCommand`). Board code stays in place. The Delegate has its own switch, `DELEGATE_ENABLED` (2026-12-04): with the board off its scope is `maps` (`DELEGATE_SCOPE`). The MCP server then offers only the tools for notes and skills (`registerDelegateTools`), the renderer refuses the rest (`toolRefusal`), and its prompt is `MAPS_DELEGATE_PROMPT`. Its commands and settings come back through `commandExists` and `settingsSectionExists`.
 
 A **project** groups boards and maps. **Devices** (this Mac, a Mac mini, a phone) are where agents run and where you control them from.
 

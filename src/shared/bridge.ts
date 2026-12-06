@@ -6,6 +6,7 @@ import type { DiffGuide } from './diff-guide'
 import type { ReviewBrief } from './review-brief'
 import type { ReviewMaterial } from './review-materials'
 import type { DelegateToolCall } from './delegate-tools'
+import type { EvalEvent, EvalRunRequest } from './evals'
 import type { TaskUpdate } from './delegate-updates'
 import type { PeerMessage } from './delegate-peers'
 import type { TaskMessage } from './delegate-tasks'
@@ -113,6 +114,19 @@ export interface ScopBridge {
      */
     notify(notification: { title: string; body: string; projectId?: ID }): Promise<void>
     onEvent(listener: (event: DelegateEvent) => void): () => void
+  }
+
+  /**
+   * Evals (shared/evals.ts): each test runs on two setups, in throwaway folders, and a judge checks every answer.
+   * The renderer keeps the eval and its results; `onEvent` streams each answer's progress back.
+   */
+  evals: {
+    /** Starts the run and resolves at once; it ends with a `done` event. */
+    run(request: EvalRunRequest): Promise<void>
+    stop(runId: ID): Promise<void>
+    /** Runs still going, so a reloaded window can tell which of its runs were cut off. */
+    running(): Promise<ID[]>
+    onEvent(listener: (event: EvalEvent) => void): () => void
   }
 
   /**
@@ -571,6 +585,8 @@ export interface DelegateProject {
   statuses: { name: string; category: StatusCategory; instructions?: string }[]
   labels: string[]
   maps: string[]
+  /** Of `maps`, the ones that mirror a codebase's skills (CLAUDE.md, AGENTS.md, .claude/skills). */
+  skillsMaps?: string[]
 }
 
 /** What the Delegate asks the UI to do: see delegate-tools.ts. */

@@ -20,10 +20,12 @@ The first time you open it, macOS says it can't verify Tanomu: it's signed with 
 - **Tree and graph.** The panel on the right (its button in the top bar, or `⌘⇧G`) shows the map from its entry note as a tree, or as a graph you can pull around. Hover a note to see what it touches; click it to open it.
 - **Codebase skills.** Add a repository and its skills, `CLAUDE.md` and `AGENTS.md` become a map you can read and edit.
 - **Projects.** Switch from the top bar (`⌘1`, `⌘2`, …). Each project keeps its own maps.
+- **The Delegate.** `⌘J` opens an agent that looks after the project's skills, in a small window at the bottom right (`⌘⇧J` docks it beside your notes): ask it what's missing, to find a note, or to write one. It links new notes, proposes new branches of a map as a checklist, and points out gaps, orphans and duplicates. The graph shows it at work: what it reads lights up, the notes it proposes hang off the map as outlines, and the ones it writes grow in. Anything it changes can be undone.
+- **Evals.** Compare two setups of a project's maps and skills (with and without a note, two versions of a skill) on the same tasks: both run in clean folders, a blind judge grades each against a checklist, and the results sit side by side with what each cost.
 
 ![The same map as a graph: the notes as nodes, their links as lines, the open note lit.](screenshots/readme-graph-dark.jpg)
 
-**The board is switched off for now.** Tanomu started as a board for delegating tasks to coding agents, with the Delegate, task threads, review and worktrees. While it's a skills manager that part is off behind one switch, `BOARD_ENABLED` in `src/shared/product.ts`, and turning it on brings it back as it was.
+**The board is switched off for now.** Tanomu started as a board for delegating tasks to coding agents, with task threads, review and worktrees. While it's a skills manager that part is off behind one switch, `BOARD_ENABLED` in `src/shared/product.ts`, and turning it on brings it back as it was. The Delegate stays, looking after skills instead of tasks.
 
 ## Requirements
 

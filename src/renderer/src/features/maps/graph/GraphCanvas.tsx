@@ -1,5 +1,5 @@
 import { forwardRef, useEffect, useImperativeHandle, useRef } from 'react'
-import { GraphEngine, type GraphDisplay, type GraphForces, type GraphInput, type GraphLayout } from './engine'
+import { GraphEngine, type GraphDisplay, type GraphForces, type GraphInput, type GraphLayout, type GraphSignal } from './engine'
 import './GraphCanvas.css'
 
 export interface GraphCanvasHandle {
@@ -8,6 +8,8 @@ export interface GraphCanvasHandle {
   /** For a scripted pointer (the landing page's demo): where a node is, and the pointer, in canvas pixels. */
   pointOf(id: string): { x: number; y: number } | undefined
   pointer(type: 'down' | 'move' | 'up' | 'leave', x: number, y: number): void
+  /** The Delegate read (`read`) or added or changed (`new`) these notes: they light up in turn. */
+  signal(kind: GraphSignal, ids: string[]): void
 }
 
 interface GraphCanvasProps {
@@ -37,6 +39,7 @@ export const GraphCanvas = forwardRef<GraphCanvasHandle, GraphCanvasProps>(funct
     zoomBy: (factor) => engineRef.current?.zoomBy(factor),
     pointOf: (id) => engineRef.current?.pointOf(id),
     pointer: (type, x, y) => engineRef.current?.pointer(type, x, y),
+    signal: (kind, ids) => engineRef.current?.signal(kind, ids),
   }))
 
   useEffect(() => {

@@ -36,3 +36,11 @@ test("the Delegate carries no tools for talking to other Claude sessions or repo
     for (const tool of ['ListAgents', 'SendMessage', 'ReportFindings']) assert.ok(off.includes(tool), tool)
   }
 })
+
+test('without the board it reads the code and its history, and writes notes only through its map tools', () => {
+  const policy = delegateRunPolicy('/Users/alex/code/app', { scope: 'maps' })
+  assert.equal(policy.permissionMode, 'manual')
+  for (const tool of ['Edit', 'Write', 'MultiEdit', 'Task', 'Agent', 'Workflow']) assert.ok(policy.disallowedTools.includes(tool), tool)
+  assert.ok(policy.allowedTools.includes('Bash(git log:*)'))
+  assert.ok(delegateRunPolicy(undefined, { scope: 'maps' }).disallowedTools.includes('Bash'))
+})

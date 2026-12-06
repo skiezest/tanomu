@@ -4,8 +4,7 @@ import type { SETTINGS_SECTIONS } from '@shared/delegate-tools'
 import { Blocks, Columns3, FolderKanban, Info, Keyboard, SlidersHorizontal, Sparkles, UserRound, useChanged } from '@/ds/icons'
 import { accent, cx, spring } from '@/ds'
 import { useActiveProject, useScop } from '@/state/store'
-import { BOARD_ENABLED } from '@shared/product'
-import { BOARD_SETTINGS } from '@/state/home'
+import { BOARD_ENABLED, SWITCHES, settingsSectionExists } from '@shared/product'
 import { GeneralSettings } from './GeneralSettings'
 import { AgentSettings } from './AgentSettings'
 import { AccountSettings } from './AccountSettings'
@@ -35,8 +34,8 @@ const allAppSections: NavEntry[] = [
   { id: 'shortcuts', label: 'Shortcuts', icon: <Keyboard /> },
   { id: 'about', label: 'About', icon: <Info /> },
 ]
-// How agents run only matters while there is a board for them (shared/product).
-const appSections = allAppSections.filter((entry) => BOARD_ENABLED || !BOARD_SETTINGS.has(entry.id))
+// How agents run only matters while there is a board for them, except the account the Delegate runs on (shared/product).
+const appSections = allAppSections.filter((entry) => settingsSectionExists(entry.id, SWITCHES))
 const projectSections: NavEntry[] = [
   { id: 'project', label: 'Project', icon: <FolderKanban /> },
   // The board's columns, while there is a board (shared/product).

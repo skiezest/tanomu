@@ -4,7 +4,7 @@ import { useFixes } from '@/features/fixes'
 import { useInstall, useUpdates } from '@/features/shipping'
 import { menuAccelerator, type NativeCommand, type NativeState } from '@shared/native'
 import { bridge } from '@/bridge'
-import { inboxItems } from '@/features/delegate'
+import { waitingItems } from '@/features/delegate'
 import { PROPERTIES_PANE, taskPrLink } from '@/features/board'
 import { layoutOf } from '@/features/board/listView'
 import { isStageShowing, useStage } from '@/features/stage'
@@ -12,6 +12,7 @@ import { isGraphShowing, isMapsSidebarShowing, useGraphChoice } from '@/features
 import { useLimits } from '@/features/limits'
 import { shownProviders, type UsageLimits } from '@shared/limits'
 import { taskKey, useScop } from '@/state/store'
+import { isParked, showDelegate, useStrip } from '@/state/strip'
 import { isPeeking, isTypingTarget, usePanes } from '@/ds'
 import { canRun } from './canRun'
 import { bindingFor, commands } from './commands'
@@ -44,7 +45,7 @@ export function useNative() {
       timer = window.setTimeout(sync, SETTLE_MS)
     }
     sync()
-    const stopWatching = [useScop.subscribe(soon), useStage.subscribe(soon), usePanes.subscribe(soon), useGraphChoice.subscribe(soon), useFixes.subscribe(soon), useInstall.subscribe(soon), useUpdates.subscribe(soon), useLimits.subscribe((now, before) => hasLimits(now.limits) !== hasLimits(before.limits) && soon()), bridge.native.onCommand(runNativeCommand)]
+    const stopWatching = [useScop.subscribe(soon), useStage.subscribe(soon), usePanes.subscribe(soon), useStrip.subscribe(soon), useGraphChoice.subscribe(soon), useFixes.subscribe(soon), useInstall.subscribe(soon), useUpdates.subscribe(soon), useLimits.subscribe((now, before) => hasLimits(now.limits) !== hasLimits(before.limits) && soon()), bridge.native.onCommand(runNativeCommand)]
     // Whether a command can run can depend on where the keyboard is (Back is Home in a text field).
     window.addEventListener('focusin', soon)
     window.addEventListener('focusout', soon)
@@ -89,7 +90,7 @@ function nativeState(): NativeState {
     ),
     showing: {
       sidebar: isMapsSidebarShowing(),
-      delegate: s.delegateOpen,
+      delegate: s.delegateOpen && !isParked('delegate'),
       stage: !!task && s.view.kind === 'task' && isStageShowing(task),
       list: layoutOf(project) === 'list',
       properties: isPeeking(PROPERTIES_PANE),
@@ -101,7 +102,7 @@ function nativeState(): NativeState {
     skipReview: !!project && skipsReview(project),
     title: task && project ? `${taskKey(project, task)} ${task.title}` : (project?.name ?? 'Tanomu'),
     ...(project?.repoPath && { folder: project.repoPath }),
-    waiting: inboxItems(s.tasks, s.projects).length,
+    waiting: waitingItems(s.tasks, s.projects).length,
     ...(task && pr && { share: { title: task.title, url: pr.url } }),
   }
 }
@@ -117,7 +118,7 @@ function runNativeCommand({ id, arg }: NativeCommand): void {
       if (arg && s.projects.some((p) => p.id === arg)) s.setProject(arg)
       return
     case 'delegate.show':
-      return s.setUi({ delegateOpen: true })
+      return showDelegate()
   }
   const command = commands.find((c) => c.id === id)
   if (command && (command.when?.() ?? true)) command.run()

@@ -14,7 +14,7 @@ import { ResultIcons, useReviewResults } from '@/features/board/ResultIcons'
 import { statusOfCategory } from '@/features/board/taskMeta'
 import { timeAgo, useNow } from '@/features/board/time'
 import { taskKey, useActiveProject, useScop } from '@/state/store'
-import { inboxItems, keepPlace, step, type InboxItem } from './inbox-items'
+import { keepPlace, step, waitingItems, type InboxItem } from './inbox-items'
 import { replyKeys } from './keys'
 import { useInboxCollapsed } from './inboxCollapsed'
 import { openTask } from './openTask'
@@ -44,7 +44,7 @@ export function Inbox({ listRef, onLeave }: InboxProps) {
   const projects = useScop((s) => s.projects)
   const project = useActiveProject()
   // Each project's Delegate brings its own project's questions and reviews; other projects' wait in theirs.
-  const items = useMemo(() => inboxItems(tasks, [project]), [tasks, project])
+  const items = useMemo(() => waitingItems(tasks, [project]), [tasks, project])
   const [index, setIndex] = useState(0)
   const [replying, setReplying] = useState(false)
   // The selected item opens up only while you're in the inbox; otherwise it stays a few quiet rows.

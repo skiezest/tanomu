@@ -2,7 +2,10 @@ import type { DelegateEvent, DelegateRequest, DelegateToolCall, DelegateToolResu
 import { plainUpdates } from '@shared/delegate-updates'
 import { explainFailure } from '@shared/fixes'
 import { resetPhrase } from '@shared/limits'
+import { toolRefusal } from '@shared/delegate-tools'
+import { DELEGATE_SCOPE } from '@shared/product'
 import { readCommands, runningKeys, type DemoStep } from './demoCommands'
+import { LIBRARIAN_HELP, runDemoLibrarian } from './demoLibrarian'
 import { readIntent, type TaskDraft } from './intake'
 import { runDemoSetup } from './demoSetup'
 import { readPeerAsk, taskAnswer, taskKeyIn } from './demoPeers'
@@ -17,7 +20,8 @@ type CallTool = (call: DelegateToolCall) => Promise<DelegateToolResult>
 /**
  * A scripted Delegate for the browser build. It reads the message with simple
  * heuristics (see intake.ts) and drives the board through the same tool calls
- * the real Delegate makes, so the UI path is identical. Returns a cancel function.
+ * the real Delegate makes, so the UI path is identical; without the board it
+ * looks after maps and skills instead (demoLibrarian.ts). Returns a cancel function.
  */
 export function runDemoDelegate(request: DelegateRequest, emit: Emit, callTool: CallTool): () => void {
   const { turnId, projectId } = request
@@ -176,6 +180,18 @@ export function runDemoDelegate(request: DelegateRequest, emit: Emit, callTool: 
       failedLimit = true
       const { text, fix } = explainFailure(`You’ve hit your limit · resets ${resetPhrase(Date.now() + 84 * 60_000, Date.now())}`)
       emit({ type: 'done', turnId, projectId, error: text, ...(fix && { fix }) })
+      return
+    }
+    // Without the board it looks after the project's maps and skills, and changes the settings it may.
+    if (DELEGATE_SCOPE === 'maps') {
+      const kit = { say, activity, pause, callTool, cancelled: () => cancelled }
+      if (!(await runDemoLibrarian(request, kit)) && !cancelled) {
+        const commands = readCommands(request.text)
+        const allowed = commands?.every((step) => 'call' in step && !toolRefusal(step.call, 'maps'))
+        if (commands && allowed) await runCommands(commands)
+        else say(LIBRARIAN_HELP)
+      }
+      if (!cancelled) emit({ type: 'done', turnId, projectId })
       return
     }
     if (updates.length) say(`Also: ${plainUpdates(updates)}`)

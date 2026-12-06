@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="color-scheme" content="dark" />
+    <!-- The cut's stills, one per name (cards.mjs shows each alone and screenshots it): the backdrop with
+         nothing on it, and the app icon with its shadow. -->
+    <link rel="stylesheet" href="../../site/styles.css" />
+    <link rel="stylesheet" href="backdrop.css" />
+    <style>
+      html, body { margin: 0; background: transparent; }
+      [data-name] { display: none; }
+      [data-name].on { display: block; }
+      .plate { width: 1080px; height: 1080px; }
+      .icon.on { display: grid; place-items: center; width: 480px; height: 480px; }
+      .icon img { width: 300px; height: 300px; filter: drop-shadow(0 18px 40px #000000b3) drop-shadow(0 2px 6px #00000080); }
+    </style>
+  </head>
+  <body>
+    <div class="plate backdrop" data-name="plate"></div>
+    <div class="icon" data-name="icon"><img src="../../build/icon.png" alt="" /></div>
+  </body>
+</html>

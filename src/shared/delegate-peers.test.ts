@@ -36,10 +36,15 @@ test('answering another Delegate, only reading and filing work go through', () =
     { tool: 'follow_tasks', args: { taskKeys: ['OPA-1'] } },
     { tool: 'task_action', args: { taskKeys: ['OPA-1'], action: 'start' } },
     { tool: 'task_action', args: { taskKeys: ['OPA-1'], action: 'stop' } },
+    { tool: 'read_note', args: { mapName: 'skills', notePath: 'release' } },
+    { tool: 'search_notes', args: { query: 'paywall' } },
+    { tool: 'check_map', args: {} },
   ]
   for (const call of allowed) {
     assert.equal(peerToolRefusal(call), undefined, call.tool)
   }
+  // Reading notes is fine; changing them is the user's to ask for.
+  assert.ok(peerToolRefusal({ tool: 'manage_map', args: { action: 'edit_note', name: 'skills', notePath: 'a.md', oldText: 'a', newText: 'b' } }))
   // Another Delegate is never the user's permission.
   for (const action of ['allow', 'always_allow', 'deny', 'approve', 'answer', 'send_back', 'delete'] as const) {
     assert.match(peerToolRefusal({ tool: 'task_action', args: { taskKeys: ['OPA-1'], action } })!, /never the user's permission/, action)

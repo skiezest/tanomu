@@ -17,19 +17,22 @@ import { MapsSidebar } from './sidebar/MapsSidebar'
 import { useCollapsibleSidebar } from './sidebar/useCollapsibleSidebar'
 import { MAPS_SIDEBAR_PANE } from './sidebar/toggleMapsSidebar'
 import { useMapModel, type MapModel } from './useMapModel'
+import { EvalView } from '@/features/evals/EvalView'
 import './MapsView.css'
 
 interface MapsViewProps {
   mapId?: ID
   path?: string
   allMaps?: boolean
+  /** An eval of the maps to show instead of a map (features/evals). */
+  evalId?: ID
 }
 
 /**
  * The mind maps area: one sidebar (the only one in the window) that lists every map or the open map's Graph and
  * notes, then the open note and its graph. There's no page of maps: Maps opens the map you were on, or the first.
  */
-export function MapsView({ mapId, path, allMaps = false }: MapsViewProps) {
+export function MapsView({ mapId, path, allMaps = false, evalId }: MapsViewProps) {
   const project = useActiveProject()
   // A map that's gone (deleted, or a view from before) falls back to the first, like opening Maps does.
   const named = project.maps.find((m) => m.id === mapId)
@@ -38,10 +41,16 @@ export function MapsView({ mapId, path, allMaps = false }: MapsViewProps) {
   const [deleting, setDeleting] = useState<MindMap>()
 
   const actions = { onNewMap: () => setDialog('new'), onAddSkills: () => setDialog('skills'), onDelete: setDeleting }
+  // An eval sits beside the maps: the sidebar lists them all, with the eval picked.
+  const evaluation = evalId ? project.evals?.find((e) => e.id === evalId) : undefined
 
   return (
     <>
-      {map ? (
+      {evaluation ? (
+        <MapsLayout sidebar={() => <MapsSidebar allMaps evalId={evaluation.id} {...actions} />}>
+          <EvalView key={evaluation.id} projectId={project.id} evaluation={evaluation} />
+        </MapsLayout>
+      ) : map ? (
         <OpenMap map={map} path={named ? path : undefined} allMaps={allMaps} actions={actions} />
       ) : (
         <MapsLayout sidebar={() => <MapsSidebar allMaps {...actions} />}>
@@ -91,6 +100,8 @@ function MapsLayout({ mapId, path, sidebar: renderSidebar, children }: MapsLayou
           collapsedSize={0}
           groupResizeBehavior="preserve-pixel-size"
           onResize={sidebar.onResize}
+          // Out of view (closed, collapsed for a narrow window, or waiting at the edge): out of reach of Tab and VoiceOver too.
+          inert={!sidebar.open || undefined}
           className="maps-view__sidebar"
         >
           {renderSidebar()}

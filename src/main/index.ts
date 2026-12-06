@@ -4,6 +4,7 @@ import { app, autoUpdater as nativeUpdater, BrowserWindow, dialog, shell } from 
 import { createAgentService } from './agent'
 import { configureClaudeRuntime } from './agent/claude-runtime'
 import { createDelegateService } from './delegate'
+import { createEvalService } from './evals'
 import { filesHandlers } from './files'
 import { registerAttachmentScheme, serveAttachments } from './files/protocol'
 import { gitHandlers } from './git'
@@ -11,7 +12,7 @@ import { sessionsHandlers } from './sessions'
 import { createReviewService } from './git/review-watch'
 import { createPullRequestService } from './git/pull-requests'
 import { broadcast, handleArea } from './ipc'
-import { AGENT_EVENT_CHANNEL, DELEGATE_EVENT_CHANNEL, DISK_LOW_CHANNEL, FIX_PROGRESS_CHANNEL, INSTALL_EVENT_CHANNEL, LIMITS_EVENT_CHANNEL, PR_EVENT_CHANNEL, REVIEW_EVENT_CHANNEL, UPDATE_EVENT_CHANNEL, VOICE_EVENT_CHANNEL } from './ipc-contract'
+import { AGENT_EVENT_CHANNEL, DELEGATE_EVENT_CHANNEL, DISK_LOW_CHANNEL, EVAL_EVENT_CHANNEL, FIX_PROGRESS_CHANNEL, INSTALL_EVENT_CHANNEL, LIMITS_EVENT_CHANNEL, PR_EVENT_CHANNEL, REVIEW_EVENT_CHANNEL, UPDATE_EVENT_CHANNEL, VOICE_EVENT_CHANNEL } from './ipc-contract'
 import { mapsHandlers } from './maps'
 import { createProcessService } from './process'
 import { linksHandlers } from './links'
@@ -74,6 +75,8 @@ const agent = createAgentService(
 )
 const disk = createDiskService({ workspace: () => workspace.snapshot(), running: () => agent.running, emit: (report) => broadcast(DISK_LOW_CHANNEL, report) })
 const delegate = createDelegateService(workspace, (event) => broadcast(DELEGATE_EVENT_CHANNEL, event), limits.observeClaudeLine)
+// Evals run on the active account like the Delegate; they are never resumed, so quitting stops them (shared/evals.ts).
+const evals = createEvalService(workspace, (event) => broadcast(EVAL_EVENT_CHANNEL, event))
 const voice = createVoiceService((event) => broadcast(VOICE_EVENT_CHANNEL, event))
 const processColumns = createProcessService(() => workspace.settings())
 const review = createReviewService((event) => broadcast(REVIEW_EVENT_CHANNEL, event))
@@ -81,13 +84,13 @@ const pullRequests = createPullRequestService((event) => broadcast(PR_EVENT_CHAN
 // Restart to update waits for these: task agents mid-run, and a Delegate turn in progress.
 const updates = createUpdateService(
   (status) => broadcast(UPDATE_EVENT_CHANNEL, status),
-  () => agent.running.length + (delegate.busy ? 1 : 0),
+  () => agent.running.length + (delegate.busy ? 1 : 0) + (evals.busy ? 1 : 0),
 )
 const install = createInstallService((status) => broadcast(INSTALL_EVENT_CHANNEL, status))
 const fixes = createFixesService(() => workspace.settings(), (progress) => broadcast(FIX_PROGRESS_CHANNEL, progress))
 const licence = createLicenceService()
 const native = createNativeService({ checkForUpdates: updates.check, installUpdate: (now) => updates.handlers.installUpdate(now), openDemo: openDemoWindow, resetDemo: resetDemoWindow })
-const stopKeepingAwake = keepAwakeWhile(() => agent.busy || delegate.busy)
+const stopKeepingAwake = keepAwakeWhile(() => agent.busy || delegate.busy || evals.busy)
 
 // No window ever embeds a <webview>: refuse one outright, whatever asked for it.
 app.on('web-contents-created', (_event, contents) => {
@@ -100,6 +103,7 @@ app.whenReady().then(async () => {
   handleArea('maps', { ...mapsHandlers, processColumns: processColumns.suggest })
   handleArea('agent', agent.handlers)
   handleArea('delegate', delegate.handlers)
+  handleArea('evals', evals.handlers)
   handleArea('git', gitHandlers)
   handleArea('sessions', sessionsHandlers)
   handleArea('review', review.handlers)
@@ -178,6 +182,7 @@ app.on('before-quit', (event) => {
   install.shutdown()
   limits.shutdown()
   disk.shutdown()
+  void evals.shutdown()
   if (!agent.busy && !delegate.busy) return
   event.preventDefault()
   void Promise.all([agent.shutdown(), delegate.shutdown()]).finally(() => app.quit())

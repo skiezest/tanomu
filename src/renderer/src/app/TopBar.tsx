@@ -1,6 +1,7 @@
 import { IconButton, Segmented, Tooltip, usePanes } from '@/ds'
 import { Kanban, Network, PanelLeft, PanelRight, Search } from '@/ds/icons'
 import { useScop } from '@/state/store'
+import { parkedEnd, useStrip } from '@/state/strip'
 import { useGuideSteps } from '@/features/guide'
 import { GRAPH_PANE, MAPS_SIDEBAR_PANE, toggleGraph, toggleMapsSidebar, useGraphShowing } from '@/features/maps'
 import { HistoryButtons } from './HistoryButtons'
@@ -29,7 +30,8 @@ export function TopBar() {
   useScop((s) => s.settings.keybindings) // the tooltips show the bindings in effect
   const maps = view.kind === 'maps'
   // Any project with a map has one open on Maps (MapsView), and so a graph beside it.
-  const mapOpen = useScop((s) => maps && (s.projects.find((p) => p.id === s.activeProjectId)?.maps.length ?? 0) > 0)
+  // An eval open on Maps has no graph.
+  const mapOpen = useScop((s) => maps && !view.evalId && (s.projects.find((p) => p.id === s.activeProjectId)?.maps.length ?? 0) > 0)
 
   return (
     <header className="topbar drag">
@@ -70,7 +72,9 @@ export function TopBar() {
 function SidebarToggle() {
   const chosen = useScop((s) => s.sidebarOpen)
   // Narrow maps keep it behind this button: then it says whether the sidebar is open over the map.
-  const open = usePanes((s) => (s.narrow[MAPS_SIDEBAR_PANE] ? s.peek === MAPS_SIDEBAR_PANE : chosen))
+  const narrowOpen = usePanes((s) => (s.narrow[MAPS_SIDEBAR_PANE] ? s.peek === MAPS_SIDEBAR_PANE : chosen))
+  // Waiting at the left edge while the Delegate has the room (state/strip.ts) counts as out of view.
+  const open = !useStrip((s) => parkedEnd(s) === 'sidebar') && narrowOpen
   const label = open ? 'Hide sidebar' : 'Show sidebar'
   return (
     <Tooltip label={label} shortcut={shortcut('sidebar.toggle')}>

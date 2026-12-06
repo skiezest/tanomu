@@ -9,6 +9,8 @@ import { delegateFallbackModel } from '@shared/lean-runs'
 import { isPanel } from '@/state/owner'
 import { useScop } from '@/state/store'
 import { replyKeys } from './keys'
+import { ViewChip } from './ViewChip'
+import type { ViewContext } from './context'
 import type { Draft } from './useDraft'
 import './DelegateComposer.css'
 
@@ -22,13 +24,15 @@ interface DelegateComposerProps {
   inputRef: RefObject<HTMLTextAreaElement | null>
   /** What the empty box says; the Delegate's usual line unless given. */
   placeholder?: string
+  /** What you have open, which goes with the message unless its chip leaves it out. */
+  context?: ViewContext
 }
 
 /**
  * Message box at the foot of the Delegate. ↵ sends, ⇧↵ adds a line, ⌘⇧D dictates. While the Delegate works, ↵ queues
  * the message for when its turn ends, ⌘⇧↵ sends it now (interrupting), and with the box empty the button stops it.
  */
-export function DelegateComposer({ draft, busy, onSend, onSendNow, onStop, inputRef, placeholder = 'Tell the Delegate what needs doing…' }: DelegateComposerProps) {
+export function DelegateComposer({ draft, busy, onSend, onSendNow, onStop, inputRef, context, placeholder = 'Tell the Delegate what needs doing…' }: DelegateComposerProps) {
   const dictation = useDictation(inputRef, draft.text, draft.setText)
   const [sent, setSent] = useState(0)
   const send = () => {
@@ -55,6 +59,7 @@ export function DelegateComposer({ draft, busy, onSend, onSendNow, onStop, input
   return (
     <div className="delegate-composer">
       <div className="delegate-composer__box">
+        {context && <ViewChip context={context} />}
         <TextArea
           ref={inputRef}
           bare

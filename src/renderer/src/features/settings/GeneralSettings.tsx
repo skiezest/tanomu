@@ -4,7 +4,7 @@ import { Segmented, Select, type MenuItem } from '@/ds'
 import { useScop } from '@/state/store'
 import { CommandKeys } from './CommandKeys'
 import { Group, Page, Row } from './SettingsView'
-import { BOARD_ENABLED } from '@shared/product'
+import { BOARD_ENABLED, DELEGATE_ENABLED } from '@shared/product'
 
 const delegateUpdateModes: MenuItem<DelegateUpdateMode>[] = [
   { value: 'mine', label: 'Tasks it follows', description: 'The ones it filed, acted on or follows' },
@@ -34,8 +34,8 @@ export function GeneralSettings() {
         </Row>
       </Group>
 
-      {/* The Delegate routes tasks, so its settings wait for the board (shared/product). */}
-      {BOARD_ENABLED && (
+      {/* The Delegate has its own switch (shared/product); what it says about tasks only matters with the board. */}
+      {(BOARD_ENABLED || DELEGATE_ENABLED) && (
         <Group title="Delegate">
           <Row
             label="Placement"
@@ -56,9 +56,11 @@ export function GeneralSettings() {
               ]}
             />
           </Row>
-          <Row label="Updates" hint="Which tasks it tells you about without being asked. A dot when it’s closed, a notification when Tanomu is in the background.">
-            <Select label="Delegate updates" value={settings.delegateUpdates ?? 'mine'} options={delegateUpdateModes} onChange={(delegateUpdates) => update({ delegateUpdates })} />
-          </Row>
+          {BOARD_ENABLED && (
+            <Row label="Updates" hint="Which tasks it tells you about without being asked. A dot when it’s closed, a notification when Tanomu is in the background.">
+              <Select label="Delegate updates" value={settings.delegateUpdates ?? 'mine'} options={delegateUpdateModes} onChange={(delegateUpdates) => update({ delegateUpdates })} />
+            </Row>
+          )}
         </Group>
       )}
     </Page>

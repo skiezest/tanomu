@@ -1,5 +1,6 @@
 import type { MapFile, Project, Settings, Status, Task, Workspace } from '@shared/types'
 import type { ReviewBrief } from '@shared/review-brief'
+import { fileKey, type Eval } from '@shared/evals'
 import { newId, now } from './ids'
 
 export const defaultSettings: Settings = {
@@ -150,7 +151,38 @@ export function sampleProject(): Pick<Workspace, 'projects' | 'tasks' | 'mapFile
   })
   const inReview = tasks.find((t) => t.statusId === status('review'))
   if (inReview) inReview.review = { comments: [], counter: 0, brief: sampleBrief() }
+  project.evals = [sampleEval(map.id)]
   return { projects: [project], tasks, mapFiles: { [map.id]: seedMapFiles() } }
+}
+
+/**
+ * The sample eval: does the playbook's release checklist make release notes better? A leaves that one note out, B has
+ * the whole map; one test leans on the checklist and one doesn't. The browser preview answers both (bridge/demoEvals.ts).
+ */
+function sampleEval(mapId: string): Eval {
+  return {
+    id: newId(),
+    name: 'Release notes',
+    setups: [
+      { name: 'Without the checklist', maps: [mapId], without: [fileKey(mapId, 'release-checklist.md')] },
+      { name: 'With the checklist', maps: [mapId], without: [] },
+    ],
+    tests: [
+      {
+        id: newId(),
+        prompt: 'Write the release notes for Focus 2.4: the daily focus widget, the fix for the crash when Settings opens offline, and the new onboarding.',
+        criteria: ['Opens with a one-line summary of the release', 'Gives each change its own bullet', 'Says CI and the snapshot tests passed', 'Names the TestFlight build'],
+      },
+      {
+        id: newId(),
+        prompt: 'How should I check a SwiftUI view change before I merge it?',
+        criteria: ['Asks for a preview of every state', 'Gives the command that runs the snapshot tests', 'Says to attach the simulator screenshot to the task'],
+      },
+    ],
+    repeats: 1,
+    runs: [],
+    createdAt: now(),
+  }
 }
 
 /** The review brief the sample task's agent "wrote", so the preview shows one (the diff is bridge/demoReview.ts). */

@@ -7,7 +7,7 @@ import './Tooltip.css'
 interface TooltipProps {
   label: string
   shortcut?: string
-  side?: 'top' | 'bottom' | 'right'
+  side?: 'top' | 'bottom' | 'right' | 'left'
   /** Stays hidden, e.g. while the popover its button opened is showing the same thing. */
   disabled?: boolean
   children: ReactElement<{ onPointerEnter?: (e: React.PointerEvent) => void; onPointerLeave?: (e: React.PointerEvent) => void; ref?: unknown }>
@@ -68,7 +68,8 @@ function keepInWindow(el: HTMLDivElement | null) {
   if (shift) el.style.marginLeft = `${shift}px`
 }
 
-function position(rect: DOMRect, side: 'top' | 'bottom' | 'right'): React.CSSProperties {
+function position(rect: DOMRect, side: 'top' | 'bottom' | 'right' | 'left'): React.CSSProperties {
+  if (side === 'left') return { left: rect.left - 6, top: rect.top + rect.height / 2, translate: '-100% -50%' }
   if (side === 'right') return { left: rect.right + 6, top: rect.top + rect.height / 2, translate: '0 -50%' }
   if (side === 'top') return { left: rect.left + rect.width / 2, top: rect.top - 6, translate: '-50% -100%' }
   return { left: rect.left + rect.width / 2, top: rect.bottom + 6, translate: '-50% 0' }

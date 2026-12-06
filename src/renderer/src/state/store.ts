@@ -27,8 +27,11 @@ export type View =
   | { kind: 'task'; taskId: ID }
   /** The full-window code review of a task's changes; Esc returns to where it was opened. */
   | { kind: 'review'; taskId: ID; from?: 'board' | 'task'; /** A diff material to show instead of the task's own diff. */ material?: ID }
-  /** A map and its open note. `allMaps`: the sidebar lists every map instead of this one's notes (Back returns to them). */
-  | { kind: 'maps'; mapId?: ID; path?: string; allMaps?: boolean }
+  /**
+   * A map and its open note. `allMaps`: the sidebar lists every map instead of this one's notes (Back returns to them).
+   * `evalId`: an eval of the project's maps is open instead (features/evals), with every map in the sidebar.
+   */
+  | { kind: 'maps'; mapId?: ID; path?: string; allMaps?: boolean; evalId?: ID }
   /** Every agent that is working or waiting on the user, across the project. */
   | { kind: 'agents'; filter?: 'input' | 'working' }
   /** The getting-started guide for a new user. */

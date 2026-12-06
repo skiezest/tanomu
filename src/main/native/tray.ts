@@ -1,5 +1,6 @@
 import { Menu, Tray } from 'electron'
 import { badgeLabel } from '@shared/native'
+import { hasCommand } from '@shared/product'
 import { sendCommand, showMainWindow } from '../window'
 import type { DelegatePanel } from './delegate-panel'
 import { trayIcon } from './tray-icon'
@@ -15,7 +16,8 @@ export function createTray(panel: DelegatePanel) {
 
   const menu = Menu.buildFromTemplate([
     { label: 'Open Tanomu', click: () => void showMainWindow() },
-    { label: 'New Task', click: () => void sendCommand({ id: 'task.create' }) },
+    // Only with the board (shared/product); the Delegate itself is the click.
+    ...(hasCommand('task.create') ? [{ label: 'New Task', click: () => void sendCommand({ id: 'task.create' }) }] : []),
     { label: 'Settings…', click: () => void sendCommand({ id: 'go.settings' }) },
     { type: 'separator' },
     { role: 'quit' },

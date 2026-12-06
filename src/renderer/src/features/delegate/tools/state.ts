@@ -3,7 +3,8 @@ import { blockersOf, dependentsOf, keyOf, listKeys, openBlockers, type LinkBoard
 import { DEFAULT_EFFORT } from '@shared/effort'
 import { delegateFallbackModel } from '@shared/lean-runs'
 import type { Project, Task } from '@shared/types'
-import { bridge } from '@/bridge'
+import { BOARD_ENABLED } from '@shared/product'
+import { readMapFiles } from '@/features/maps'
 import { priorityLabels } from '@/ds'
 import { boardOrder, kindMeta, statusById } from '@/features/board/taskMeta'
 import { linkBoardOf, taskKey, useScop } from '@/state/store'
@@ -83,8 +84,9 @@ export async function getState(args: Args, ctx: ToolContext): Promise<DelegateTo
       const lines = await Promise.all(
         scope.flatMap((p) =>
           p.maps.map(async (map) => {
-            const files = map.rootPath ? await bridge.maps.list(map.rootPath).catch(() => []) : (state.mapFiles[map.id] ?? [])
-            const linked = state.tasks.filter((t) => t.mapIds.includes(map.id)).map((t) => taskKey(p, t))
+            // The map's own files: a skills map's skills, not every markdown file in its codebase.
+            const files = await readMapFiles(map).catch(() => [])
+            const linked = BOARD_ENABLED ? state.tasks.filter((t) => t.mapIds.includes(map.id)).map((t) => taskKey(p, t)) : []
             return `- ${p.key} · ${map.name} (${map.kind}${map.rootPath ? `, ${map.rootPath}` : ''}): ${files.map((f) => f.path).join(', ') || 'no notes'}${linked.length ? ` · linked to ${linked.join(', ')}` : ''}`
           }),
         ),

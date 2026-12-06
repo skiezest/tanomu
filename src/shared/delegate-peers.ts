@@ -91,6 +91,9 @@ export function peerToolRefusal(call: DelegateToolCall, asker: Asker = 'delegate
   const answering = asker === 'task' ? 'Answering a task\'s agent' : 'Answering another Delegate'
   switch (call.tool) {
     case 'get_state':
+    case 'read_note':
+    case 'search_notes':
+    case 'check_map':
     case 'create_task':
     case 'update_task':
     case 'follow_tasks':
@@ -104,6 +107,7 @@ export function peerToolRefusal(call: DelegateToolCall, asker: Asker = 'delegate
         : 'You are answering another Delegate: put everything in your reply. Delegates never message each other back from an answer.'
     case 'ask_user':
     case 'show_snippet':
+    case 'propose_branch':
       return 'The user is not part of this exchange. Say in your reply what you would need from them.'
     default:
       return `Only the user can ask for that. ${answering}, you can read the board and file, update, start${asker === 'task' ? '' : ' or stop'} tasks; say in your reply what the user should ask you directly.`

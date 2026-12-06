@@ -3,31 +3,49 @@ import { motion } from 'motion/react'
 import { Check, CircleDashed, Undo2, X } from '@/ds/icons'
 import type { DelegateChange, ID } from '@shared/types'
 import { Button, Kbd, cx, ease } from '@/ds'
+import { useScop } from '@/state/store'
 import { canConfirm, canUndo, cancelChange, confirmChange, undoChange } from './changes'
 import './ChangeRows.css'
 
 /**
  * What the Delegate changed, one quiet row each: a check and what changed, with
- * Undo while it can still be undone. A destructive change waits as a confirm
- * row; ↵ applies it, Esc drops it.
+ * Undo while it can still be undone. A row for a note opens it. A destructive
+ * change waits as a confirm row; ↵ applies it, Esc drops it. A reply that
+ * changed several things can take them all back at once with Undo all.
  */
 export function ChangeRows({ messageId, changes, autoFocus }: { messageId: ID; changes: DelegateChange[]; autoFocus: boolean }) {
+  const undoable = changes.filter((change) => change.state === 'applied' && canUndo(change.id))
   return (
-    <ul className="delegate-changes" aria-label="Changes">
-      {changes.map((change) =>
-        change.state === 'pending' && canConfirm(change.id) ? (
-          <ConfirmRow key={change.id} messageId={messageId} change={change} autoFocus={autoFocus} />
-        ) : (
-          <ChangeRow key={change.id} messageId={messageId} change={change} />
-        ),
+    <div className="delegate-changes-block">
+      <ul className="delegate-changes" aria-label="Changes">
+        {changes.map((change) =>
+          change.state === 'pending' && canConfirm(change.id) ? (
+            <ConfirmRow key={change.id} messageId={messageId} change={change} autoFocus={autoFocus} />
+          ) : (
+            <ChangeRow key={change.id} messageId={messageId} change={change} />
+          ),
+        )}
+      </ul>
+      {undoable.length > 1 && (
+        <button
+          type="button"
+          className="delegate-changes__undo-all"
+          // Newest first, so each change goes back over the text it was made on.
+          onClick={() => undoable.toReversed().forEach((change) => undoChange(messageId, change.id))}
+        >
+          <Undo2 size={12} />
+          Undo all {undoable.length}
+        </button>
       )}
-    </ul>
+    </div>
   )
 }
 
 function ChangeRow({ messageId, change }: { messageId: ID; change: DelegateChange }) {
   const undoable = change.state === 'applied' && canUndo(change.id)
   const muted = change.state !== 'applied'
+  const { open } = change
+  const opens = !!open && change.state === 'applied'
   return (
     <motion.li
       className={cx('delegate-change', muted && 'delegate-change--muted')}
@@ -36,9 +54,20 @@ function ChangeRow({ messageId, change }: { messageId: ID; change: DelegateChang
       transition={{ duration: 0.2, ease: ease.out }}
     >
       <span className="delegate-change__icon">{icons[change.state]}</span>
-      <span className="delegate-change__summary" title={change.summary}>
-        {change.summary}
-      </span>
+      {opens ? (
+        <button
+          type="button"
+          className="delegate-change__summary delegate-change__open"
+          title={`Open ${open.path}`}
+          onClick={() => useScop.getState().navigate({ kind: 'maps', mapId: open.mapId, path: open.path })}
+        >
+          {change.summary}
+        </button>
+      ) : (
+        <span className="delegate-change__summary" title={change.summary}>
+          {change.summary}
+        </span>
+      )}
       {undoable ? (
         <button type="button" className="delegate-change__undo" onClick={() => undoChange(messageId, change.id)}>
           <Undo2 size={12} />

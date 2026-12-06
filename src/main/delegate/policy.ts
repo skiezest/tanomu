@@ -1,3 +1,4 @@
+import type { DelegateScope } from '@shared/product'
 import type { ClaudePermissionMode } from '../agent/claude-cli'
 
 /**
@@ -11,6 +12,8 @@ import type { ClaudePermissionMode } from '../agent/claude-cli'
  *   is limited to read-only git and search commands. Subagents and workflows are
  *   off (work that big is a ticket).
  * - Without one: read-only. No edits, no shell.
+ * - Without the board (shared/product): it reads the folder and its history, and
+ *   changes notes and skills only through its map tools, never with Edit or Write.
  *
  * The user's own permission mode for task agents never applies here, so turning
  * on bypassPermissions for tickets doesn't loosen the Delegate. Pure.
@@ -37,13 +40,15 @@ export const READ_ONLY_COMMANDS = ['git status', 'git log', 'git diff', 'git sho
 const ALWAYS_OFF = ['Task', 'Agent', 'Workflow', 'NotebookEdit', 'ListAgents', 'SendMessage', 'ReportFindings']
 const EDIT_TOOLS = ['Edit', 'MultiEdit', 'Write']
 
-export function delegateRunPolicy(projectFolder: string | undefined, { peer = false }: { peer?: boolean } = {}): DelegateRunPolicy {
+export function delegateRunPolicy(projectFolder: string | undefined, { peer = false, scope = 'board' }: { peer?: boolean; scope?: DelegateScope } = {}): DelegateRunPolicy {
   if (!projectFolder) {
     return { permissionMode: 'manual', disallowedTools: [...ALWAYS_OFF, ...EDIT_TOOLS, 'Bash'], allowedTools: [] }
   }
   const readOnly = READ_ONLY_COMMANDS.map((command) => `Bash(${command}:*)`)
   // A turn answering another project's Delegate reads the code and its history but never edits (src/shared/delegate-peers.ts).
-  if (peer) return { permissionMode: 'manual', disallowedTools: [...ALWAYS_OFF, ...EDIT_TOOLS], allowedTools: readOnly }
+  // Without the board, the Delegate reads code to check skills against it, and writes notes and skills only through its
+  // map tools, so each change shows under its reply with Undo.
+  if (peer || scope === 'maps') return { permissionMode: 'manual', disallowedTools: [...ALWAYS_OFF, ...EDIT_TOOLS], allowedTools: readOnly }
   return {
     permissionMode: 'acceptEdits',
     disallowedTools: ALWAYS_OFF,

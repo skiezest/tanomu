@@ -20,6 +20,7 @@ import { demoSessions } from './demoSessions'
 import { createWebStage } from './webStage'
 import { createWebVoice } from './webVoice'
 import { createWebLimits } from './demoLimits'
+import { createWebEvals } from './demoEvals'
 import { createWebDisk } from './demoDisk'
 import { pickImageInBrowser } from './pickImage'
 import { DEMO_STORAGE_KEY, demoGlass, isDemo } from '@/features/demo/mode'
@@ -188,6 +189,7 @@ export function createWebBridge(): ScopBridge {
     },
 
     delegate,
+    evals: createWebEvals(),
 
     sessions: {
       list: async () => demoSessions(),

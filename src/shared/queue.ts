@@ -15,6 +15,8 @@ export interface QueuedMessage {
   createdAt: ISODate
   /** The Delegate queued it on your word. */
   via?: 'delegate'
+  /** You took what you're looking at out of this message (the chip in the Delegate's message box): the Delegate isn't told. */
+  withoutView?: true
 }
 
 /**

@@ -30,3 +30,22 @@ npm run stills icons      # out/icons/stills
 npm run master icons      # out/icons/master.mp4
 npm run x icons           # out/icons/x.mp4, the file to post
 ```
+
+## The landing demo, cut for X
+
+`demo/` makes a square loop (1080x1080, 60 fps) from the landing page's demo (`site/demo`), the way Screen Studio
+would, with no text: the demo plays at its quick pace (shorter holds), the camera follows the beats in springs, and
+at the end the window shrinks into the app icon and opens back out of it onto the first frame. It records the real
+page, so after changing `site/demo`, run `npm run site:build` in the repo root first. It needs Google Chrome, Python 3 with Pillow, and ffmpeg; nothing here
+uses Remotion.
+
+```sh
+node video/demo/record.mjs out/demo-rec 2700 1.3   # frames on the demo's virtual clock at 1.3x, and log.json (about 3 min)
+node video/demo/cards.mjs out/demo-cards           # the backdrop and the icon (cards.html)
+python3 video/demo/compose.py out/demo-rec out/demo-cards out/demo-x.mp4
+python3 video/demo/compose.py out/demo-rec out/demo-cards out/stills 3.5,12.8   # those moments as PNGs
+```
+
+Shots are timed from the demo's beats (`a.mark` in `site/demo/Demo.tsx`), so they follow when the demo's
+timing changes; the shots themselves are in `compose.py`. Record at least two runs and a bit: the cut uses the second,
+which starts in the state the first ended in, so the loop is seamless.

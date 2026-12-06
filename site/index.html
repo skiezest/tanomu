@@ -12,8 +12,8 @@
     <link rel="apple-touch-icon" href="apple-touch-icon.png" />
     <link rel="preload" href="fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="styles.css?v=13" />
-    <link rel="stylesheet" href="demo.css?v=3" />
-    <script src="config.js?v=12"></script>
+    <link rel="stylesheet" href="demo.css?v=5" />
+    <script src="config.js?v=13"></script>
     <script>
       if (new URLSearchParams(location.search).has('still')) document.documentElement.classList.add('still')
     </script>
@@ -62,9 +62,11 @@
           </div>
         </section>
 
-        <!-- The app's maps, playing on their own (the stageshow kit): a [[link]] adds a note to the tree, then the
-             same notes as a graph you can pull. Built from site/demo by `npm run site:build` into demo.js and demo.css. -->
-        <section class="stage rise" style="--i: 4" role="img" aria-label="Tanomu at work: writing a link adds a note to the tree; the same notes as a graph, hovered and pulled; a note opened from its node.">
+        <!-- The app's maps with the Delegate in its floating window, playing on their own (the stageshow kit): opened
+             from its pill and asked what's missing, it proposes a branch of notes, writes and links them onto the
+             graph, and undoes them again.
+             Built from site/demo by `npm run site:build` into demo.js and demo.css. -->
+        <section class="stage rise" style="--i: 4" role="img" aria-label="Tanomu at work: opened from the corner and asked what's missing from a skills map, its agent proposes three new notes, writes them and links them from the index, and they join the graph; each change can be undone.">
           <div id="demo" aria-hidden="true"></div>
         </section>
       </main>
@@ -111,6 +113,6 @@
 
     <script src="liquid.js?v=10"></script>
     <script src="site.js?v=12"></script>
-    <script src="demo.js?v=3"></script>
+    <script src="demo.js?v=5"></script>
   </body>
 </html>

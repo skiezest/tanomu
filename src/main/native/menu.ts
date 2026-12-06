@@ -90,6 +90,10 @@ export function buildMenu(actions: MenuActions, state: NativeState | undefined):
     submenu: [
       always('task.create', 'New Task'),
       always('project.new', 'New Project…'),
+      always('eval.new', 'New Eval'),
+      separator,
+      command('eval.run', 'Run Eval'),
+      command('eval.stop', 'Stop Eval'),
       separator,
       always('project.openFolder', 'Open Folder…'),
       ...(mac ? [{ role: 'recentDocuments', label: 'Open Recent', submenu: [{ role: 'clearRecentDocuments', label: 'Clear Menu' }] } satisfies MenuItemConstructorOptions] : []),

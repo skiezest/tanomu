@@ -8,3 +8,19 @@
 .app__group { flex: 1; min-width: 0; min-height: 0; }
 .app__panel { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
 .app__main { position: relative; }
+
+/* While the maps' two ends take turns (state/strip.ts), the one waiting at an edge keeps a lane there for its lip
+   (StripLip), and both ends slide together: the Delegate's panel narrows to nothing while its island keeps its width. */
+.app__body { position: relative; transition: padding var(--duration-normal) var(--ease-out); }
+.app__body[data-parked='sidebar'] { padding-left: var(--strip-lane); }
+.app__body[data-parked='delegate'] { padding-right: var(--strip-lane); }
+.app__body[data-sliding] .app__group > [data-panel] { transition: flex-grow var(--duration-normal) var(--ease-out); }
+.app__group > .ds-splitter { transition: width var(--duration-normal) var(--ease-out); }
+.app__body[data-parked='delegate'] .app__group > .ds-splitter { width: 0; }
+.app__dock { overflow: hidden !important; }
+.app__body[data-sliding] .delegate-dock { min-width: var(--dock-slide-width); }
+@media (prefers-reduced-motion: reduce) {
+  .app__body,
+  .app__group > .ds-splitter,
+  .app__body[data-sliding] .app__group > [data-panel] { transition: none; }
+}

@@ -1,18 +1,20 @@
-import { memo } from 'react'
+import { memo, useId, useState } from 'react'
+import { ChevronRight } from '@/ds/icons'
 import type { DelegateMessage } from '@shared/types'
-import { Avatar, cx } from '@/ds'
+import { Morph, cx } from '@/ds'
 import { ChoiceList } from '@/features/board/ChoiceList'
-import { AgentActivity } from '@/features/board/AgentPulse'
 import { AttachmentStrip } from '@/features/board/Attachments'
 import { Markdown } from '@/features/board/Markdown'
 import { fullDate, timeAgo, useNow } from '@/features/board/time'
 import { ChangeRows } from './ChangeRows'
+import { DelegateMark } from './DelegateMark'
 import { sendToDelegate } from './delegate'
 import { FixButton } from '@/features/fixes'
 import { conversationOf, useScop } from '@/state/store'
 import { PeerExchanges, PeerMessage, TaskAsk } from './PeerExchange'
 import { QuestionBlock } from './QuestionBlock'
 import { TicketRow } from './TicketRow'
+import { workSummary } from './work'
 import { SnippetView, answerSnippet } from '@/features/snippets'
 import './DelegateMessageView.css'
 
@@ -38,6 +40,7 @@ export const DelegateMessageView = memo(function DelegateMessageView({ message, 
   return (
     <article className="delegate-message delegate-message--delegate">
       <DelegateByline at={message.createdAt} />
+      {message.work && <WorkLine work={message.work} />}
       {message.text && <Markdown text={message.text} className="delegate-message__body" />}
       {message.fix && <FixButton fix={message.fix} since={message.createdAt} retry={{ label: 'Ask again', run: () => askAgain(message) }} className="delegate-message__fix" />}
       {message.exchanges?.length ? <PeerExchanges exchanges={message.exchanges} /> : null}
@@ -83,14 +86,45 @@ function DelegateSnippet({ message }: { message: DelegateMessage & { snippet: No
   return <SnippetView snippet={message.snippet} draftKey={message.id} onAnswer={answer} />
 }
 
-/** The Delegate at work: its live mark and the current step. */
+/** The Delegate at work: its mark, pulsing, and the current step. */
 export function DelegateWorking({ activity }: { activity?: string }) {
   return (
     <div className="delegate-message delegate-message--delegate">
       <header className="delegate-message__byline">
-        <Avatar name="Delegate" kind="agent" size={16} live />
-        <AgentActivity activity={activity} className="delegate-message__activity" />
+        <DelegateMark live />
+        <span className="delegate-message__activity" role="status">
+          <Morph>{activity || 'Working'}</Morph>
+        </span>
       </header>
+    </div>
+  )
+}
+
+/** How the turn went, folded: "Worked for 12 s · read 6 notes". It opens to the steps it took, as they showed live. */
+function WorkLine({ work }: { work: NonNullable<DelegateMessage['work']> }) {
+  const [open, setOpen] = useState(false)
+  const stepsId = useId()
+  const hasSteps = work.steps.length > 0
+  return (
+    <div className="delegate-work">
+      <button
+        type="button"
+        className="delegate-work__line"
+        aria-expanded={hasSteps ? open : undefined}
+        aria-controls={hasSteps ? stepsId : undefined}
+        disabled={!hasSteps}
+        onClick={() => setOpen((o) => !o)}
+      >
+        {workSummary(work)}
+        {hasSteps && <ChevronRight size={11} className={cx('delegate-work__chevron', open && 'delegate-work__chevron--open')} />}
+      </button>
+      {open && (
+        <ol id={stepsId} className="delegate-work__steps">
+          {work.steps.map((step, index) => (
+            <li key={index}>{step}</li>
+          ))}
+        </ol>
+      )}
     </div>
   )
 }
@@ -99,7 +133,7 @@ function DelegateByline({ at }: { at: string }) {
   const now = useNow()
   return (
     <header className="delegate-message__byline">
-      <Avatar name="Delegate" kind="agent" size={16} />
+      <DelegateMark />
       <span className="delegate-message__name">Delegate</span>
       <time className="delegate-message__time" dateTime={at} title={fullDate(at)}>
         {timeAgo(at, now)}

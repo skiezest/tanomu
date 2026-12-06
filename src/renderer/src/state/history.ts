@@ -27,7 +27,7 @@ const LIMIT = 100
 
 /** What a place can point at: enough of the workspace to tell whether it is still there. */
 export interface Workspace {
-  projects: { id: ID; maps: { id: ID }[] }[]
+  projects: { id: ID; maps: { id: ID }[]; evals?: { id: ID }[] }[]
   tasks: { id: ID }[]
 }
 
@@ -114,6 +114,7 @@ export function placeExists({ projects, tasks }: Workspace, { projectId, view }:
   const project = projects.find((p) => p.id === projectId)
   if (!project) return false
   if (view.kind === 'task' || view.kind === 'review') return tasks.some((t) => t.id === view.taskId)
+  if (view.kind === 'maps' && view.evalId) return (project.evals ?? []).some((e) => e.id === view.evalId)
   if (view.kind === 'maps' && view.mapId) return project.maps.some((m) => m.id === view.mapId)
   return true
 }

@@ -1,14 +1,17 @@
+import { useRef } from 'react'
 import { Group, Panel } from 'react-resizable-panels'
 import { Island, Splitter, Toaster } from '@/ds'
 import { Lightbox } from '@/features/board/Lightbox'
 import { AttachmentViewer } from '@/features/board/AttachmentViewer'
 import { useScop } from '@/state/store'
+import { parkedEnd, useStrip } from '@/state/strip'
 import { shownView } from '@/state/home'
-import { BOARD_ENABLED } from '@shared/product'
+import { BOARD_ENABLED, DELEGATE_ENABLED } from '@shared/product'
 import { BoardView, CreateTaskDialog, TaskView } from '@/features/board'
 import { ImportSessionsDialog } from '@/features/import/ImportSessionsDialog'
 import { MapsView, useCodebaseSkillsMaps } from '@/features/maps'
 import { useDelegatePlacement, useDelegateWatcher } from '@/features/delegate'
+import { useEvalEvents } from '@/features/evals'
 import { AgentsView } from '@/features/agents'
 import { ReviewView } from '@/features/review'
 import { GuideView, useSetupFlow } from '@/features/guide'
@@ -17,6 +20,8 @@ import { InstallPrompt, UpdatePrompt } from '@/features/shipping'
 import { useLimitNotices } from '@/features/limits'
 import { CleanupDialog, useDiskNotices } from '@/features/cleanup'
 import { TopBar } from './TopBar'
+import { StripLips } from './StripLip'
+import { useStripLayout } from './useStripLayout'
 import { DelegateDock, DelegateWindow } from './DelegateWindow'
 import { CommandPalette } from './CommandPalette'
 import { NewProjectDialog } from './NewProjectDialog'
@@ -34,7 +39,9 @@ import './App.css'
  * The window: a top bar with the project dropdown (which also holds the machine and Settings), the Board / Maps switch
  * (only Maps while the board is off, shared/product) and search (no sidebar; mind maps keep their own), then islands.
  * The main island follows the current view; the Delegate floats at the bottom right, like Linear's agent, or
- * docks as a panel on the right. Every split is resizable.
+ * docks as a panel on the right. Every split is resizable. On the maps, the sidebar and a docked Delegate take turns
+ * when the window has no room for both beside the note and the graph (state/strip.ts): the columns slide, and the
+ * one out of view waits at its edge (StripLip).
  */
 export function App() {
   useShortcuts()
@@ -42,35 +49,52 @@ export function App() {
   useTheme()
   useNative()
   useDelegateWatcher()
+  useEvalEvents()
   useSetupFlow()
   useCodebaseSkillsMaps()
   useLimitNotices(BOARD_ENABLED)
   useDiskNotices()
   const delegateOpen = useScop((s) => s.delegateOpen)
   const placement = useDelegatePlacement()
-  // The Delegate creates and routes tasks, so it is away while the board is (shared/product).
-  const docked = BOARD_ENABLED && placement === 'docked' && delegateOpen
+  // The Delegate has its own switch: with the board off it looks after the maps and skills (shared/product).
+  const delegate = BOARD_ENABLED || DELEGATE_ENABLED
+  const docked = delegate && placement === 'docked' && delegateOpen
+  const body = useRef<HTMLDivElement>(null)
+  const strip = useStripLayout(body, docked)
+  const parked = useStrip(parkedEnd)
 
   return (
     <div className="app">
       <TopBar />
-      <div className="app__body">
+      <div ref={body} className="app__body" data-parked={parked}>
         <Group orientation="horizontal" className="app__group" id="scop-layout">
           <Panel id="main" minSize={420} className="app__panel app__main">
             <MainView />
           </Panel>
           {docked && (
             <>
-              <Splitter />
-              <Panel id="delegate" defaultSize={380} minSize={320} maxSize={560} className="app__panel">
+              <Splitter disabled={strip.dock.parked} />
+              <Panel
+                id="delegate"
+                panelRef={strip.dock.panelRef}
+                defaultSize={380}
+                minSize={320}
+                maxSize={560}
+                collapsible
+                collapsedSize={0}
+                onResize={strip.dock.onResize}
+                inert={strip.dock.parked || undefined}
+                className="app__panel app__dock"
+              >
                 <DelegateDock />
               </Panel>
             </>
           )}
         </Group>
+        <StripLips />
       </div>
 
-      {BOARD_ENABLED && <DelegateWindow />}
+      {delegate && <DelegateWindow />}
       <CommandPalette />
       {BOARD_ENABLED && <CreateTaskDialog />}
       {BOARD_ENABLED && <ImportSessionsDialog />}
@@ -111,7 +135,7 @@ function MainView() {
         </Island>
       )
     case 'maps':
-      return <MapsView mapId={view.mapId} path={view.path} allMaps={view.allMaps} />
+      return <MapsView mapId={view.mapId} path={view.path} allMaps={view.allMaps} evalId={view.evalId} />
     case 'agents':
       return (
         <Island as="main">

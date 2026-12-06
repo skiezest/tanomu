@@ -18,15 +18,23 @@
   pointer-events: none;
 }
 
-/* The window: the top bar across it, then the note and the graph in islands, on liquid glass. */
+/* The window: the top bar across it, then the note and the graph in islands, on liquid glass, with the
+   Delegate's window floating at the bottom right. The maps sidebar is hidden (its button in the top bar is off). */
 .td-window {
   position: absolute;
   inset: 0;
   /* Where the traffic lights end (ds/tokens.css): x 16, three lights 14px across and 23px apart. */
   --traffic-lights-end: 76px;
   --bg-selected: #ffffff0f;
+  /* The springs the app's motion uses (ds/motion.ts), as easings: spring.panel (stiffness 380, damping 38)
+     for the Delegate's window, spring.pop (700, 30) for its pill. */
+  --spring-panel: linear(0, 0.061, 0.189, 0.334, 0.472, 0.591, 0.69, 0.769, 0.83, 0.876, 0.911, 0.936, 0.955, 0.968, 0.978, 0.985, 0.989, 0.993, 0.995, 0.997, 1);
+  --spring-pop: linear(0, 0.116, 0.363, 0.629, 0.851, 1.003, 1.086, 1.113, 1.105, 1.078, 1.048, 1.021, 1.002, 0.991, 0.987, 0.988, 0.99, 0.994, 0.997, 0.999, 1);
+  /* What the Delegate's window covers of the graph island, from its right edge: the window (384), its
+     20px from the window's edge less the window's inset, and a little air. The graph fits beside it. */
+  --dg-room: 408px;
   display: grid;
-  grid-template-columns: 180px 340px minmax(0, 1fr);
+  grid-template-columns: 240px minmax(0, 1fr);
   grid-template-rows: var(--titlebar-height) minmax(0, 1fr);
   gap: 0 8px;
   padding: 0 var(--window-inset) var(--window-inset);
@@ -129,53 +137,6 @@
 }
 .td-spacer { flex: 1; }
 
-/* ── The maps sidebar, on the window's glass (MapsSidebar.css, FileTree.css) ── */
-.td-sidebar {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  padding: 0 var(--space-3) 0 var(--space-1);
-  color: var(--fg-secondary);
-}
-/* The way back to every map, on the line of the islands' headers: ‹, the map's mark and name. */
-.td-back {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  height: var(--island-header-height);
-  padding: 0 var(--space-4) 0 var(--space-2);
-  flex: none;
-  color: var(--fg-primary);
-  font-weight: var(--weight-medium);
-  white-space: nowrap;
-}
-.td-back__chevron { color: var(--fg-quaternary); }
-.td-back__icon { margin-left: var(--space-1); color: var(--fg-tertiary); }
-/* "Notes" and its actions, quiet at its end. */
-.td-files__bar {
-  display: flex;
-  align-items: center;
-  height: var(--control-height-sm);
-  padding: 0 var(--space-1) 0 var(--space-4);
-  flex: none;
-}
-.td-files__heading { flex: 1; color: var(--fg-quaternary); font-size: var(--text-mini); font-weight: var(--weight-medium); }
-.td-files__bar .td-tool { color: var(--fg-quaternary); }
-/* Labels start where the sidebar's others do, after an item's padding, icon and gap. */
-.td-files { display: flex; flex-direction: column; padding: var(--space-1) 0 var(--space-4); }
-.td-file {
-  display: flex;
-  align-items: center;
-  height: 26px;
-  padding: 0 var(--space-2) 0 calc(var(--space-4) * 2 + 14px);
-  border-radius: var(--radius-sm);
-  color: var(--fg-secondary);
-  white-space: nowrap;
-  transition: background-color var(--duration-fast) var(--ease-out), color var(--duration-fast) var(--ease-out);
-  animation: td-note-in var(--duration-normal) var(--ease-out);
-}
-.td-file[aria-current] { background: var(--bg-selected); color: var(--fg-primary); }
-
 /* ── Islands ─────────────────────────────────────────── */
 .td-island {
   position: relative;
@@ -188,9 +149,6 @@
   box-shadow: 0 0 0 1px var(--border-subtle), var(--shadow-inset-top);
   overflow: hidden;
 }
-/* The note's island lets the [[ menu out over the graph, as the editor's tooltips float over the panes in the app. */
-.td-editor { z-index: 1; overflow: visible; }
-
 /* ── The note: tabs, the title, the note as read, its linked mentions ── */
 .td-tabs {
   display: flex;
@@ -244,9 +202,6 @@
   white-space: nowrap;
 }
 .td-wl[data-missing] { color: var(--fg-tertiary); text-decoration-style: dashed; }
-/* The line being written: an empty line to click into until it has words. */
-.td-line { min-height: 1.65em; color: var(--fg-secondary); }
-.td-raw { position: relative; color: var(--fg-primary); }
 .td-caret {
   display: inline-block;
   width: 1.5px;
@@ -259,39 +214,6 @@
 @keyframes td-blink {
   55% { opacity: 0; }
 }
-/* [[ autocompletion (wikiExtensions.ts): a menu of the map's notes under what's typed. */
-.td-complete {
-  position: absolute;
-  top: calc(100% + 4px);
-  left: -4px;
-  z-index: 10;
-  display: flex;
-  flex-direction: column;
-  min-width: 220px;
-  padding: var(--menu-padding);
-  border-radius: var(--radius-menu);
-  background: var(--bg-overlay);
-  -webkit-backdrop-filter: var(--blur-overlay);
-  backdrop-filter: var(--blur-overlay);
-  box-shadow: var(--shadow-lg), var(--shadow-inset-top);
-  font-size: var(--text-small);
-  line-height: 28px;
-  transform-origin: 12px 0;
-  animation: td-menu-in var(--duration-fast) var(--ease-out);
-}
-@keyframes td-menu-in {
-  from { opacity: 0; transform: scale(0.97) translateY(-2px); }
-}
-.td-complete__item {
-  height: 28px;
-  padding: 0 var(--space-4);
-  border-radius: var(--radius-sm);
-  color: var(--fg-secondary);
-  white-space: nowrap;
-}
-.td-complete__item[aria-selected='true'] { background: var(--bg-active); color: var(--fg-primary); }
-.td-complete__item b { color: var(--fg-primary); font-weight: var(--weight-semibold); }
-
 .td-mentions { flex: none; margin: 0 28px; padding: 12px 0 16px; border-top: 1px solid var(--border-subtle); }
 .td-mentions h3 {
   display: flex;
@@ -303,23 +225,6 @@
   font-weight: var(--weight-medium);
 }
 .td-mentions h3 span { color: var(--fg-quaternary); font-variant-numeric: tabular-nums; }
-.td-mention {
-  display: flex;
-  align-items: baseline;
-  gap: var(--space-4);
-  margin: 0 calc(-1 * var(--space-4));
-  padding: 4px var(--space-4);
-  border-radius: var(--radius-sm);
-  color: var(--fg-tertiary);
-  font-size: var(--text-mini);
-  white-space: nowrap;
-  overflow: hidden;
-  transition: background-color var(--duration-fast) var(--ease-out);
-  animation: td-note-in var(--duration-normal) var(--ease-out);
-}
-.td-mention[data-hover] { background: var(--bg-hover); }
-.td-mention b { color: var(--fg-secondary); font-weight: var(--weight-medium); }
-.td-mention span { overflow: hidden; text-overflow: ellipsis; }
 .td-mentions__empty { margin: 0; color: var(--fg-quaternary); font-size: var(--text-mini); }
 
 /* ── The graph (GraphIsland): Tree or Graph and the map's count; the app's canvas under them ── */
@@ -335,6 +240,8 @@
 }
 .td-meta { color: var(--fg-quaternary); font-size: var(--text-mini); }
 .td-graph__stage { position: relative; flex: 1; min-height: 0; }
+/* With the Delegate's window open, the canvas ends where the window starts, and the graph eases over to fit. */
+.td-graph__stage[data-beside] .maps-graph-canvas { right: var(--dg-room); }
 .td-graph__settings { position: absolute; top: var(--space-1); right: var(--island-corner-inset); }
 .td-zoom {
   position: absolute;
@@ -384,18 +291,289 @@
 .td-seg__item[data-pressed] { transform: scale(0.96); }
 
 /* Where the cursor waits between beats: over the note, clear of the text. */
-.td-rest { position: absolute; left: 360px; top: 540px; width: 1px; height: 1px; }
+.td-rest { position: absolute; left: 130px; top: 560px; width: 1px; height: 1px; }
 
-/* Compact (a phone's column): the note above the graph, both full width. */
-.ss-stage[data-layout='compact'] .td-sidebar { display: none; }
-.ss-stage[data-layout='compact'] .td-window {
-  grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: var(--titlebar-height) 300px minmax(0, 1fr);
-  gap: 8px;
+/* ── The Delegate's window (DelegateWindow.css, DelegateIsland.css): 384 wide, 20px in from the bottom right,
+   springing up from its corner (spring.panel) and folding back quickly; closed, it's the pill. ── */
+.td-dg {
+  position: absolute;
+  right: 20px;
+  bottom: 20px;
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  width: 384px;
+  height: min(580px, calc(100% - 80px));
+  border-radius: var(--window-radius);
+  background: var(--bg-overlay);
+  -webkit-backdrop-filter: var(--blur-overlay);
+  backdrop-filter: var(--blur-overlay);
+  box-shadow: var(--shadow-lg);
+  overflow: hidden;
+  transform-origin: bottom right;
+  opacity: 0;
+  transform: translateY(8px) scale(0.94);
+  visibility: hidden;
+  transition: opacity 140ms var(--ease-out), transform 140ms var(--ease-out), visibility 0s 140ms;
 }
-.ss-stage[data-layout='compact'] .td-bar { margin-bottom: -8px; }
-.ss-stage[data-layout='compact'] .td-rest { left: 420px; top: 250px; }
-.ss-stage[data-layout='compact'] .td-mentions { display: none; }
+.td-dg[data-open] {
+  opacity: 1;
+  transform: none;
+  visibility: visible;
+  transition: opacity 200ms var(--ease-out), transform 420ms var(--spring-panel), visibility 0s;
+}
+.td-dg__head {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 2px;
+  height: 40px;
+  padding: 0 8px 0 12px;
+}
+.td-dg__title {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--space-4);
+  min-width: 0;
+  margin: 0;
+  color: var(--fg-primary);
+  font-size: var(--text-small);
+  font-weight: var(--weight-medium);
+  white-space: nowrap;
+}
+.td-dg__project { display: inline-flex; align-items: center; gap: var(--space-3); color: var(--fg-tertiary); font-weight: var(--weight-normal); }
+.td-dg__head .td-tool { transition: background-color var(--duration-fast) var(--ease-out), transform var(--duration-instant) var(--ease-out); }
+.td-dg__head .td-tool[data-pressed] { background: var(--bg-active); transform: scale(0.94); }
+
+/* The pill (DelegateWindow.css's launcher): Delegate and ⌘J, popping back (spring.pop) as the window folds. */
+.td-launcher {
+  position: absolute;
+  right: 20px;
+  bottom: 20px;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 12px;
+  border-radius: var(--radius-full);
+  background: var(--bg-raised);
+  box-shadow: var(--shadow-md), var(--shadow-inset-top);
+  color: var(--fg-primary);
+  font-weight: var(--weight-medium);
+  white-space: nowrap;
+  transform-origin: bottom right;
+  opacity: 0;
+  transform: scale(0.9);
+  transition: opacity 140ms var(--ease-out), transform 140ms var(--ease-out), background-color var(--duration-fast) var(--ease-out);
+}
+.td-launcher[data-shown] { opacity: 1; transform: none; transition: opacity 160ms var(--ease-out), transform 420ms var(--spring-pop), background-color var(--duration-fast) var(--ease-out); }
+.td-launcher[data-shown][data-pressed] { background: var(--bg-active); transform: scale(0.96); }
+/* Shortcut (Kbd.css): one keycap per key. */
+.td-keys { display: inline-flex; gap: 3px; }
+.td-keys kbd {
+  display: inline-grid;
+  place-items: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  border-radius: var(--radius-xs);
+  background: var(--bg-active);
+  color: var(--fg-tertiary);
+  font-family: var(--font-sans);
+  font-size: var(--text-micro);
+  font-weight: var(--weight-medium);
+}
+/* The conversation sits on the message box and grows upwards, as the panel keeps to its end. */
+.td-dg__scroll {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-height: 0;
+  padding: 8px 16px;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(transparent, #000 28px);
+  mask-image: linear-gradient(transparent, #000 28px);
+}
+.td-dg__messages { display: flex; flex-direction: column; gap: 16px; }
+
+/* DelegateEmpty.css: what it's for, and three things to ask. */
+.td-dg-empty { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 16px 0 4px; animation: td-note-in var(--duration-normal) var(--ease-out); }
+.td-dg-empty h3 { margin: 0; color: var(--fg-primary); font-size: var(--text-regular); font-weight: var(--weight-semibold); letter-spacing: -0.01em; }
+.td-dg-empty p { margin: 0 0 8px; color: var(--fg-tertiary); font-size: var(--text-small); line-height: 1.5; }
+.td-dg-empty__examples { display: flex; flex-direction: column; width: 100%; }
+.td-dg-empty__example {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 32px;
+  margin: 0 -8px;
+  padding: 6px 8px;
+  border-radius: var(--radius-sm);
+  color: var(--fg-secondary);
+  font-size: var(--text-small);
+  transition: background-color var(--duration-fast) var(--ease-out), color var(--duration-fast) var(--ease-out);
+}
+.td-dg-empty__example .ds-icon { color: var(--fg-quaternary); }
+.td-dg-empty__example[data-hover] { background: var(--bg-hover); color: var(--fg-primary); }
+
+/* DelegateMessageView.css: yours in a bubble on the right, its under a byline. */
+.td-dg-msg { display: flex; flex-direction: column; gap: 6px; min-width: 0; animation: td-msg-in var(--duration-normal) var(--ease-out); }
+@keyframes td-msg-in {
+  from { opacity: 0; transform: translateY(6px); }
+}
+.td-dg-msg--user { align-items: flex-end; padding-left: 48px; }
+.td-dg-msg__bubble { margin: 0; padding: 6px 12px; border-radius: var(--radius-lg); background: var(--bg-active); color: var(--fg-primary); line-height: 1.45; }
+.td-dg-msg__bubble strong { font-weight: var(--weight-semibold); }
+.td-dg-msg__byline { display: flex; align-items: center; gap: 8px; height: 20px; min-width: 0; }
+.td-dg-msg__name { color: var(--fg-primary); font-weight: var(--weight-medium); }
+.td-dg-msg__time { color: var(--fg-quaternary); font-size: var(--text-mini); }
+.td-dg-msg__body { margin: 0 0 0 24px; color: var(--fg-primary); line-height: 1.5; }
+.td-dg-msg > .td-sn { margin: 4px 0 0 24px; }
+/* The Delegate's mark (DelegateMark.css): a 6px dot in the 16px an avatar takes; green with a ping while it works. */
+.td-dg-mark { position: relative; flex: none; width: 16px; height: 16px; }
+.td-dg-mark::before,
+.td-dg-mark[data-live]::after { content: ''; position: absolute; inset: 5px; border-radius: 50%; background: var(--fg-primary); }
+.td-dg-mark[data-live]::before,
+.td-dg-mark[data-live]::after { background: var(--success); }
+.td-dg-mark[data-live]::after { animation: td-ping 1.6s var(--ease-out) infinite; }
+/* The current step. */
+.td-dg-activity { display: flex; flex: 1; align-items: center; gap: 8px; min-width: 0; color: var(--fg-secondary); font-size: var(--text-mini); white-space: nowrap; }
+.td-dg-activity > span { animation: td-note-in var(--duration-fast) var(--ease-out); }
+@keyframes td-ping {
+  0% { transform: scale(1); opacity: 0.7; }
+  80%, 100% { transform: scale(3); opacity: 0; }
+}
+
+/* Snippet.css: a checklist of the branch's notes, its count and buttons at the foot. */
+.td-sn {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: var(--radius-md);
+  background: var(--bg-raised);
+  box-shadow: inset 0 0 0 1px var(--border-default), var(--shadow-sm);
+  font-size: var(--text-small);
+  line-height: 1.45;
+}
+.td-sn__head { padding: var(--space-5) var(--space-6) 0; font-size: var(--text-regular); font-weight: var(--weight-semibold); letter-spacing: -0.01em; white-space: nowrap; }
+.td-sn__body { display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-5) var(--space-6); }
+.td-sn__section { display: flex; justify-content: space-between; gap: var(--space-4); white-space: nowrap; color: var(--fg-tertiary); font-size: var(--text-mini); font-weight: var(--weight-medium); }
+.td-sn__rows { display: flex; flex-direction: column; overflow: hidden; border-radius: var(--radius-sm); box-shadow: inset 0 0 0 1px var(--border-default); }
+.td-sn__row { display: flex; align-items: flex-start; gap: var(--space-4); padding: var(--space-3) var(--space-5); }
+.td-sn__row + .td-sn__row { box-shadow: inset 0 1px 0 var(--border-subtle); }
+.td-sn__box { display: grid; flex: none; place-items: center; width: var(--space-6); height: var(--space-6); margin-top: var(--space-1); border-radius: var(--radius-xs); background: var(--primary-bg); color: var(--primary-fg); }
+.td-sn__text { display: flex; flex: 1; flex-direction: column; gap: var(--space-1); min-width: 0; }
+.td-sn__detail { overflow: hidden; color: var(--fg-tertiary); font-family: var(--font-mono); font-size: var(--text-micro); text-overflow: ellipsis; white-space: nowrap; }
+.td-sn__foot {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-5) var(--space-4) var(--space-6);
+  border-top: 1px solid var(--border-subtle);
+  background: var(--bg-input);
+}
+/* Just the buttons, on the right (the ticks say what's picked). */
+.td-sn__foot > .td-btn:first-child { margin-left: auto; }
+.td-sn__foot--sent { gap: var(--space-3); color: var(--fg-tertiary); font-size: var(--text-mini); }
+.td-sn__foot--sent .ds-icon { color: var(--success); }
+.td-sn__foot--sent strong { color: var(--fg-primary); font-weight: var(--weight-medium); }
+/* Button.css, small: the primary in the page's ink, the secondary raised. */
+.td-btn {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  height: var(--control-height-sm);
+  padding: 0 10px;
+  border-radius: var(--radius-sm);
+  font-size: var(--text-mini);
+  font-weight: var(--weight-medium);
+  white-space: nowrap;
+  transition: transform var(--duration-instant) var(--ease-out);
+}
+.td-btn[data-pressed] { transform: scale(0.97); }
+.td-btn--primary { background: var(--primary-bg); color: var(--primary-fg); box-shadow: var(--shadow-sm); }
+.td-btn--secondary { background: var(--bg-raised); color: var(--fg-primary); box-shadow: var(--shadow-inset-top), 0 0 0 1px var(--border-default), var(--shadow-sm); }
+.td-kbd { margin-right: -4px; padding: 0 4px; border-radius: var(--radius-xs); background: #00000014; font-size: var(--text-micro); opacity: 0.6; }
+
+/* ChangeRows.css: what it changed, one row each, Undo where the pointer is; undone, struck through. */
+.td-dg-changes { display: flex; flex-direction: column; gap: 1px; margin: 2px 0 0 24px; padding: 0; list-style: none; }
+.td-dg-change {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 26px;
+  padding: 0 4px 0 8px;
+  border-radius: var(--radius-xs);
+  background: var(--bg-input);
+  color: var(--fg-secondary);
+  font-size: var(--text-mini);
+}
+.td-dg-change:first-child { border-top-left-radius: var(--radius-md); border-top-right-radius: var(--radius-md); }
+.td-dg-change:last-child { border-bottom-left-radius: var(--radius-md); border-bottom-right-radius: var(--radius-md); }
+.td-dg-change__icon { display: grid; flex: none; place-items: center; width: 14px; color: var(--fg-primary); }
+.td-dg-change__summary { flex: 1; min-width: 0; overflow: hidden; color: var(--fg-primary); text-overflow: ellipsis; white-space: nowrap; }
+.td-dg-change[data-muted] .td-dg-change__icon,
+.td-dg-change[data-muted] .td-dg-change__summary { color: var(--fg-quaternary); }
+.td-dg-change[data-muted] .td-dg-change__summary { text-decoration: line-through; text-decoration-color: var(--border-strong); }
+.td-dg-change__state { flex: none; padding-right: 4px; color: var(--fg-quaternary); }
+.td-dg-change__undo {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: var(--radius-xs);
+  color: var(--fg-tertiary);
+  font-weight: var(--weight-medium);
+  opacity: 0;
+  transition: opacity var(--duration-fast) var(--ease-out), background-color var(--duration-fast) var(--ease-out), transform var(--duration-instant) var(--ease-out);
+}
+.td-dg-change__undo[data-shown] { opacity: 1; background: var(--bg-hover); color: var(--fg-primary); }
+.td-dg-change__undo[data-pressed] { transform: scale(0.94); }
+
+/* DelegateComposer.css: the message box, raised, with its tools and the send button under the text. */
+.td-dg-composer { flex: none; padding: 8px; }
+.td-dg-composer__box {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 8px 8px 12px;
+  border-radius: calc(var(--window-radius) - 8px);
+  background: var(--bg-raised);
+  box-shadow: var(--shadow-inset-top), 0 0 0 1px var(--border-default);
+  transition: box-shadow var(--duration-fast) var(--ease-out);
+}
+.td-dg-composer__box[data-focus] { box-shadow: var(--shadow-inset-top), 0 0 0 1px var(--border-strong); }
+.td-dg-composer__input { min-height: 20px; margin: 0; padding-right: 8px; color: var(--fg-primary); line-height: 20px; }
+.td-dg-composer__placeholder { color: var(--fg-quaternary); }
+.td-dg-composer__bar { display: flex; align-items: center; justify-content: space-between; margin-left: -6px; }
+.td-dg-composer__tools { display: flex; align-items: center; gap: 2px; color: var(--fg-tertiary); }
+.td-dg-model { display: inline-flex; align-items: center; gap: 4px; height: var(--control-height-sm); padding: 0 6px; color: var(--fg-tertiary); font-size: var(--text-mini); white-space: nowrap; }
+.td-dg-send {
+  display: grid;
+  place-items: center;
+  width: var(--control-height-sm);
+  height: var(--control-height-sm);
+  border-radius: 50%;
+  color: var(--fg-quaternary);
+  transition: background-color var(--duration-fast) var(--ease-out), color var(--duration-fast) var(--ease-out);
+}
+.td-dg-send[data-filled] { background: var(--primary-bg); color: var(--primary-fg); box-shadow: var(--shadow-sm); }
+
+/* Compact (a phone's column): no note; the graph across the window, and the Delegate's window across its
+   foot, the graph fitting above it while it's open. */
+.ss-stage[data-layout='compact'] .td-editor,
+.ss-stage[data-layout='compact'] .td-zoom { display: none; }
+.ss-stage[data-layout='compact'] .td-window { grid-template-columns: minmax(0, 1fr); }
+.ss-stage[data-layout='compact'] .td-dg { left: 20px; width: auto; height: 440px; }
+.ss-stage[data-layout='compact'] .td-graph__stage[data-beside] .maps-graph-canvas { right: 0; bottom: 464px; }
+.ss-stage[data-layout='compact'] .td-rest { left: 300px; top: 200px; }
 @media (max-width: 960px) {
   .stage { padding-right: 24px; }
 }

@@ -11,7 +11,7 @@ window.SITE = {
   taglineTail: 'See what they know.',
   closing: 'Ready to teach your agents?',
   description:
-    'A Mac app for the skills your coding agents read: plain .md files you write, link to each other and see as a graph, starting from the skills already in your repo.',
+    'A Mac app for the skills your coding agents read. Ask its agent what’s missing and it writes the notes and links them, and you watch them join the graph: plain .md files, starting from the skills already in your repo.',
   domain: 'tanomu.app', // not bought yet (see knowledge/concepts/shipping.md)
 
   // The newest dmg, signed with Tanomu's own certificate: tanomu.cucos.zip (Vercel, release-host/)

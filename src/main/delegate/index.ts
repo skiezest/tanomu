@@ -6,6 +6,7 @@ import { isLocalModel, localRunEnv, withLocalEnv } from '@shared/local-models'
 import { findLocalModel } from '../agent/local-models'
 import { runEffort } from '@shared/effort'
 import { PEER_TOOL_TIMEOUT_MS, peerEffort } from '@shared/delegate-peers'
+import { DELEGATE_SCOPE } from '@shared/product'
 import type { DelegateEvent, DelegateToolCall, DelegateToolResult } from '@shared/bridge'
 import type { ID } from '@shared/types'
 import type { TaskMessage } from '@shared/delegate-tasks'
@@ -30,7 +31,7 @@ import { userDataPath } from '../paths'
 import type { WorkspaceStore } from '../workspace'
 import { resolveFolders, type FolderDeps } from './folders'
 import { delegateRunPolicy } from './policy'
-import { DELEGATE_SYSTEM_PROMPT, buildDelegatePrompt, projectsBlock } from './prompt'
+import { buildDelegatePrompt, delegateSystemPrompt, projectsBlock } from './prompt'
 import { sessionToResume, type DelegateSession } from './sessions'
 import { LatestStarts } from './starts'
 import { DelegateStream } from './stream'
@@ -121,7 +122,7 @@ export function createDelegateService(workspace: WorkspaceStore, emit: (event: D
       const resumed = sessionId !== undefined
       // Answering another Delegate or a task never edits files: work it hands over becomes a ticket the user sees.
       const answering = !!(request.peer || request.task)
-      const policy = delegateRunPolicy(projectFolder, { peer: answering })
+      const policy = delegateRunPolicy(projectFolder, { peer: answering, scope: DELEGATE_SCOPE })
       const { url, token } = await relay.register({ turnId, projectId })
       // The project's connectors that read and file things (Linear, Sentry, Notion…) and its claude.ai ones (Slack…):
       // nobody can answer a prompt here, so their tools are allowed. The account's other claude.ai connectors stay out.
@@ -149,7 +150,7 @@ export function createDelegateService(workspace: WorkspaceStore, emit: (event: D
       // Like a task run, without the user's plugins and claude.ai's extras, and without Claude Code's bundled skills (SCP-87).
       const found = await readRunSetup(env, cwd, model ?? '')
       const args = claudeArgs({
-        systemPrompt: DELEGATE_SYSTEM_PROMPT,
+        systemPrompt: delegateSystemPrompt(DELEGATE_SCOPE),
         mcpConfig: scopMcpConfig(url, token, 'delegate'),
         mcpConfigFile: connectorFile.path,
         allowedServers: [...Object.keys(connectors), ...projectConnectors.claudeAi.use.map(claudeAiToolServer)],
@@ -175,8 +176,8 @@ export function createDelegateService(workspace: WorkspaceStore, emit: (event: D
       let spawnError: NodeJS.ErrnoException | undefined
 
       child.stdin?.on('error', () => undefined)
-      const projects = projectsBlock(request)
-      child.stdin?.end(buildDelegatePrompt(request, resumed, (a) => attachmentPath(a.url) ?? a.url, projectFolder, saved?.projects))
+      const projects = projectsBlock(request, DELEGATE_SCOPE)
+      child.stdin?.end(buildDelegatePrompt(request, resumed, (a) => attachmentPath(a.url) ?? a.url, projectFolder, saved?.projects, DELEGATE_SCOPE))
       createInterface({ input: child.stdout! }).on('line', (line) => {
         observeClaudeLine?.(line, account.id)
         stream.push(line).forEach(emit)

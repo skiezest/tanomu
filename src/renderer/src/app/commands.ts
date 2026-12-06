@@ -5,6 +5,7 @@ import { bridge } from '@/bridge'
 import { dependentsOf, openBlockers } from '@shared/blockers'
 import { hasSeveralAccounts, runsOnAccount } from '@shared/accounts'
 import { canGo, linkBoardOf, useScop } from '@/state/store'
+import { toggleDelegate } from '@/state/strip'
 import { OPEN_PR_BINDING, PROPERTIES_BINDING, PROPERTIES_PANE, STOP_AGENT_BINDING, approveTask, openPr, openTaskField, startOrResume, stopAgent, taskPrLink, toggleProperties } from '@/features/board'
 import { canStop } from '@shared/agent-stop'
 import { hasCommand } from '@shared/product'
@@ -31,13 +32,14 @@ import {
 } from '@/features/board/steps'
 import { isPaneNarrow } from '@/ds'
 import { GRAPH_BINDING, toggleGraph, toggleMapsSidebar } from '@/features/maps'
+import { RUN_EVAL_BINDING, STOP_EVAL_BINDING, cannotRun, createEval, openEval, runEval, runningRun, stopEval } from '@/features/evals'
 import { ADD_SERVER_BINDING, REFRESH_CLAUDE_AI_BINDING, openAddServer, refreshClaudeAi } from '@/features/connectors/connectors'
 import { openFolderAsProject } from './openFolder'
 import { PROJECT_IMAGE_BINDING, REMOVE_PROJECT_IMAGE_BINDING, chooseProjectImage, removeProjectImage } from './projectImage'
 import { canRun } from './canRun'
 import { PROJECT_SWITCH_PLACES, projectSwitchId } from './projectSwitch'
 import { moveBy } from '@/state/projectViews'
-import { nextDelegateNews, revealDelegate, sendDelegateQueuedNow, toggleDelegatePlacement, undoLastChange } from '@/features/delegate'
+import { askAboutSelection, nextDelegateNews, revealDelegate, sendDelegateQueuedNow, toggleDelegatePlacement, undoLastChange } from '@/features/delegate'
 import { delegateQueueKey, queueOf, sendQueuedNow, type QueueKey } from '@/features/board/queue'
 import { EDIT_QUEUED_BINDING, REMOVE_QUEUED_BINDING, SEND_NOW_BINDING, editLastQueued, removeLastQueued } from '@/features/board/QueuedMessages'
 import { DICTATE_BINDING, toggleFocusedDictation } from '@/features/dictation'
@@ -60,7 +62,7 @@ import { CANCEL_INSTALL_BINDING, INSTALL_BINDING, INSTALL_LOG_BINDING, UPDATE_BI
 export interface Command {
   id: string
   title: string
-  group: 'Navigation' | 'Tasks' | 'Agent' | 'Board' | 'View' | 'Projects' | 'Review' | 'Accounts' | 'Connectors' | 'Video'
+  group: 'Navigation' | 'Tasks' | 'Agent' | 'Board' | 'View' | 'Projects' | 'Review' | 'Accounts' | 'Connectors' | 'Video' | 'Evals'
   /** Default binding: "mod+k", "c", or a sequence "g b". */
   binding?: string
   /** A second, fixed binding that works beside the first: ⌘[ next to ⌘←. A command's own binding wins a clash. */
@@ -86,7 +88,10 @@ const stopTarget = () => {
 }
 const activeProject = () => state().projects.find((p) => p.id === state().activeProjectId)
 /** A map is open: the maps view of a project that has maps. */
-const openMap = () => state().view.kind === 'maps' && (activeProject()?.maps.length ?? 0) > 0
+const openMap = () => {
+  const view = state().view
+  return view.kind === 'maps' && !view.evalId && (activeProject()?.maps.length ?? 0) > 0
+}
 const openTask = () => {
   const view = state().view
   return view.kind === 'task' ? state().tasks.find((t) => t.id === view.taskId) : undefined
@@ -202,7 +207,9 @@ const allCommands: Command[] = [
     when: () => state().view.kind === 'maps',
     run: toggleMapsSidebar,
   },
-  { id: 'delegate.toggle', title: 'Talk to the Delegate', group: 'Agent', binding: 'mod+j', run: () => state().setUi({ delegateOpen: !state().delegateOpen }) },
+  // With text selected in a note, ⌘J opens the Delegate with the passage quoted instead of toggling it.
+  // Waiting at the maps' right edge (state/strip.ts), it slides into view rather than closing.
+  { id: 'delegate.toggle', title: 'Talk to the Delegate', group: 'Agent', binding: 'mod+j', run: () => askAboutSelection() || toggleDelegate() },
   { id: 'delegate.placement', title: 'Dock or float the Delegate', group: 'Agent', binding: 'mod+shift+j', run: toggleDelegatePlacement },
   { id: 'delegate.undo', title: 'Undo the Delegate’s last change', group: 'Agent', run: () => void undoLastChange() },
   // Each project has its own Delegate; this goes to one that said something you haven't seen.
@@ -446,6 +453,34 @@ const allCommands: Command[] = [
     run: () => {
       const view = state().view
       if (view.kind === 'maps') state().navigate({ ...view, allMaps: true })
+    },
+  },
+  // Evals compare two setups of the project's maps and skills (features/evals). ⌘↩ runs from any field of the open
+  // eval, since its fields are where you'd be when you want to try your edit; ⌘. stops it, as it stops an agent.
+  { id: 'eval.new', title: 'New eval: compare two setups of the maps and skills', group: 'Evals', run: () => void createEval(state().activeProjectId) },
+  {
+    id: 'eval.run',
+    title: 'Run the eval',
+    group: 'Evals',
+    binding: RUN_EVAL_BINDING,
+    when: () => {
+      const open = openEval()
+      return !!open && !cannotRun(open.evaluation)
+    },
+    run: () => {
+      const open = openEval()
+      if (open) void runEval(open.projectId, open.evaluation.id)
+    },
+  },
+  {
+    id: 'eval.stop',
+    title: 'Stop the eval',
+    group: 'Evals',
+    binding: STOP_EVAL_BINDING,
+    when: () => !!runningRun(openEval()?.evaluation),
+    run: () => {
+      const open = openEval()
+      if (open) stopEval(open.projectId, open.evaluation.id)
     },
   },
   {

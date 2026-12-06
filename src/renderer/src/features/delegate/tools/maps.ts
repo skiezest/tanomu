@@ -1,6 +1,6 @@
 import type { DelegateToolCall, DelegateToolResult } from '@shared/bridge'
-import type { MapFile, MindMap, Project } from '@shared/types'
-import { bridge } from '@/bridge'
+import type { MindMap, Project } from '@shared/types'
+import { noteTitle, readMapFiles, readNote, removeNote, traceNotes, writeNote } from '@/features/maps'
 import { now } from '@/state/ids'
 import { useScop } from '@/state/store'
 import { askToConfirm, recordChange } from '../changes'
@@ -10,7 +10,7 @@ import { checkNotePath, findByName, namesOf } from './validate'
 
 type Args = Extract<DelegateToolCall, { tool: 'manage_map' }>['args']
 
-/** Mind maps: create, rename, delete, link to tasks, and write notes into them. */
+/** Mind maps: create, rename, delete, link to tasks, and write, edit and delete their notes. */
 export async function manageMap(args: Args, ctx: ToolContext): Promise<DelegateToolResult> {
   const project = findProject(args.projectKey, ctx.projectId)
   if (!project) return unknownProject(args.projectKey)
@@ -32,7 +32,11 @@ export async function manageMap(args: Args, ctx: ToolContext): Promise<DelegateT
     case 'unlink':
       return link(project, map, args, ctx)
     case 'write_note':
-      return writeNote(map, args, ctx)
+      return writeNoteTool(map, args, ctx)
+    case 'edit_note':
+      return editNote(map, args, ctx)
+    case 'delete_note':
+      return deleteNote(map, args, ctx)
     case 'delete': {
       const files = map.rootPath ? ' (its files on disk stay)' : ''
       askToConfirm(ctx.turnId, `Delete mind map ${map.name}${files}`, () => {
@@ -86,25 +90,49 @@ function link(project: Project, map: MindMap, args: Args, ctx: ToolContext): Del
   return ok(`${linking ? 'Linked' : 'Unlinked'} ${map.name} ${linking ? 'to' : 'from'} ${keys}.`)
 }
 
-async function writeNote(map: MindMap, args: Args, ctx: ToolContext): Promise<DelegateToolResult> {
+async function writeNoteTool(map: MindMap, args: Args, ctx: ToolContext): Promise<DelegateToolResult> {
   const path = checkNotePath(args.notePath)
   if (!path.ok) return fail(path.error)
   if (args.noteContent === undefined) return fail('Pass the note as noteContent.')
-  const content = args.noteContent
-
-  if (map.rootPath) {
-    const root = map.rootPath
-    const previous = (await bridge.maps.list(root).catch(() => [] as MapFile[])).find((f) => f.path === path.value)
-    await bridge.maps.write(root, path.value, content)
-    recordChange(ctx.turnId, `${previous ? 'Updated' : 'Added'} ${map.name}/${path.value}`, () => {
-      void (previous ? bridge.maps.write(root, path.value, previous.content) : bridge.maps.remove(root, path.value))
-    })
-  } else {
-    const files = useScop.getState().mapFiles[map.id] ?? []
-    const exists = files.some((f) => f.path === path.value)
-    const file = { path: path.value, content, updatedAt: now() }
-    useScop.getState().setMapFiles(map.id, exists ? files.map((f) => (f.path === path.value ? file : f)) : [...files, file])
-    recordChange(ctx.turnId, `${exists ? 'Updated' : 'Added'} ${map.name}/${path.value}`, () => useScop.getState().setMapFiles(map.id, files))
-  }
+  const previous = await readNote(map, path.value)
+  await writeNote(map, path.value, args.noteContent)
+  traceNotes(map.id, 'new', [{ path: path.value, title: noteTitle({ path: path.value, content: args.noteContent }) }])
+  recordChange(ctx.turnId, `${previous === undefined ? 'Added' : 'Updated'} ${map.name}/${path.value}`, () => void restore(map, path.value, previous), { mapId: map.id, path: path.value })
   return ok(`Wrote ${path.value} in ${map.name}.`)
+}
+
+/** Replaces one passage of a note, so a [[link]] or a fixed line doesn't mean rewriting the whole note. */
+async function editNote(map: MindMap, args: Args, ctx: ToolContext): Promise<DelegateToolResult> {
+  const path = checkNotePath(args.notePath)
+  if (!path.ok) return fail(path.error)
+  if (!args.oldText || args.newText === undefined) return fail('Pass the passage to replace as oldText and what goes in its place as newText.')
+  const current = await readNote(map, path.value)
+  if (current === undefined) return fail(`${map.name} has no note ${path.value}.`)
+  const times = current.split(args.oldText).length - 1
+  if (times === 0) return fail(`That passage isn't in ${path.value} as written. Read the note again with scop_read_note and copy it exactly.`)
+  if (times > 1) return fail(`That passage appears ${times} times in ${path.value}. Include more of the text around it so it appears once.`)
+  const edited = current.replace(args.oldText, () => args.newText!)
+  await writeNote(map, path.value, edited)
+  traceNotes(map.id, 'new', [{ path: path.value, title: noteTitle({ path: path.value, content: edited }) }])
+  recordChange(ctx.turnId, `Edited ${map.name}/${path.value}`, () => void restore(map, path.value, current), { mapId: map.id, path: path.value })
+  return ok(`Edited ${path.value} in ${map.name}.`)
+}
+
+/** Deleting a note waits for the user, like deleting a map; once done, Undo writes it back. */
+async function deleteNote(map: MindMap, args: Args, ctx: ToolContext): Promise<DelegateToolResult> {
+  const path = checkNotePath(args.notePath)
+  if (!path.ok) return fail(path.error)
+  const files = await readMapFiles(map)
+  if (!files.some((f) => f.path === path.value)) return fail(`${map.name} has no note ${path.value}.`)
+  askToConfirm(ctx.turnId, `Delete ${map.name}/${path.value}`, async () => {
+    const content = await readNote(map, path.value)
+    await removeNote(map, path.value)
+    return content === undefined ? undefined : () => void writeNote(map, path.value, content)
+  })
+  return ok(`Waiting for the user to confirm deleting ${path.value} in Tanomu. Do not call this again.`)
+}
+
+/** Puts a note back as it was before a change: its old text, or gone if it didn't exist. */
+async function restore(map: MindMap, path: string, previous: string | undefined): Promise<void> {
+  await (previous === undefined ? removeNote(map, path) : writeNote(map, path, previous))
 }

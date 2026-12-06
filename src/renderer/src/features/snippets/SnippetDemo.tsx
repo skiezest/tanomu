@@ -1,6 +1,6 @@
-import { useLayoutEffect, useRef, useSyncExternalStore } from 'react'
+import { useLayoutEffect, useRef } from 'react'
 import { ChevronRight } from '@/ds/icons'
-import { Avatar, Spinner, StatusIcon } from '@/ds'
+import { Avatar, Spinner, StatusIcon, useResolvedTheme } from '@/ds'
 import { parseSnippet, type Snippet } from '@shared/snippets'
 import type { AccentName } from '@shared/types'
 import { Bar, Collapse, Roll, Stage, Window, type Act } from '@/features/welcome/kit'
@@ -92,21 +92,9 @@ async function script(a: Act<S>) {
   await a.snap({ ...initial })
 }
 
-/** The app's resolved theme (html data-theme), so the stage matches the window around it. */
-function useAppTheme(): 'light' | 'dark' {
-  return useSyncExternalStore(
-    (change) => {
-      const observer = new MutationObserver(change)
-      observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] })
-      return () => observer.disconnect()
-    },
-    () => (document.documentElement.dataset.theme === 'light' ? 'light' : 'dark'),
-  )
-}
-
 /** A short loop of an agent asking with a snippet and you answering it. Inert: it only shows. */
 export function SnippetDemo() {
-  const theme = useAppTheme()
+  const theme = useResolvedTheme()
   return (
     <div className="snippet-demo" inert>
       <Stage<S> width={640} height={460} theme={theme} initial={initial} poster={poster} script={script} cursor={{ at: REST }}>

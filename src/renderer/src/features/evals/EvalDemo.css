@@ -1,0 +1,136 @@
+/*
+ * The eval demo, on the stageshow kit, in the app's own tokens: the stage follows the app's theme, and the window
+ * inside is drawn like the eval page (letters, checklist grid, marks).
+ */
+.eval-demo {
+  width: 100%;
+  max-width: 720px;
+
+  & .ss-stage[data-theme] {
+    --ss-font: var(--font-sans);
+    --ss-mono: var(--font-mono);
+    --ss-canvas: var(--bg-stage);
+    --ss-well: var(--bg-stage);
+    --ss-surface: var(--bg-island-solid);
+    --ss-chrome: var(--bg-island-solid);
+    --ss-raised: var(--bg-raised);
+    --ss-line: var(--border-default);
+    --ss-line-faint: var(--border-subtle);
+    --ss-text-strong: var(--fg-primary);
+    --ss-text: var(--fg-secondary);
+    --ss-text-faint: var(--fg-tertiary);
+    --ss-icon: var(--fg-tertiary);
+    --ss-icon-faint: var(--fg-quaternary);
+    --ss-accent: var(--fg-primary);
+    --ss-radius-window: var(--radius-lg);
+
+    overflow: hidden;
+    border-radius: var(--radius-md);
+    background: var(--bg-stage);
+    font-feature-settings: var(--font-features);
+  }
+
+  & .eval-demo__win {
+    position: absolute;
+    inset: var(--space-8) var(--space-8) auto;
+    height: 270px;
+    box-shadow: 0 0 0 1px var(--border-default), var(--shadow-md);
+  }
+  & .eval-demo__body { position: relative; background: var(--bg-island-solid); }
+
+  & .eval-demo__crumbs {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    color: var(--fg-primary);
+    font-size: var(--text-small);
+    font-weight: var(--weight-medium);
+  }
+  & .eval-demo__muted { color: var(--fg-tertiary); font-weight: var(--weight-normal); }
+
+  /* The app's primary button, drawn: the cursor presses it. */
+  & .eval-demo__run {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    height: var(--control-height-sm);
+    padding: 0 var(--space-4);
+    border-radius: var(--radius-sm);
+    background: var(--primary-bg);
+    color: var(--primary-fg);
+    font-size: var(--text-mini);
+    font-weight: var(--weight-medium);
+    transition: transform var(--duration-fast) var(--ease-out), background-color var(--duration-fast) var(--ease-out);
+  }
+  & .eval-demo__run[data-hover] { background: var(--primary-bg-hover); }
+  & .eval-demo__run[data-pressed] { transform: scale(0.96); }
+  & .eval-demo__run[data-on] { opacity: var(--opacity-disabled); }
+
+  & .eval-demo__page {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-5);
+    padding: var(--space-6) var(--space-7);
+    transition: opacity var(--duration-normal) var(--ease-out);
+  }
+  & .eval-demo__page[data-leaving] { opacity: 0; }
+  & .eval-demo__prompt { display: flex; gap: var(--space-4); margin: 0; color: var(--fg-primary); font-size: var(--text-small); font-weight: var(--weight-medium); }
+
+  & .eval-demo__grid {
+    display: flex;
+    flex-direction: column;
+    border-radius: var(--radius-sm);
+    box-shadow: 0 0 0 1px var(--border-subtle);
+    overflow: hidden;
+  }
+  & .eval-demo__row { display: grid; grid-template-columns: 1.2fr 1fr 1fr; align-items: center; min-height: 32px; }
+  & .eval-demo__row + .eval-demo__row { border-top: 1px solid var(--border-subtle); }
+  & .eval-demo__row--head { background: var(--bg-raised); }
+  & .eval-demo__label,
+  & .eval-demo__cell { min-width: 0; padding: 0 var(--space-5); font-size: var(--text-mini); }
+  & .eval-demo__label { color: var(--fg-primary); }
+  & .eval-demo__cell { display: flex; align-items: center; gap: var(--space-3); align-self: stretch; border-left: 1px solid var(--border-subtle); }
+  & .eval-demo__setup { color: var(--fg-primary); font-weight: var(--weight-medium); }
+  & .eval-demo__name { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  & .eval-demo__letter {
+    display: inline-grid;
+    place-items: center;
+    width: 16px;
+    height: 16px;
+    flex: none;
+    border-radius: var(--radius-xs);
+    background: var(--bg-active);
+    color: var(--fg-secondary);
+    font-size: var(--text-micro);
+    font-weight: var(--weight-semibold);
+  }
+  & .eval-demo__letter[data-setup='B'] { background: var(--bg-inverse); color: var(--fg-inverse); }
+  & .eval-demo__status {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    margin-left: auto;
+    flex: none;
+    color: var(--fg-tertiary);
+    font-weight: var(--weight-normal);
+    font-variant-numeric: tabular-nums;
+  }
+  & .eval-demo__status[data-done] { color: var(--fg-secondary); font-weight: var(--weight-medium); }
+  & .eval-demo__status[data-perfect] { color: var(--success); }
+
+  & .eval-demo__mark { color: var(--fg-quaternary); }
+  & .eval-demo__mark[data-shown] { color: var(--danger); }
+  & .eval-demo__mark[data-shown][data-pass] { color: var(--success); }
+  & .eval-demo__mark svg { animation: eval-demo-mark var(--duration-normal) var(--ease-spring); }
+
+  & .eval-demo__verdict { margin: 0; color: var(--fg-primary); font-size: var(--text-small); font-weight: var(--weight-medium); text-wrap: pretty; }
+
+  & .eval-demo__rest { position: absolute; right: var(--space-10); bottom: var(--space-9); width: 1px; height: 1px; }
+}
+
+@keyframes eval-demo-mark {
+  from { opacity: 0; transform: scale(0.6); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .eval-demo .eval-demo__mark svg { animation: none; }
+}

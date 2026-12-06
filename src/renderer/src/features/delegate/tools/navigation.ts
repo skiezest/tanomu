@@ -1,7 +1,9 @@
 import type { DelegateToolCall, DelegateToolResult } from '@shared/bridge'
 import { useScop } from '@/state/store'
 import { openReview } from '@/features/review'
+import { readMapFiles } from '@/features/maps'
 import { openTask } from '../openTask'
+import { findNote } from './notes'
 import { fail, findProject, findTask, ok, unknownProject, type ToolContext } from './lookup'
 import { findByName, namesOf } from './validate'
 
@@ -38,7 +40,7 @@ export async function runCommand({ id }: Extract<DelegateToolCall, { tool: 'run_
 }
 
 /** Points the main window somewhere. */
-export function show(args: Extract<DelegateToolCall, { tool: 'show' }>['args'], ctx: ToolContext): DelegateToolResult {
+export async function show(args: Extract<DelegateToolCall, { tool: 'show' }>['args'], ctx: ToolContext): Promise<DelegateToolResult> {
   const store = useScop.getState()
   if (args.view === 'task' || args.view === 'review') {
     const found = args.taskKey ? findTask(args.taskKey) : undefined
@@ -64,8 +66,10 @@ export function show(args: Extract<DelegateToolCall, { tool: 'show' }>['args'], 
     case 'maps': {
       const map = args.mapName ? findByName(project.maps, args.mapName) : undefined
       if (args.mapName && !map) return fail(`${project.key} has no mind map "${args.mapName}". Maps: ${namesOf(project.maps)}.`)
-      navigate({ kind: 'maps', mapId: map?.id })
-      return ok(map ? `Showing ${map.name}.` : 'Showing the mind maps.')
+      const path = map && args.notePath ? (await readMapFiles(map).then((files) => findNote(files, args.notePath!)).catch(() => undefined))?.path : undefined
+      if (args.notePath && !path) return fail(`${map ? map.name : 'Name the map with mapName: it'} has no note "${args.notePath}".`)
+      navigate({ kind: 'maps', mapId: map?.id, path })
+      return ok(path ? `Showing ${path} in ${map!.name}.` : map ? `Showing ${map.name}.` : 'Showing the mind maps.')
     }
     case 'agents':
       navigate({ kind: 'agents' })

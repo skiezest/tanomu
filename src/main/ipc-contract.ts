@@ -28,6 +28,9 @@ export const AGENT_EVENT_CHANNEL = 'agent:event'
 /** Main → renderer push channel for DelegateEvents. */
 export const DELEGATE_EVENT_CHANNEL = 'delegate:event'
 
+/** Main → renderer push channel for EvalEvents. */
+export const EVAL_EVENT_CHANNEL = 'evals:event'
+
 /** Main → renderer push channel for VoiceEvents. */
 export const VOICE_EVENT_CHANNEL = 'voice:event'
 

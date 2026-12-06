@@ -1,3 +1,4 @@
+import type { Eval } from './evals'
 import type { DiffGuide } from './diff-guide'
 import type { ReviewBrief } from './review-brief'
 import type { ReviewMaterial } from './review-materials'
@@ -57,6 +58,8 @@ export interface Project {
   statuses: Status[]
   labels: Label[]
   maps: MindMap[]
+  /** Comparisons of two setups of its maps and skills on the same tests (shared/evals.ts). */
+  evals?: Eval[]
   taskCounter: number
   createdAt: ISODate
 }
@@ -412,6 +415,14 @@ export interface Device {
 
 /* ───────────────────────── Delegate ───────────────────────── */
 
+/** New notes for a map that the Delegate proposes before writing them: a new branch hanging off one note. */
+export interface BranchProposal {
+  mapId: ID
+  /** The note the branch hangs off, by path; the new notes get linked from it. */
+  from?: string
+  notes: { path: string; title: string }[]
+}
+
 /**
  * One message in the conversation with the Delegate: the central agent you talk
  * to, which turns what you say into tasks on the boards and brings their agents'
@@ -438,6 +449,10 @@ export interface DelegateMessage {
   ask?: { question: string } & QuestionChoices
   /** A bit of UI the Delegate drew with Scop's parts (see snippets.ts); pressing its button sends your answer as your next message. */
   snippet?: Snippet
+  /** New notes the Delegate proposes for a map, asked with `snippet`; the map's graph shows them as ghosts until you answer (proposals.ts). */
+  proposal?: BranchProposal
+  /** How the turn went, folded into one line above the reply ("Worked for 12 s · read 6 notes") that opens to its steps (features/delegate/work.ts). */
+  work?: DelegateWork
   /** The Delegate said this on its own, to tell you what tasks did. */
   update?: true
   /** The reply couldn't be finished for a reason Scop can fix in one click (Claude Code isn't signed in): its button. */
@@ -480,6 +495,18 @@ export interface DelegateChange {
   state: 'applied' | 'undone' | 'pending' | 'cancelled'
   /** Destructive or hard to undo: the confirm button reads as a warning. */
   danger?: boolean
+  /** The note it changed: the row opens it. */
+  open?: { mapId: ID; path: string }
+}
+
+/** What a Delegate turn did on its way to the reply. */
+export interface DelegateWork {
+  ms: number
+  /** Its steps as they showed live ("Reading index.md"), in order. */
+  steps: string[]
+  /** Notes it read and searches it ran. */
+  reads: number
+  searches: number
 }
 
 /** A finished conversation with a project's Delegate, kept when you start a new one. */

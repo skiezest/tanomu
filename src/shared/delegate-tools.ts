@@ -1,5 +1,7 @@
 import type { DelegateUpdateMode } from './delegate-updates'
 import type { Effort } from './effort'
+import type { DelegateScope } from './product'
+import type { ProposedNoteInput } from './proposals'
 import type { AccentName, Priority, QuestionOption, Settings, StatusCategory, TaskKind } from './types'
 
 /**
@@ -21,6 +23,10 @@ export const SHOW_VIEWS = ['board', 'task', 'review', 'maps', 'agents', 'guide',
 export type ShowView = (typeof SHOW_VIEWS)[number]
 
 export const SETTINGS_SECTIONS = ['general', 'agents', 'accounts', 'project', 'statuses', 'integrations', 'devices', 'shortcuts', 'design', 'about'] as const
+
+/** What `manage_map` can do. link / unlink give a map to tasks as context, so they need the board. */
+export const MAP_ACTIONS = ['create', 'rename', 'delete', 'link', 'unlink', 'write_note', 'edit_note', 'delete_note'] as const
+export type MapAction = (typeof MAP_ACTIONS)[number]
 
 /** Passed as a folder to open the native folder picker instead of naming a path. */
 export const PICK_FOLDER = 'pick'
@@ -134,7 +140,7 @@ export type DelegateToolCall =
   | {
       tool: 'manage_map'
       args: {
-        action: 'create' | 'rename' | 'delete' | 'link' | 'unlink' | 'write_note'
+        action: MapAction
         projectKey?: string
         name: string
         newName?: string
@@ -142,12 +148,27 @@ export type DelegateToolCall =
         folder?: string
         /** link / unlink: tasks to give (or take away) the map as context. */
         taskKeys?: string[]
-        /** write_note: path inside the map, e.g. "decisions.md". */
+        /** write_note, edit_note, delete_note: path inside the map, e.g. "decisions.md". */
         notePath?: string
         /** write_note: markdown. Replaces the note, or creates it. */
         noteContent?: string
+        /** edit_note: the exact passage to replace, which must appear once in the note. */
+        oldText?: string
+        /** edit_note: what goes in its place. */
+        newText?: string
       }
     }
+  /** One note in full, with what it links to and what links to it. */
+  | { tool: 'read_note'; args: { mapName: string; notePath: string; projectKey?: string } }
+  /** Notes whose title, path or text match the words, across a project's maps or one of them. */
+  | { tool: 'search_notes'; args: { query: string; mapName?: string; projectKey?: string } }
+  /** A map's gaps, orphans and likely duplicates (src/renderer/src/features/maps/health.ts). */
+  | { tool: 'check_map'; args: { mapName?: string; projectKey?: string } }
+  /**
+   * New notes for a map, proposed before they're written (a new branch): a checklist with Add branch under the
+   * reply, and ghost notes on the map's graph hanging off `from` until the user answers (shared/proposals.ts).
+   */
+  | { tool: 'propose_branch'; args: { mapName: string; from?: string; notes: ProposedNoteInput[]; title?: string; projectKey?: string } }
   | { tool: 'manage_machine'; args: { action: 'add' | 'rename' | 'remove'; name: string; newName?: string; url?: string } }
   | { tool: 'follow_tasks'; args: { taskKeys?: string[]; all?: boolean } }
   | { tool: 'run_command'; args: { id: string } }
@@ -165,7 +186,7 @@ export type DelegateToolCall =
   | { tool: 'show_snippet'; args: { snippet: unknown } }
   | {
       tool: 'show'
-      args: { view: ShowView; projectKey?: string; taskKey?: string; mapName?: string; section?: (typeof SETTINGS_SECTIONS)[number] }
+      args: { view: ShowView; projectKey?: string; taskKey?: string; mapName?: string; /** maps: a note to open in the map. */ notePath?: string; section?: (typeof SETTINGS_SECTIONS)[number] }
     }
 
 export type DelegateToolName = DelegateToolCall['tool']
@@ -177,4 +198,50 @@ export function withAsked(asked: string | undefined, description: string | undef
   if (!words || brief.includes(words)) return brief
   const quote = words.split('\n').map((line) => `> ${line}`.trimEnd()).join('\n')
   return brief ? `${quote}\n\n${brief}` : quote
+}
+
+/* ───────── What a Delegate without the board may do ───────── */
+
+/**
+ * With the board off (shared/product), the Delegate looks after mind maps and skills: it reads and searches notes,
+ * writes, edits and links them, shapes maps and points out what's missing. Nothing that files, routes or runs tasks,
+ * and nothing about the agents that would run them.
+ */
+export const MAPS_TOOLS = ['get_state', 'read_note', 'search_notes', 'check_map', 'propose_branch', 'manage_map', 'manage_project', 'update_settings', 'run_command', 'show', 'ask_user', 'show_snippet'] as const satisfies readonly DelegateToolName[]
+export const MAPS_STATE_FOCUSES = ['maps', 'projects', 'settings', 'commands'] as const satisfies readonly StateFocus[]
+export const MAPS_SHOW_VIEWS = ['maps', 'settings'] as const satisfies readonly ShowView[]
+export const MAPS_SETTINGS_SECTIONS = ['general', 'accounts', 'project', 'shortcuts', 'design', 'about'] as const satisfies readonly (typeof SETTINGS_SECTIONS)[number][]
+export const MAPS_MAP_ACTIONS = ['create', 'rename', 'delete', 'write_note', 'edit_note', 'delete_note'] as const satisfies readonly MapAction[]
+/** The settings a Delegate without the board may change: how Tanomu looks, and how hard it thinks. */
+export const MAPS_SETTINGS: readonly (keyof SettingsEdit)[] = ['theme', 'delegateEffort']
+
+const has = (list: readonly string[], value: string | undefined) => value !== undefined && list.includes(value)
+
+/**
+ * Why a tool call is outside what this Delegate may do, or undefined when it may. The MCP server only offers a
+ * Delegate its own tools (src/main/delegate/mcp-tools.ts); this is the same rule where the calls are carried out.
+ */
+export function toolRefusal(call: DelegateToolCall, scope: DelegateScope): string | undefined {
+  if (scope === 'board') return undefined
+  const noBoard = 'Tanomu has no board for now, so there are no tasks or agents to act on.'
+  if (!has(MAPS_TOOLS, call.tool)) return noBoard
+  switch (call.tool) {
+    case 'get_state':
+      return has(MAPS_STATE_FOCUSES, call.args.focus) ? undefined : `${noBoard} Read ${MAPS_STATE_FOCUSES.join(', ')}.`
+    case 'show':
+      if (!has(MAPS_SHOW_VIEWS, call.args.view)) return `${noBoard} Show the maps or settings.`
+      return call.args.section && !has(MAPS_SETTINGS_SECTIONS, call.args.section) ? `There is no ${call.args.section} page in Settings for now.` : undefined
+    case 'manage_map':
+      return has(MAPS_MAP_ACTIONS, call.args.action) ? undefined : `${noBoard} Maps can't be linked to tasks.`
+    case 'manage_project':
+      return call.args.skipReview !== undefined || call.args.key !== undefined ? `${noBoard} A project's key and review only matter for tasks.` : undefined
+    case 'update_settings': {
+      const other = Object.entries(call.args)
+        .filter(([key, value]) => value !== undefined && !MAPS_SETTINGS.includes(key as keyof SettingsEdit))
+        .map(([key]) => key)
+      return other.length ? `Those settings are for agents on the board, which is off for now: ${other.join(', ')}.` : undefined
+    }
+    default:
+      return undefined
+  }
 }

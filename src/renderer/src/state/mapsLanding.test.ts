@@ -30,3 +30,8 @@ test('the list of all maps keeps the map open behind it', () => {
 test('a project without maps stays on the empty maps', () => {
   assert.deepEqual(landOnMaps({ kind: 'maps' }, []), { kind: 'maps' })
 })
+
+test('an eval opens as asked, not on a map', () => {
+  const view = { kind: 'maps' as const, evalId: 'compare' }
+  assert.equal(landOnMaps(view, maps, { kind: 'maps', mapId: 'second' }), view)
+})

@@ -6,6 +6,7 @@ import { MoreHorizontal, Plus, UserRound } from '@/ds/icons'
 import { useActiveProject, useScop } from '@/state/store'
 import { addAccount, makeActive, refreshAccounts, removeAccount, renameAccount, signInAccount, useAccountUi } from '@/features/accounts'
 import { ADD_ACCOUNT_BINDING, NEXT_ACCOUNT_BINDING, TASK_ACCOUNT_BINDING } from '@/features/accounts'
+import { BOARD_ENABLED } from '@shared/product'
 import { Group, Page, Row } from './SettingsView'
 import './AccountSettings.css'
 
@@ -29,7 +30,10 @@ export function AccountSettings() {
   const choices: MenuItem[] = accounts.map((account) => ({ value: account.id, label: account.name }))
 
   return (
-    <Page title="Accounts" lede="The Claude accounts agents run on. Each one signs in on Anthropic’s page and Claude Code keeps the sign-in in your Keychain. Tanomu only sees who is signed in.">
+    <Page
+      title="Accounts"
+      lede={`The Claude accounts ${BOARD_ENABLED ? 'agents run' : 'the Delegate runs'} on. Each one signs in on Anthropic’s page and Claude Code keeps the sign-in in your Keychain. Tanomu only sees who is signed in.`}
+    >
       <Group title="Claude accounts">
         {accounts.map((account) => (
           <AccountRow key={account.id} account={account} active={account.id === active.id} several={several} />
@@ -43,18 +47,26 @@ export function AccountSettings() {
 
       {several && (
         <Group title="Which account runs">
-          <Row label="New work" hint={`Tasks in projects that don’t pick one, the Delegate and process scans. ${formatShortcut(NEXT_ACCOUNT_BINDING).join('')} switches.`}>
-            <Select label="Account for new work" value={active.id} options={choices} onChange={(id) => makeActive(id)} />
+          {/* Without the board (shared/product) the Delegate is all that runs, so there is no project or task to pick for. */}
+          <Row
+            label={BOARD_ENABLED ? 'New work' : 'Delegate'}
+            hint={`${BOARD_ENABLED ? 'Tasks in projects that don’t pick one, the Delegate and process scans.' : 'Every project’s Delegate runs on it.'} ${formatShortcut(NEXT_ACCOUNT_BINDING).join('')} switches.`}
+          >
+            <Select label={BOARD_ENABLED ? 'Account for new work' : 'Account for the Delegate'} value={active.id} options={choices} onChange={(id) => makeActive(id)} />
           </Row>
-          <Row label={`Project · ${project.name}`} hint="Its tasks run on this account.">
-            <Select
-              label={`Account for ${project.name}`}
-              value={project.accountId && accounts.some((a) => a.id === project.accountId) ? project.accountId : FOLLOW_ACTIVE}
-              options={[{ value: FOLLOW_ACTIVE, label: `Same as new work (${active.name})` }, ...choices]}
-              onChange={(id) => updateProject(project.id, { accountId: id === FOLLOW_ACTIVE ? undefined : id })}
-            />
-          </Row>
-          <Row label="One task" hint={`Pick one in the task’s sidebar (${formatShortcut(TASK_ACCOUNT_BINDING).join('')}). A task stays on the account it started on, and its conversation carries over when you move it.`} />
+          {BOARD_ENABLED && (
+            <Row label={`Project · ${project.name}`} hint="Its tasks run on this account.">
+              <Select
+                label={`Account for ${project.name}`}
+                value={project.accountId && accounts.some((a) => a.id === project.accountId) ? project.accountId : FOLLOW_ACTIVE}
+                options={[{ value: FOLLOW_ACTIVE, label: `Same as new work (${active.name})` }, ...choices]}
+                onChange={(id) => updateProject(project.id, { accountId: id === FOLLOW_ACTIVE ? undefined : id })}
+              />
+            </Row>
+          )}
+          {BOARD_ENABLED && (
+            <Row label="One task" hint={`Pick one in the task’s sidebar (${formatShortcut(TASK_ACCOUNT_BINDING).join('')}). A task stays on the account it started on, and its conversation carries over when you move it.`} />
+          )}
         </Group>
       )}
 

@@ -7,8 +7,9 @@ import type { PanelCall, PanelPatch } from '@shared/panel'
 import type { InstallStatus, UpdateStatus } from '@shared/release'
 import type { UsageLimits } from '@shared/limits'
 import type { SpaceReport } from '@shared/cleanup'
+import type { EvalEvent } from '@shared/evals'
 import { smallTrafficLights } from '@shared/traffic-lights'
-import { AGENT_EVENT_CHANNEL, DELEGATE_EVENT_CHANNEL, DISK_LOW_CHANNEL, FIX_PROGRESS_CHANNEL, FULL_SCREEN_CHANNEL, INSTALL_EVENT_CHANNEL, LIMITS_EVENT_CHANNEL, NATIVE_COMMAND_CHANNEL, OPEN_FOLDER_CHANNEL, PANEL_CALL_CHANNEL, PANEL_PATCH_CHANNEL, PANEL_SHOW_CHANNEL, PANEL_WATCH_CHANNEL, PR_EVENT_CHANNEL, REVIEW_EVENT_CHANNEL, STAGE_EVENT_CHANNEL, SWIPE_CHANNEL, UPDATE_EVENT_CHANNEL, VOICE_EVENT_CHANNEL, channel, type AreaHandlers, type AreaMethod, type InvokableArea } from '../main/ipc-contract'
+import { AGENT_EVENT_CHANNEL, DELEGATE_EVENT_CHANNEL, DISK_LOW_CHANNEL, EVAL_EVENT_CHANNEL, FIX_PROGRESS_CHANNEL, FULL_SCREEN_CHANNEL, INSTALL_EVENT_CHANNEL, LIMITS_EVENT_CHANNEL, NATIVE_COMMAND_CHANNEL, OPEN_FOLDER_CHANNEL, PANEL_CALL_CHANNEL, PANEL_PATCH_CHANNEL, PANEL_SHOW_CHANNEL, PANEL_WATCH_CHANNEL, PR_EVENT_CHANNEL, REVIEW_EVENT_CHANNEL, STAGE_EVENT_CHANNEL, SWIPE_CHANNEL, UPDATE_EVENT_CHANNEL, VOICE_EVENT_CHANNEL, channel, type AreaHandlers, type AreaMethod, type InvokableArea } from '../main/ipc-contract'
 
 /** Electron prefixes errors from main with "Error invoking remote method '…': Error: "; the UI wants just the reason. */
 const REMOTE_ERROR_PREFIX = /^Error invoking remote method '[^']+': (?:\w*Error: )?/
@@ -67,6 +68,7 @@ const workspace = area('workspace')
 const maps = area('maps')
 const agent = area('agent')
 const delegate = area('delegate')
+const evals = area('evals')
 const git = area('git')
 const sessions = area('sessions')
 const simulator = area('simulator')
@@ -134,6 +136,12 @@ const bridge: ScopBridge = {
       ipcRenderer.on(DELEGATE_EVENT_CHANNEL, forward)
       return () => void ipcRenderer.removeListener(DELEGATE_EVENT_CHANNEL, forward)
     },
+  },
+  evals: {
+    run: evals('run'),
+    stop: evals('stop'),
+    running: evals('running'),
+    onEvent: pushed<EvalEvent>(EVAL_EVENT_CHANNEL),
   },
   sessions: { list: sessions('list'), setup: sessions('setup') },
   git: {

@@ -1,12 +1,47 @@
 /* What the Delegate changed: compact, monochrome rows under its reply. */
+.delegate-changes-block {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  margin: 2px 0 0 24px;
+}
 .delegate-changes {
   display: flex;
   flex-direction: column;
+  align-self: stretch;
   gap: 1px;
-  margin: 2px 0 0 24px;
+  margin: 0;
   padding: 0;
   list-style: none;
 }
+
+/* Undo all: as quiet as a row's own Undo, under the rows. */
+.delegate-changes__undo-all {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: var(--radius-xs);
+  color: var(--fg-tertiary);
+  font-size: var(--text-mini);
+  font-weight: var(--weight-medium);
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    color var(--duration-fast) var(--ease-out);
+}
+.delegate-changes__undo-all:hover { background: var(--bg-hover); color: var(--fg-primary); }
+.delegate-changes__undo-all:focus-visible { outline: none; box-shadow: inset 0 0 0 1px var(--border-focus); }
+
+/* A row for a note opens it: the summary is the button. */
+.delegate-change__open {
+  text-align: left;
+  border-radius: var(--radius-xs);
+  cursor: default;
+}
+.delegate-change__open:hover { text-decoration: underline; text-decoration-color: var(--border-strong); text-underline-offset: 2px; }
+.delegate-change__open:focus-visible { outline: none; box-shadow: inset 0 0 0 1px var(--border-focus); }
 
 .delegate-change {
   display: flex;

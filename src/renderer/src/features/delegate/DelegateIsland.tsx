@@ -4,12 +4,15 @@ import { motion, useReducedMotion } from 'motion/react'
 import { IconButton, ProjectMark, Tooltip, chordFromEvent, ease, isTypingTarget, landing } from '@/ds'
 import { DropOverlay } from '@/features/board/Attachments'
 import { useFileDrop } from '@/features/board/useAttachFiles'
+import { BOARD_ENABLED, DELEGATE_SCOPE } from '@shared/product'
 import { bridge } from '@/bridge'
 import { isPanel } from '@/state/owner'
 import { useActiveProject, useConversation, useScop } from '@/state/store'
 import { openFrom } from './changeLog'
 import { undoLastChange } from './changes'
 import { DelegateComposer } from './DelegateComposer'
+import { isLeftOut, putBack, useViewContext } from './context'
+import { composerPlaceholder } from './copy'
 import { DelegateEmpty } from './DelegateEmpty'
 import { HistoryList, PastConversation, conversationTitle } from './DelegateHistory'
 import { DelegateMessageView, DelegateWorking } from './DelegateMessageView'
@@ -17,7 +20,7 @@ import { resetDelegate, resumeConversation, sendNowToDelegate, sendToDelegate, s
 import { DelegateQueue } from './DelegateQueue'
 import { Inbox } from './Inbox'
 import { useDelegatePlacement } from './placement'
-import { inboxItems } from './inbox-items'
+import { waitingItems } from './inbox-items'
 import { useDraft } from './useDraft'
 import './DelegateIsland.css'
 
@@ -28,8 +31,8 @@ const OPEN_EXCHANGES = 3
 
 /**
  * The Delegate of the project you're in, in three parts: an inbox of what's waiting
- * on you there at the top, a short and disposable log of what you asked and what it
- * did, and the capture bar at the foot. Switching project switches the conversation;
+ * on you there at the top (only with the board), a short and disposable log of what
+ * you asked and what it did, and the capture bar at the foot. Switching project switches the conversation;
  * the header names the project. The shell shows it in a small floating window or a
  * panel docked on the right (⌘J opens it, ⌘⇧J moves it between the two). The menu
  * bar panel shows it alone, with a way into the main window in place of those.
@@ -45,7 +48,7 @@ export function DelegateIsland() {
   const input = useRef<HTMLTextAreaElement>(null)
   const inbox = useRef<HTMLDivElement>(null)
   const tasks = useScop((s) => s.tasks)
-  const waiting = useMemo(() => inboxItems(tasks, [project]).length, [tasks, project])
+  const waiting = useMemo(() => waitingItems(tasks, [project]).length, [tasks, project])
   const [showEarlier, setShowEarlier] = useState(false)
   const allHistory = useScop((s) => s.delegateHistory)
   const history = useMemo(() => (allHistory ?? []).filter((c) => c.projectId === project.id), [allHistory, project.id])
@@ -62,6 +65,7 @@ export function DelegateIsland() {
   const initialIds = useRef(new Set(messages.map((message) => message.id)))
   const sentLanding = landing({ bubble: true, reduced: useReducedMotion() ?? false })
   const placement = useDelegatePlacement()
+  const viewContext = useViewContext()
 
   useEffect(startDelegate, [])
   useEffect(() => input.current?.focus(), [])
@@ -87,8 +91,11 @@ export function DelegateIsland() {
     const { files } = draft
     // Links still being read finish first, with their chips spinning in the message box.
     const links = await draft.links.settle(text).finally(() => (sending.current = false))
+    // The chip in the box says whether what you have open goes with the message; after it, it's back in.
+    const withoutView = isLeftOut(viewContext?.key)
     draft.clear()
-    void (now ? sendNowToDelegate(text, files, links, project.id) : sendToDelegate(text, files, links, project.id))
+    putBack()
+    void (now ? sendNowToDelegate(text, files, links, project.id, withoutView) : sendToDelegate(text, files, links, project.id, withoutView))
   }
 
   const pickExample = (prompt: string) => {
@@ -131,7 +138,7 @@ export function DelegateIsland() {
           <>
             <h2 className="delegate-island__title">
               Delegate
-              <span className="delegate-island__project" title={`${project.name}’s Delegate: its tasks, questions and news`}>
+              <span className="delegate-island__project" title={`${project.name}’s Delegate: ${BOARD_ENABLED ? 'its tasks, questions and news' : 'its mind maps and skills'}`}>
                 <ProjectMark name={project.name} color={project.color} image={project.image} size="sm" />
                 <span className="truncate">{project.name}</span>
               </span>
@@ -155,7 +162,8 @@ export function DelegateIsland() {
           </Tooltip>
         )}
       </header>
-      {!past && <Inbox listRef={inbox} onLeave={() => input.current?.focus()} />}
+      {/* Only tasks ask things, so without the board (shared/product) there is no inbox. */}
+      {!past && BOARD_ENABLED && <Inbox listRef={inbox} onLeave={() => input.current?.focus()} />}
       <div className="delegate-island__scroll" ref={follow.ref} onScroll={follow.onScroll}>
         {past === 'list' ? (
           <HistoryList conversations={history} onOpen={setPast} />
@@ -202,7 +210,8 @@ export function DelegateIsland() {
         onSendNow={() => void send(true)}
         onStop={() => stopDelegate(project.id)}
         inputRef={input}
-        placeholder={several ? `What needs doing in ${project.name}?` : undefined}
+        context={viewContext}
+        placeholder={composerPlaceholder(DELEGATE_SCOPE, project.name, several)}
       />
       <DropOverlay visible={drop.dragging} label="Drop to attach to your message" />
     </div>

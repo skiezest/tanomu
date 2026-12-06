@@ -8,25 +8,30 @@ import { replyForTask, type TaskMessage } from '@shared/delegate-tasks'
 import { needsDelegate, plainUpdates, type TaskUpdate } from '@shared/delegate-updates'
 import type { LinkPreview } from '@shared/links'
 import { mergeQueued, type QueuedMessage } from '@shared/queue'
+import { BOARD_ENABLED } from '@shared/product'
 import type { Attachment, DelegateExchange, DelegateMessage, ID, Project } from '@shared/types'
 import { bridge } from '@/bridge'
 import { Button, dismissToast, toast } from '@/ds'
 import { newId, now } from '@/state/ids'
 import { isPanel, owned } from '@/state/owner'
 import { conversationOf, taskKey, useScop, type ScopState } from '@/state/store'
+import { isParked, parkedEnd, showDelegate, useStrip } from '@/state/strip'
 import { setupContext } from '@/features/guide/steps'
 import { addToQueue, delegateQueueKey, queuedMessage, takeAllFromQueue, takeFromQueue, useQueueHolds } from '@/features/board/queue'
-import { inboxItems } from './inbox-items'
+import { waitingItems } from './inbox-items'
 import { newQuestions } from './questions'
 import { bindTurn, delegateMessage, replyId, replyText, updateReply } from './reply'
 import { runDelegateTool } from './tools'
+import { addStep, worthTelling } from './work'
 import { findProject, type ToolContext } from './tools/lookup'
 import { currentMilestones, detectUpdates, followedTasks, mergeUpdates, stillStanding, updatesByProject, type Milestones } from './updates'
 
 /**
  * Each project has its own Delegate: its own conversation (in the store, by project id), its
  * own Claude session in main, its own inbox and its own news. The one you talk to is the
- * project you're in; switching project switches the conversation.
+ * project you're in; switching project switches the conversation. Without the board
+ * (shared/product) it has no inbox or news: nothing watches tasks, and it looks after the
+ * project's maps and skills.
  */
 
 /** How much of the conversation travels with each turn (used when the Delegate's session starts over). */
@@ -77,8 +82,8 @@ export function nextDelegateNews(): ID | undefined {
  * files (so they can go on the tasks it files) and as text for its prompt.
  */
 export const sendToDelegate = owned('delegate.send', sendToDelegateAsOwner)
-async function sendToDelegateAsOwner(text: string, files: Attachment[] = [], links: LinkPreview[] = [], projectId = useScop.getState().activeProjectId): Promise<void> {
-  const message = queuedMessage(text, files, links.length ? { links } : {})
+async function sendToDelegateAsOwner(text: string, files: Attachment[] = [], links: LinkPreview[] = [], projectId = useScop.getState().activeProjectId, withoutView = false): Promise<void> {
+  const message = queuedMessage(text, files, queueExtras(links, withoutView))
   // Mid-turn, your message waits in the Delegate's queue and goes when the turn ends.
   if (turnIn(projectId).turnId) return addToQueue(delegateQueueKey(projectId), message)
   stopped.delete(projectId)
@@ -103,9 +108,10 @@ async function startTurn(projectId: ID, messages: QueuedMessage[]): Promise<void
   const { text, attachments: files, links } = mergeQueued(messages)
   const attachments = [...files, ...links.flatMap((link) => link.attachments)]
   setTurn(projectId, { turnId, activity: 'Thinking' })
+  turnWork.set(turnId, { started: Date.now(), steps: [], reads: 0, searches: 0 })
   try {
     await bridge.delegate.send({
-      ...turnBasics(state, projectId, turnId, history),
+      ...turnBasics(state, projectId, turnId, history, messages.at(-1)?.withoutView),
       text,
       attachments: attachments.length ? attachments : undefined,
       links: links.length ? links.map(({ service, url, title, text, attachments }) => ({ service, url, title, text, files: attachments.map((a) => a.name) })) : undefined,
@@ -133,9 +139,14 @@ export const sendDelegateQueuedNow = owned('delegate.sendQueuedNow', async (proj
 })
 
 /** Sends what's in the message box straight away, interrupting the Delegate instead of queueing it. */
-export const sendNowToDelegate = owned('delegate.sendNow', (text: string, files: Attachment[], links: LinkPreview[], projectId: ID): Promise<void> =>
-  interruptWith(projectId, queuedMessage(text, files, links.length ? { links } : {})),
+export const sendNowToDelegate = owned('delegate.sendNow', (text: string, files: Attachment[], links: LinkPreview[], projectId: ID, withoutView?: boolean): Promise<void> =>
+  interruptWith(projectId, queuedMessage(text, files, queueExtras(links, !!withoutView))),
 )
+
+/** What a message to the Delegate carries besides its text and files. */
+function queueExtras(links: LinkPreview[], withoutView: boolean): Partial<QueuedMessage> {
+  return { ...(links.length ? { links } : {}), ...(withoutView ? { withoutView: true } : {}) }
+}
 
 async function interruptWith(projectId: ID, message: QueuedMessage): Promise<void> {
   stopped.delete(projectId)
@@ -164,12 +175,12 @@ function deliverDelegateQueues() {
 /**
  * Wakes the Delegate of the project you're in for something that happened during setup (a folder
  * was opened), with no message from the user: it picks the setup up from there. Does nothing
- * mid-turn or once setup is over.
+ * mid-turn, once setup is over, or without the board (setup leads to a first task).
  */
 export async function wakeDelegateForSetup(event: SetupEvent): Promise<void> {
   const state = useScop.getState()
   const projectId = state.activeProjectId
-  const setup = setupContext(state)
+  const setup = setupOf(state)
   if (!setup || turnIn(projectId).turnId) return
   const turnId = newId()
   bindTurn(turnId, projectId)
@@ -181,21 +192,28 @@ export async function wakeDelegateForSetup(event: SetupEvent): Promise<void> {
   }
 }
 
-/** What every turn carries: the boards, whose Delegate it is, where the user is, what waits on them there, and how far setup is. */
-function turnBasics(state: ScopState, projectId: ID, turnId: ID, history: DelegateRequest['history']) {
-  const waiting = inboxItems(state.tasks, state.projects.filter((p) => p.id === projectId))
+/** Setup hands off a first task, so it is only there with the board (shared/product). */
+const setupOf = (state: ScopState) => (BOARD_ENABLED ? setupContext(state) : undefined)
+
+/**
+ * What every turn carries: the boards, whose Delegate it is, where the user is, what waits on them there, and how far
+ * setup is. Without the board nothing waits and there is no setup, so a turn is the maps, the view and the message.
+ */
+function turnBasics(state: ScopState, projectId: ID, turnId: ID, history: DelegateRequest['history'], withoutView = false) {
+  const waiting = waitingItems(state.tasks, state.projects.filter((p) => p.id === projectId))
   return {
     turnId,
     projects: state.projects.map(projectSummary),
     projectId,
     history,
-    viewing: viewing(state),
+    // You took the open note out of the message (the chip in the message box), so "this" means nothing in particular.
+    viewing: withoutView ? 'nothing in particular: the user left what they have open out of this message' : viewing(state),
     waiting: {
       permissions: waiting.filter((i) => i.kind === 'permission').length,
       questions: waiting.filter((i) => i.kind === 'question').length,
       reviews: waiting.filter((i) => i.kind === 'review').length,
     },
-    setup: setupContext(state),
+    setup: setupOf(state),
   }
 }
 
@@ -246,7 +264,7 @@ async function resumeConversationAsOwner(projectId: ID, conversationId: ID): Pro
 export function revealDelegate(projectId?: ID): void {
   const state = useScop.getState()
   if (projectId && projectId !== state.activeProjectId && state.projects.some((p) => p.id === projectId)) state.setProject(projectId)
-  useScop.getState().setUi({ delegateOpen: true })
+  showDelegate()
 }
 
 function handleEvent(event: DelegateEvent) {
@@ -265,9 +283,12 @@ function handleEvent(event: DelegateEvent) {
     case 'text':
       if (update) startUpdateReply(event.turnId, update.updates)
       return updateReply(event.turnId, (m) => ({ ...m, text: m.text ? `${m.text}\n\n${event.text}` : event.text }))
-    case 'activity':
+    case 'activity': {
+      const work = turnWork.get(event.turnId)
+      if (work) work.steps = addStep(work.steps, event.activity)
       if (isCurrent) setTurn(projectId, { ...turnIn(projectId), activity: event.activity })
       return
+    }
     case 'tool-call':
       return void runTool(event)
     case 'done': {
@@ -276,6 +297,7 @@ function handleEvent(event: DelegateEvent) {
       if (event.error) updateReply(event.turnId, (m) => ({ ...m, text: [m.text, `I couldn’t finish that: ${event.error}`].filter(Boolean).join('\n\n'), ...(event.fix && { fix: event.fix }) }))
       if (isCurrent) setTurn(projectId, IDLE)
       sentByTurn.delete(event.turnId)
+      keepWork(event.turnId)
       // An answer to another Delegate goes back to it; the asking conversation shows it, so it isn't news here.
       const peer = peerTurns.get(event.turnId)
       if (peer) {
@@ -286,7 +308,10 @@ function handleEvent(event: DelegateEvent) {
         return scheduleUpdates(projectId)
       }
       // You left the project mid-turn, or the Delegate took you elsewhere (opening another project's task): its answer is news there.
-      if (projectId !== useScop.getState().activeProjectId && replyText(event.turnId)) announce(projectId, replyText(event.turnId))
+      // So is any answer that lands while you're in another app: a notification says it's back. Or while the Delegate
+      // waits at the maps' edge: its lip gets a dot.
+      const away = projectId !== useScop.getState().activeProjectId || !document.hasFocus() || isParked('delegate')
+      if (away && replyText(event.turnId)) announce(projectId, replyText(event.turnId))
       scheduleUpdates(projectId)
     }
   }
@@ -428,8 +453,9 @@ function finishUpdate(turnId: ID, { projectId, updates }: UpdateTurn, error?: st
   scheduleUpdates(projectId)
 }
 
-/** Whether you're looking at the project's Delegate right now. */
-const seeing = (state: Pick<ScopState, 'delegateOpen' | 'activeProjectId'>, projectId: ID) => state.delegateOpen && state.activeProjectId === projectId
+/** Whether you're looking at the project's Delegate right now: open, and not waiting at the maps' edge (state/strip.ts). */
+const seeing = (state: Pick<ScopState, 'delegateOpen' | 'activeProjectId'>, projectId: ID) =>
+  state.delegateOpen && state.activeProjectId === projectId && !isParked('delegate')
 
 /**
  * Something a project's Delegate said that you didn't see said. Unless you're looking at that
@@ -480,7 +506,22 @@ function preview(markdown: string): string {
   return plain.length > PREVIEW_CHARS ? `${plain.slice(0, PREVIEW_CHARS).trimEnd()}…` : plain
 }
 
+/** What each turn you started has done so far, by turn id: kept on its reply when it ends (work.ts). */
+const turnWork = new Map<ID, { started: number; steps: string[]; reads: number; searches: number }>()
+
+/** Folds a finished turn's work into a line above its reply, when there was work worth telling. */
+function keepWork(turnId: ID) {
+  const work = turnWork.get(turnId)
+  turnWork.delete(turnId)
+  if (!work || !delegateMessage(replyId(turnId))) return
+  const kept = { ms: Date.now() - work.started, steps: work.steps, reads: work.reads, searches: work.searches }
+  if (worthTelling(kept)) updateReply(turnId, (m) => ({ ...m, work: kept }))
+}
+
 async function runTool(event: Extract<DelegateEvent, { type: 'tool-call' }>) {
+  const work = turnWork.get(event.turnId)
+  if (work && event.call.tool === 'read_note') work.reads++
+  if (work && event.call.tool === 'search_notes') work.searches++
   const files = delegateMessage(event.turnId)?.attachments ?? []
   const peer = peerTurns.get(event.turnId)
   const ctx: ToolContext = { turnId: event.turnId, projectId: event.projectId, files, messageDelegate, ...(peer && (peer.asker === 'task' ? { fromTask: peer.from.key } : { from: peer.from })) }
@@ -505,6 +546,7 @@ const projectSummary = (project: ScopState['projects'][number]): DelegateProject
   statuses: project.statuses.map(({ name, category, instructions }) => ({ name, category, ...(instructions?.trim() && { instructions: instructions.trim() }) })),
   labels: project.labels.map((l) => l.name),
   maps: project.maps.map((m) => m.name),
+  skillsMaps: project.maps.filter((m) => m.kind === 'skills').map((m) => m.name),
 })
 
 /** What the user is looking at, in words, so "this task" means something. */
@@ -726,18 +768,26 @@ export function startDelegate(): void {
   started = true
   bridge.delegate.onEvent(handleEvent)
   // Questions already waiting at launch are in the inbox; only new ones toast.
-  watchTasks(useScop.getState(), true)
-  announceQuestions(useScop.getState(), true)
+  if (BOARD_ENABLED) {
+    watchTasks(useScop.getState(), true)
+    announceQuestions(useScop.getState(), true)
+  }
   // Queues left from before a restart go now; later ones go as each turn ends.
   deliverDelegateQueues()
   useTurns.subscribe(deliverDelegateQueues)
   useQueueHolds.subscribe(deliverDelegateQueues)
+  // Sliding back to a Delegate that waited at the edge shows what it said meanwhile.
+  useStrip.subscribe((strip, before) => {
+    const { delegateOpen, activeProjectId } = useScop.getState()
+    if (delegateOpen && parkedEnd(before) === 'delegate' && parkedEnd(strip) !== 'delegate') markSeen(activeProjectId)
+  })
   useScop.subscribe((state, previous) => {
     if (state.projects !== previous.projects) deliverDelegateQueues()
     // Opening the Delegate, or switching project with it open, shows that project's conversation.
     if (state.delegateOpen && !seeing(previous, state.activeProjectId)) markSeen(state.activeProjectId)
     if (state.projects !== previous.projects) forgetDeleted(state)
-    if (state.tasks === previous.tasks) return
+    // Without the board (shared/product), tasks left from before never wake the Delegate or toast a question.
+    if (!BOARD_ENABLED || state.tasks === previous.tasks) return
     // A workspace loading in (no tasks before) brings old questions, not new ones.
     const loading = previous.tasks.length === 0
     watchTasks(state, loading)
