@@ -390,6 +390,9 @@ export class GraphEngine {
     this.canvas.style.height = `${height}px`
     if (firstSize) this.view = { x: width / 2, y: height / 2, k: 1 }
     this.autoFit ||= firstSize
+    // Sizing a canvas clears it: draw it again now, before the browser paints, or it shows empty on every frame its
+    // pane is resizing (the window, the maps' columns sliding).
+    if (!firstSize) this.draw(performance.now())
     this.requestFrame()
   }
 

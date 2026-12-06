@@ -309,7 +309,7 @@ function handleEvent(event: DelegateEvent) {
       }
       // You left the project mid-turn, or the Delegate took you elsewhere (opening another project's task): its answer is news there.
       // So is any answer that lands while you're in another app: a notification says it's back. Or while the Delegate
-      // waits at the maps' edge: its lip gets a dot.
+      // waits at the maps' edge: its peek there gets a dot.
       const away = projectId !== useScop.getState().activeProjectId || !document.hasFocus() || isParked('delegate')
       if (away && replyText(event.turnId)) announce(projectId, replyText(event.turnId))
       scheduleUpdates(projectId)

@@ -9,11 +9,13 @@ export const ease = {
   inOut: [0.65, 0, 0.35, 1] as const,
 }
 
-/** Durations in seconds, the same as --duration-instant, --duration-fast and --duration-normal. */
+/** Durations in seconds, the same as --duration-instant, --duration-fast, --duration-normal and --duration-slide. */
 export const duration = {
   instant: 0.08,
   fast: 0.14,
   normal: 0.22,
+  /** The maps' columns sliding over while their ends take turns (--ease-slide). */
+  slide: 0.8,
 }
 
 export const spring = {

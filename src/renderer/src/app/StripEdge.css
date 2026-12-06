@@ -1,0 +1,100 @@
+/* How much of a waiting or sliding column shows (--strip-shown), and the lane that holds its room meanwhile
+   (--strip-lane, ds/slide.ts), registered so they transition. App.css draws the Delegate with them, MapsView.css
+   the sidebar. */
+@property --strip-shown {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+@property --strip-lane {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+/* The target over a waiting column's peek and the gap beside it: as wide as what shows of it, at rest and while the
+   row leans toward it (App.css), so the whole peek is one target. It's in the frame, which doesn't lean. */
+.strip-edge {
+  position: absolute;
+  z-index: 5;
+  top: 0;
+  bottom: var(--window-inset);
+  width: calc(var(--strip-peek) + var(--island-gap));
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-island);
+  background: transparent;
+  cursor: pointer;
+  -webkit-app-region: no-drag;
+  transition: width var(--duration-lean) var(--ease-settle);
+}
+.strip-edge[data-side='left'] { left: var(--window-inset); }
+.strip-edge[data-side='right'] { right: var(--window-inset); }
+.strip-edge[data-peeking] { width: calc(var(--strip-peek) + var(--strip-peek-lean) + var(--strip-pull, 0px) + var(--island-gap)); }
+.app__frame[data-pulling] .strip-edge { transition: none; }
+.strip-edge:focus-visible { outline: 1px solid var(--border-focus); outline-offset: -1px; }
+
+/* A small glass button once the row leans: a chevron toward the column's side, no name. It sits over the part of the
+   peek clear of the fade, halfway down the column, and only fades in; it doesn't travel. */
+.strip-edge__button {
+  position: absolute;
+  top: 50%;
+  display: grid;
+  place-items: center;
+  width: var(--strip-peek-button);
+  height: var(--strip-peek-button);
+  border-radius: var(--radius-full);
+  background: color-mix(in srgb, var(--bg-raised) 62%, transparent);
+  backdrop-filter: var(--blur-overlay);
+  box-shadow:
+    inset 0 0 0 0.5px var(--border-default),
+    0 0 0 0.5px var(--border-default),
+    var(--shadow-sm);
+  color: var(--fg-secondary);
+  opacity: 0;
+  scale: 0.96;
+  transition:
+    opacity var(--duration-peek-button-out) var(--ease-settle),
+    scale var(--duration-peek-button-out) var(--ease-settle);
+  pointer-events: none;
+}
+/* Centred between the fade's inner end and the far side of what shows while leaning. */
+.strip-edge[data-side='left'] .strip-edge__button {
+  left: calc((var(--strip-peek-fade-lean) + var(--strip-peek) + var(--strip-peek-lean)) / 2);
+  translate: -50% -50%;
+}
+.strip-edge[data-side='right'] .strip-edge__button {
+  right: calc((var(--strip-peek-fade-lean) + var(--strip-peek) + var(--strip-peek-lean)) / 2);
+  translate: 50% -50%;
+}
+.strip-edge[data-peeking] .strip-edge__button {
+  opacity: 1;
+  scale: 1;
+  transition-duration: var(--duration-peek-button-in);
+}
+@media (prefers-reduced-transparency: reduce) {
+  .strip-edge__button { background: var(--bg-raised); backdrop-filter: none; }
+}
+
+/* The Delegate's news, or its work going on while it waits at the edge: on the peek at rest, a few pixels in from its
+   inner edge; on the button's shoulder once the row leans. */
+.strip-edge__dot {
+  position: absolute;
+  top: calc(50% - 3px);
+  width: 6px;
+  height: 6px;
+  border-radius: var(--radius-full);
+  background: var(--fg-primary);
+  box-shadow: 0 0 0 2px var(--bg-island-solid);
+}
+.strip-edge[data-side='right'] > .strip-edge__dot { left: calc(var(--island-gap) + var(--space-2)); }
+.strip-edge[data-peeking] > .strip-edge__dot { display: none; }
+.strip-edge__button .strip-edge__dot { top: 1px; right: 1px; box-shadow: 0 0 0 1.5px var(--bg-raised); }
+.strip-edge[data-working] .strip-edge__dot { animation: strip-edge-pulse var(--duration-pulse) ease-in-out infinite; }
+@keyframes strip-edge-pulse {
+  0%, 100% { opacity: 0.35; }
+  50% { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .strip-edge[data-working] .strip-edge__dot { animation: none; }
+}

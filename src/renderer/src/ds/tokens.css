@@ -91,6 +91,19 @@
   --ease-out: cubic-bezier(0.19, 1, 0.22, 1);
   --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
   --ease-spring: cubic-bezier(0.34, 1.36, 0.64, 1);
+  /* The sliding columns' springs (knowledge/design/sliding-columns.md), sampled for CSS. --ease-settle is a critically
+     damped spring (no overshoot), the same curve at any stiffness once its duration is 7/ω: the lean (ω 13), the veil
+     thinning (ω 12), lifting (ω 9) and falling (ω 7), the peek's button (ω 18). --ease-slide is ω 10, ζ 0.8: the
+     columns sliding over, about 1.5% past and back. */
+  --ease-settle: linear(0, 0.049, 0.156, 0.283, 0.408, 0.522, 0.62, 0.702, 0.769, 0.822, 0.864, 0.897, 0.922, 0.941, 0.956, 0.967, 0.976, 0.982, 0.987, 0.99, 1);
+  --ease-slide: linear(0, 0.0273, 0.0955, 0.1875, 0.2909, 0.3965, 0.4982, 0.5921, 0.6759, 0.7488, 0.8104, 0.8615, 0.9028, 0.9355, 0.9607, 0.9796, 0.9933, 1.0029, 1.0091, 1.0129, 1.0147, 1.0152, 1.0147, 1.0136, 1.0122, 1.0107, 1.0091, 1.0075, 1.0061, 1.0048, 1.0038, 1.0028, 1);
+  --duration-lean: 540ms;
+  --duration-slide: 800ms;
+  --duration-veil-thin: 580ms;
+  --duration-veil-lift: 780ms;
+  --duration-veil-fall: 1000ms;
+  --duration-peek-button-in: 390ms;
+  --duration-peek-button-out: 290ms;
   --duration-instant: 80ms;
   --duration-fast: 140ms;
   --duration-normal: 220ms;
@@ -158,10 +171,22 @@
   /* Room a bottom bar leaves on its right for the Delegate launcher floating over the window's corner. */
   --launcher-clearance: 248px;
   --island-gap: 8px;
-  /* The lane at the window's side where a column waits while the maps' ends take turns (app/StripLip), and its grabber. */
-  --strip-lane: 18px;
-  --strip-lip: 14px;
-  --strip-grabber-height: 28px;
+  /* A column waiting at the window's side while the maps' ends take turns (app/StripEdge): how much of it peeks in at
+     rest, enough to read the start of its header; how far the whole row of columns leans toward it under the pointer;
+     and the band at the window's inside edge where whatever it cuts fades out, narrower while leaning so the peek
+     reads more solid. */
+  --strip-peek: 60px;
+  --strip-peek-lean: 100px;
+  --strip-peek-fade: 36px;
+  --strip-peek-fade-lean: 26px;
+  /* How long the pointer rests on that edge before the row leans, so passing by (or reaching for the window's edge to resize it) doesn't. */
+  --strip-peek-intent: 80ms;
+  /* The glass button over a leaning peek, centred on the column's height. */
+  --strip-peek-button: 32px;
+  /* A waiting column is veiled like a closed drawer: the window's own colour over it, and how much of that stays
+     while the row leans toward it. */
+  --strip-veil: linear-gradient(color-mix(in srgb, var(--bg-app-solid) 66%, transparent), color-mix(in srgb, var(--bg-app-solid) 70%, transparent));
+  --strip-veil-leaning: 0.72;
   --row-height: 36px;
   /* A row in a navigation list (the sidebar, Settings' sections) and the icon beside its label. */
   --nav-item-height: 28px;
@@ -478,5 +503,12 @@
     --duration-slow: 0ms;
     --duration-beat: 0ms;
     --duration-flash: 0ms;
+    --duration-lean: 0ms;
+    --duration-slide: 0ms;
+    --duration-veil-thin: 0ms;
+    --duration-veil-lift: 0ms;
+    --duration-veil-fall: 0ms;
+    --duration-peek-button-in: 0ms;
+    --duration-peek-button-out: 0ms;
   }
 }

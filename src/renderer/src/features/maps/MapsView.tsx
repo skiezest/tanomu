@@ -88,7 +88,7 @@ interface MapsLayoutProps {
 function MapsLayout({ mapId, path, sidebar: renderSidebar, children }: MapsLayoutProps) {
   const sidebar = useCollapsibleSidebar(mapId, path)
   return (
-    <div ref={sidebar.rootRef} className="maps-view" data-sidebar={sidebar.open ? 'open' : 'collapsed'}>
+    <div ref={sidebar.rootRef} className="maps-view" data-sidebar={sidebar.open ? 'open' : 'collapsed'} data-parked={sidebar.parked || undefined}>
       <Group orientation="horizontal" className="maps-view__layout" id="maps-layout">
         <Panel
           id="maps-sidebar"

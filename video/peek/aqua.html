@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=1080" />
+    <meta name="color-scheme" content="light" />
+    <title>Peeking columns, Aqua</title>
+    <!-- The peeking-columns showcase, Aqua cut: the same Mail window, its four columns islands in a padded window
+         (like Tanomu's), in a modern take on Aqua: SF Pro and SF Symbols, continuous corners, gel lights and a gel default
+         button, glassy toolbar buttons, documents drawn as Aqua drew them, pinstriped chrome, a blue swoosh on the
+         desktop. The title bar shows which columns are in view. The island that doesn't fit peeks 60px in at the
+         window's inside edge under a veil, like a closed drawer; point at it and the pointing hand comes up, the
+         whole row slides toward it and a small glass button with an arrow fades in on it; click and the row carries
+         on over and the veil lifts. aqua.js drives it; record.mjs records it on a virtual clock.
+
+         Icons are <i class="sf" data-sf="name">: aqua.js puts in the SF Symbol of that name, a glyph of SF Pro. -->
+    <link rel="stylesheet" href="peek.css" />
+    <link rel="stylesheet" href="aqua.css" />
+  </head>
+  <body>
+    <div class="screen">
+      <svg class="wall" viewBox="0 0 1080 1080" preserveAspectRatio="none" aria-hidden="true">
+        <defs>
+          <linearGradient id="w-sky" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#eef5fe" />
+            <stop offset=".5" stop-color="#c9def7" />
+            <stop offset="1" stop-color="#94bdf0" />
+          </linearGradient>
+          <linearGradient id="w-deep" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stop-color="#2f7ae6" stop-opacity=".55" />
+            <stop offset=".6" stop-color="#4d93f0" stop-opacity=".4" />
+            <stop offset="1" stop-color="#7fb4f5" stop-opacity=".15" />
+          </linearGradient>
+          <linearGradient id="w-band" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stop-color="#fff" stop-opacity="0" />
+            <stop offset=".4" stop-color="#fff" stop-opacity=".85" />
+            <stop offset="1" stop-color="#fff" stop-opacity=".1" />
+          </linearGradient>
+          <filter id="w-soft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="16" /></filter>
+          <filter id="w-fine" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation="1.2" /></filter>
+        </defs>
+        <rect width="1080" height="1080" fill="url(#w-sky)" />
+        <!-- A deep blue swoosh rising from the bottom left, and the light catching its crest. -->
+        <path d="M-120 1010 C 220 850 560 1000 1200 640 L 1200 1200 L -120 1200 Z" fill="url(#w-deep)" filter="url(#w-soft)" />
+        <path d="M-80 985 C 260 840 600 975 1160 650" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="2.5" filter="url(#w-fine)" />
+        <path d="M-80 1040 C 300 900 640 1030 1160 740" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="2" filter="url(#w-fine)" />
+        <!-- A soft white band sweeping across the top. -->
+        <path d="M-120 250 C 180 70 560 10 1200 120 L 1200 175 C 560 80 220 150 -120 330 Z" fill="url(#w-band)" filter="url(#w-soft)" />
+        <path d="M-60 175 C 260 40 620 0 1150 70" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="2" filter="url(#w-fine)" />
+      </svg>
+      <div class="app">
+        <div class="app__bar">
+          <div class="lights"><i></i><i></i><i></i></div>
+          <!-- Which columns are in view: one bar each, as wide as its column, filled as far as it shows. -->
+          <div class="colmap" aria-hidden="true"><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i></div>
+          <div class="search app__search"><i class="sf" data-sf="magnifyingglass"></i>Search</div>
+        </div>
+        <div class="cols">
+          <div class="track">
+            <aside class="island side">
+              <div class="toolbar"><h1>Mailboxes</h1></div>
+              <div class="group">
+                <div class="group__label">Favorites</div>
+                <div class="row" data-on><i class="sf" data-sf="tray"></i><span>Inbox</span><b>4</b></div>
+                <div class="row"><i class="sf" data-sf="star"></i><span>VIP</span><b>2</b></div>
+                <div class="row"><i class="sf" data-sf="flag"></i><span>Flagged</span></div>
+                <div class="row"><i class="sf" data-sf="doc"></i><span>Drafts</span><b>1</b></div>
+                <div class="row"><i class="sf" data-sf="paperplane"></i><span>Sent</span></div>
+                <div class="row"><i class="sf" data-sf="archivebox"></i><span>Archive</span></div>
+                <div class="row"><i class="sf" data-sf="trash"></i><span>Trash</span></div>
+              </div>
+              <div class="group">
+                <div class="group__label">Mailboxes</div>
+                <div class="row"><i class="sf" data-sf="folder"></i><span>Projects</span><b>3</b></div>
+                <div class="row"><i class="sf" data-sf="folder"></i><span>Receipts</span></div>
+                <div class="row"><i class="sf" data-sf="folder"></i><span>Travel</span><b>1</b></div>
+                <div class="row"><i class="sf" data-sf="folder"></i><span>Newsletters</span><b>12</b></div>
+              </div>
+              <div class="veil"></div>
+            </aside>
+
+            <section class="island col mail-list">
+              <div class="toolbar"><h1>Inbox</h1><small>4 unread</small><div class="grow"></div><div class="tb"><i class="sf" data-sf="line.3.horizontal.decrease.circle"></i></div></div>
+              <div class="msg" data-on data-unread>
+                <div class="msg__top"><span class="msg__from">Maya Lindqvist</span><span class="msg__time">9:41</span></div>
+                <div class="msg__subject">Offsite agenda, final</div>
+                <div class="msg__preview">Here's the plan for Thursday. We start at ten with a short walk along the river, then split up.</div>
+              </div>
+              <div class="msg" data-unread>
+                <div class="msg__top"><span class="msg__from">Northwind Studio</span><span class="msg__time">8:12</span></div>
+                <div class="msg__subject">Invoice 2041</div>
+                <div class="msg__preview">Thanks for the quick turnaround on the refresh. November's invoice is attached.</div>
+              </div>
+              <div class="msg" data-unread>
+                <div class="msg__top"><span class="msg__from">Theo Park</span><span class="msg__time">Yesterday</span></div>
+                <div class="msg__subject">Re: Q1 roadmap</div>
+                <div class="msg__preview">Agreed on the first two. Let's push the third to February and see where we are.</div>
+              </div>
+              <div class="msg">
+                <div class="msg__top"><span class="msg__from">Ana Ruiz</span><span class="msg__time">Yesterday</span></div>
+                <div class="msg__subject">Photos from Lisbon</div>
+                <div class="msg__preview">Finally sorted through them. The one from the tram is still my favourite.</div>
+              </div>
+              <div class="msg" data-unread>
+                <div class="msg__top"><span class="msg__from">Field Notes Weekly</span><span class="msg__time">Mon</span></div>
+                <div class="msg__subject">Issue 112: Small tools</div>
+                <div class="msg__preview">Why the best tools are the ones you forget are there, and three that we use daily.</div>
+              </div>
+              <div class="msg">
+                <div class="msg__top"><span class="msg__from">Jonas Weber</span><span class="msg__time">Mon</span></div>
+                <div class="msg__subject">Lunch Thursday?</div>
+                <div class="msg__preview">There's a new ramen place near the office. Twelve thirty?</div>
+              </div>
+              <div class="msg">
+                <div class="msg__top"><span class="msg__from">Priya Natarajan</span><span class="msg__time">Sun</span></div>
+                <div class="msg__subject">Notes from the call</div>
+                <div class="msg__preview">Three things we agreed on, and one we didn't.</div>
+              </div>
+              <div class="msg">
+                <div class="msg__top"><span class="msg__from">Sam Okafor</span><span class="msg__time">Sat</span></div>
+                <div class="msg__subject">Bikes on Sunday</div>
+                <div class="msg__preview">Weather looks good. Meet at the bridge at nine?</div>
+              </div>
+            </section>
+
+            <section class="island col reader">
+              <div class="toolbar"><div class="grow"></div><div class="seg"><div class="tb"><i class="sf" data-sf="archivebox"></i></div><div class="tb"><i class="sf" data-sf="trash"></i></div></div><div class="seg"><div class="tb"><i class="sf" data-sf="arrowshape.turn.up.left"></i></div><div class="tb"><i class="sf" data-sf="arrowshape.turn.up.right"></i></div></div><div class="tb"><i class="sf" data-sf="square.and.pencil"></i></div></div>
+              <div class="letter">
+                <h2>Offsite agenda, final</h2>
+                <div class="who">
+                  <div class="avatar" data-hue="orange">ML</div>
+                  <div><div class="who__name">Maya Lindqvist</div><div class="who__to">To: Team</div></div>
+                  <div class="who__date">9:41</div>
+                </div>
+                <p>Hi all,</p>
+                <p>Here's the plan for Thursday. We start at ten with a short walk along the river, then split into three groups for the morning sessions.</p>
+                <p>After lunch we regroup to share what each group found, and finish early so nobody misses their train.</p>
+                <p>Bring something to write on. Laptops stay closed until two.</p>
+                <p>Maya</p>
+                <div class="file"><div class="doc"><b>PDF</b></div><div><div class="file__name">Offsite agenda.pdf</div><div class="file__size">2 pages · 248 KB</div></div></div>
+              </div>
+            </section>
+
+            <aside class="island details">
+              <div class="toolbar"><h1>Details</h1></div>
+              <div class="person">
+                <div class="avatar person__avatar" data-hue="orange">ML</div>
+                <div class="person__name">Maya Lindqvist</div>
+                <div class="person__role">Studio lead</div>
+                <div class="person__acts">
+                  <span><i class="sf" data-sf="envelope"></i></span><span><i class="sf" data-sf="video"></i></span><span><i class="sf" data-sf="calendar"></i></span>
+                </div>
+              </div>
+              <div class="group__label">In this email</div>
+              <div class="evcard">
+                <div class="evcard__top">
+                  <b>Offsite</b>
+                  <span class="add"><span class="add__a">Add</span><span class="add__b"><i class="sf" data-sf="checkmark"></i>Added</span></span>
+                </div>
+                <div class="evcard__line"><i class="sf" data-sf="clock"></i>Thu 10 Dec, 10:00</div>
+                <div class="evcard__line"><i class="sf" data-sf="mappin"></i>Riverside studio</div>
+              </div>
+              <div class="group__label">Attachment</div>
+              <div class="thumb">
+                <div class="well">
+                  <div class="sheet sheet--under"></div>
+                  <div class="sheet">
+                    <i class="sheet__title"></i><i class="sheet__sub"></i>
+                    <div class="sheet__pic"></div>
+                    <i></i><i></i><i style="width: 84%"></i><i></i><i style="width: 58%"></i>
+                  </div>
+                </div>
+                <div class="thumb__foot">
+                  <div class="doc doc--small"><b>PDF</b></div>
+                  <div><div class="thumb__name">Offsite agenda.pdf</div><div class="thumb__size">2 pages · 248 KB</div></div>
+                </div>
+              </div>
+              <div class="group__label">People</div>
+              <div class="people">
+                <div class="avatar" data-hue="orange">ML</div><div class="avatar" data-hue="blue">TP</div><div class="avatar" data-hue="green">AR</div><div class="avatar" data-hue="purple">JW</div>
+                <span>Team · 6</span>
+              </div>
+              <div class="veil"></div>
+            </aside>
+          </div>
+        </div>
+      </div>
+
+      <div class="label"><i class="sf label__back" data-sf="chevron.left"></i><i class="sf label__go" data-sf="chevron.right"></i></div>
+      <div class="ripple"></div>
+      <div class="cursor">
+        <svg class="cursor__arrow" viewBox="0 0 32 32" fill="none">
+          <g transform="translate(10 7)">
+            <path d="m6.148 18.473 1.863-1.003 1.615-.839-2.568-4.816h4.332l-11.379-11.408v16.015l3.316-3.221z" fill="#fff" />
+            <path d="m6.431 17 1.765-.941-2.775-5.202h3.604l-8.025-8.043v11.188l2.53-2.442z" fill="#000" />
+          </g>
+        </svg>
+        <!-- The pointing hand, over something that answers a click: its fingertip is the hotspot. -->
+        <svg class="cursor__hand" viewBox="0 0 32 32" fill="none">
+          <path d="M10.4 4.8a2.2 2.2 0 0 1 4.4 0V11.8a2 2 0 0 1 4 0v1a1.9 1.9 0 0 1 3.8 0V14a1.7 1.7 0 0 1 3.4 0v7c0 2.6-1 4.2-2.5 5.6v2.8H13.2v-2c-1.3-1-2.4-2.1-3.4-3.4L5.3 18.2a1.75 1.75 0 0 1 2.6-2.3l2.5 2.5Z" fill="#fff" stroke="#000" stroke-width="1.35" stroke-linejoin="round" />
+          <path d="M14.8 11.8v4.2M18.8 12.8v3.6M22.6 14v3" stroke="#000" stroke-width="1.1" stroke-linecap="round" />
+        </svg>
+      </div>
+    </div>
+    <script src="aqua.js"></script>
+  </body>
+</html>

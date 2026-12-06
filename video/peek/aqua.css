@@ -1,0 +1,473 @@
+/* The Aqua cut: the columns cut's Mail window as Tanomu-style islands in a padded window, in a modern take on Aqua.
+   Set in SF Pro with SF Symbols, as the Mac sets it: Chrome applies SF's optical sizes and its tracking for each size
+   itself (it measures the same as AppKit), so nothing here adds letter-spacing. Corners are continuous, as Apple
+   draws them: corner-shape superellipse(1.5) with the radius × 1.325 matches Core Animation's continuous curve to
+   within half a device pixel; capsules keep round ends. Aqua where it counts and nowhere else: gel on the lights
+   and the default button, from one recipe:
+     a body with depth (bright at the top, deepest just below the middle, lit again at the bottom),
+     a glow at the bottom where light passes through,
+     a specular highlight across the top half: its own capsule, inset from the edges, bright to clear,
+     a fine darker rim and a soft drop shadow.
+   Sizes and insets are whole or half pixels, so at 2x every rim and highlight lands on device pixels. Glassy white
+   capsules for the toolbar buttons, documents as Aqua drew them, pinstripes in the chrome only, crisp island edges,
+   a blue swoosh on the desktop. The rest stays calm: plain counts, soft avatars, a quiet tint for what's selected,
+   a glass button for the peek. Everything lines up: icons centred on their ink (aqua.js), the search 8px from the
+   window's top and right edges like the islands, the lights as far from the top as from the left.
+   Geometry is mirrored in aqua.js (the window, the inset and gap, the island widths). */
+
+:root {
+  --font-sans: 'SF Pro', system-ui, sans-serif;
+  --font-features: normal;
+  --weight-normal: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+  --tracking-tight: normal;
+  --tracking-title: normal;
+
+  --aqua: #1f7cf5;
+  /* Continuous corners: a radius r as Apple means it is calc(r * var(--k)) with corner-shape var(--cont). */
+  --cont: superellipse(1.5);
+  --k: 1.325;
+  --window-r: calc(26px * var(--k));
+  --island-radius: calc(18px * var(--k)); /* the window's 26 less its 8px inset, so the corners stay concentric */
+  --card-r: calc(13px * var(--k));
+  --well-r: calc(9px * var(--k));
+
+  --gel-blue:
+    radial-gradient(ellipse 66% 58% at 50% 100%, rgb(176 238 255 / 0.9), rgb(176 238 255 / 0)),
+    linear-gradient(180deg, #3a95f8 0%, #1d72e8 46%, #1767df 60%, #2f8cf5 86%, #58abfc 100%);
+  --gel-blue-edge:
+    inset 0 0 0 0.5px rgb(2 42 135 / 0.72),
+    inset 0 -1px 1px rgb(196 242 255 / 0.5),
+    0 1px 1px rgb(2 38 110 / 0.28),
+    0 3px 8px -2px rgb(22 102 230 / 0.4);
+  --gel-green:
+    radial-gradient(ellipse 66% 58% at 50% 100%, rgb(206 255 206 / 0.9), rgb(206 255 206 / 0)),
+    linear-gradient(180deg, #46c95e 0%, #26a740 46%, #1f9c39 60%, #3cbd54 86%, #6ad97e 100%);
+  --gel-green-edge:
+    inset 0 0 0 0.5px rgb(4 76 24 / 0.7),
+    inset 0 -1px 1px rgb(214 255 214 / 0.5),
+    0 1px 1px rgb(4 66 22 / 0.26),
+    0 3px 8px -2px rgb(36 160 64 / 0.38);
+  /* The specular highlight: near white at its top, clear by its lower edge. */
+  --gel-shine: linear-gradient(180deg, rgb(255 255 255 / 0.94) 0%, rgb(255 255 255 / 0.6) 45%, rgb(255 255 255 / 0.16) 100%);
+
+  /* Glossy white capsules: Aqua's push button, quietened. */
+  --glass: linear-gradient(180deg, #ffffff 0%, #f8f9fa 50%, #eceef2 100%);
+  --glass-edge: inset 0 0 0 0.5px rgb(20 30 50 / 0.22), 0 1px 1.5px rgb(20 30 50 / 0.1), 0 2px 5px -2px rgb(20 30 50 / 0.1);
+}
+
+/* SF Symbols: glyphs of SF Pro, set like text (aqua.js fills them in), centred in their own box. */
+.sf { flex: none; display: inline-block; font-style: normal; font-weight: inherit; line-height: 1; text-align: center; }
+
+/* ── The desktop: a light sky with a blue swoosh (the SVG in aqua.html), and peek.css's grain over it ── */
+.screen { background: #c9def7; }
+.wall { position: absolute; inset: 0; width: 100%; height: 100%; }
+.screen::after { opacity: 0.1; }
+
+/* ── The window: translucent pinstriped chrome over the swoosh, with a lit rim ── */
+.app {
+  position: absolute;
+  z-index: 1; /* over the desktop's grain */
+  left: 50px;
+  top: 130px;
+  width: 980px;
+  height: 820px;
+  overflow: hidden;
+  border-radius: var(--window-r);
+  corner-shape: var(--cont);
+  background:
+    linear-gradient(180deg, rgb(255 255 255 / 0.55), rgb(255 255 255 / 0) 44px),
+    repeating-linear-gradient(180deg, rgb(255 255 255 / 0.6) 0 1px, rgb(30 40 60 / 0.022) 1px 3px),
+    linear-gradient(180deg, rgb(246 247 250 / 0.82), rgb(230 233 239 / 0.86));
+  -webkit-backdrop-filter: blur(36px) saturate(1.7);
+  backdrop-filter: blur(36px) saturate(1.7);
+  /* The rim, drawn inside the edge so it follows the corners: a faint ring, bright where the light falls on the top
+     edge and catching it again along the bottom; then the edge itself and the shadows. */
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.22),
+    inset 0 1px 0 rgb(255 255 255 / 0.92),
+    inset 0 -1px 0 rgb(255 255 255 / 0.4),
+    0 0 0 0.5px rgb(10 30 70 / 0.28),
+    0 44px 90px -24px rgb(18 52 110 / 0.45),
+    0 14px 30px -12px rgb(18 52 110 / 0.25);
+}
+
+.app__bar { position: relative; z-index: 2; height: 44px; display: flex; align-items: center; }
+/* The column map, in the middle of the title bar: a bar for each column, as wide as it (to scale), filled over the
+   part of it inside the window (aqua.js sets each fill's clip). */
+.colmap { position: absolute; left: 50%; top: 19px; display: flex; gap: 3px; transform: translateX(-50%); }
+.colmap i { position: relative; height: 6px; border-radius: 3px; background: rgb(30 44 70 / 0.12); }
+.colmap i:nth-child(1), .colmap i:nth-child(4) { width: 16.5px; }
+.colmap i:nth-child(2) { width: 22px; }
+.colmap i:nth-child(3) { width: 28px; }
+.colmap b { position: absolute; inset: 0; border-radius: 3px; background: rgb(30 44 70 / 0.48); }
+
+/* The search: 8px in from the window's top and right edges, as the islands are from its sides. */
+.app__search {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  margin: 0;
+  width: 200px;
+  height: 28px;
+  gap: 5px;
+  padding: 0 11px;
+  border-radius: 14px;
+  background: linear-gradient(180deg, #eceef1, #fff 55%);
+  box-shadow: inset 0 0 0 0.5px rgb(20 30 50 / 0.24), inset 0 1px 2.5px rgb(20 30 50 / 0.16), 0 1px 0 rgb(255 255 255 / 0.9);
+  color: #858b94;
+}
+.app__search .sf { font-size: 13px; }
+
+/* The lights: 14px gel, set into the chrome as far from the window's top edge as from its left, so they sit
+   concentric with its corner. Each is lit from above: a crisp highlight across its top, the colour deepening to a
+   fine rim, and light coming back up through the bottom; a lit line under it where the chrome takes the edge. */
+.app__bar .lights { height: 44px; padding-left: 15px; gap: 8px; }
+.app .lights i {
+  position: relative;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background:
+    radial-gradient(64% 46% at 50% 92%, var(--glow), rgb(255 255 255 / 0)),
+    radial-gradient(circle at 50% 58%, var(--base) 0, var(--base) 34%, var(--deep) 96%);
+  box-shadow:
+    inset 0 0 0 0.5px var(--rim),
+    inset 0 1px 1px var(--shade),
+    0 0.5px 0 rgb(255 255 255 / 0.85),
+    0 0.5px 1.5px rgb(16 32 64 / 0.16);
+}
+.app .lights i::after {
+  content: '';
+  position: absolute;
+  left: 3px;
+  right: 3px;
+  top: 1.5px;
+  height: 5px;
+  border-radius: 50%;
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.92), rgb(255 255 255 / 0.18));
+}
+.app .lights i:nth-child(1) { --base: #fe5f57; --deep: #d63a31; --glow: rgb(255 196 184 / 0.95); --rim: rgb(150 26 18 / 0.62); --shade: rgb(150 26 18 / 0.28); }
+.app .lights i:nth-child(2) { --base: #fdbc2e; --deep: #de9512; --glow: rgb(255 238 178 / 0.95); --rim: rgb(160 104 6 / 0.6); --shade: rgb(160 104 6 / 0.26); }
+.app .lights i:nth-child(3) { --base: #2ac840; --deep: #149a2a; --glow: rgb(190 248 194 / 0.95); --rim: rgb(10 108 28 / 0.6); --shade: rgb(10 108 28 / 0.26); }
+
+/* ── The islands, in a strip that slides under the bar; the window's padding clips them ── */
+.cols { position: absolute; left: 8px; right: 8px; top: 38px; bottom: 0; overflow: hidden; }
+.track { position: relative; display: flex; gap: 8px; height: 100%; padding: 6px 0 8px; will-change: transform; }
+.island {
+  position: relative;
+  flex: none;
+  height: 100%;
+  overflow: hidden;
+  border-radius: var(--island-radius);
+  corner-shape: var(--cont);
+  background: linear-gradient(180deg, #fff, #fdfdfe 30%, #fbfbfc);
+  /* A crisp edge, a highlight along the top, a hairline of shade along the bottom, and a soft contact shadow. */
+  box-shadow:
+    0 0 0 0.5px rgb(16 32 64 / 0.17),
+    inset 0 1px 0 #fff,
+    inset 0 -1px 0 rgb(16 32 64 / 0.04),
+    0 1px 1px rgb(16 32 64 / 0.06),
+    0 6px 16px -8px rgb(16 32 64 / 0.16);
+}
+/* The veil over an island that's only peeking: a closed drawer, to reveal rather than to use (aqua.js sets its
+   opacity, and takes the island's colour down under it). */
+.veil {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  border-radius: inherit;
+  corner-shape: inherit;
+  background: linear-gradient(180deg, rgb(229 234 242 / 0.66), rgb(221 227 237 / 0.7));
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.5);
+  pointer-events: none;
+}
+
+/* Type, by the macOS text styles at this window's scale: titles 15 bold, the subject 22 semibold, body 13 (the
+   letter 14, to read in a video), secondary lines 12, section headings 11 semibold. */
+.island .toolbar { height: 48px; padding: 0 10px 0 18px; gap: 6px; }
+.island .toolbar h1 { font-size: 15px; font-weight: var(--weight-bold); }
+.island .toolbar small { font-size: 12px; color: #8e939b; margin-left: 1px; }
+.island .group__label { font-size: 11px; font-weight: var(--weight-semibold); color: #9a9fa7; }
+.island .msg__from { font-weight: var(--weight-semibold); }
+.island .msg__preview { font-size: 12px; line-height: 16px; }
+.island .letter h2 { font-size: 22px; letter-spacing: normal; line-height: 1.2; }
+.island .letter p { font-size: 14px; line-height: 21px; }
+.island .who .avatar { font-size: 13px; }
+
+.track .side { width: 220px; padding: 0 8px; border: 0; }
+.track .side .toolbar { margin: 0 -8px; padding: 0 10px 0 18px; }
+.track .side .group:first-of-type { margin-top: 0; }
+.track .side .group__label { padding: 0 10px; }
+.track .mail-list { width: 290px; border: 0; }
+.track .mail-list .toolbar { margin-bottom: 2px; }
+.track .reader { width: 370px; flex: none; }
+.track .letter { padding: 4px 26px 0 26px; }
+.track .details { width: 220px; padding: 0 12px; }
+.details .toolbar { padding: 0 4px; }
+.details .group__label { padding: 0 4px; margin-top: 14px; }
+
+/* Continuous corners on the content too: the cards, the selected message, the attachment and its preview. */
+.island .msg,
+.evcard,
+.thumb,
+.file { border-radius: var(--card-r); corner-shape: var(--cont); }
+
+/* ── The sidebar: SF Symbols in the accent blue, as the Mac's sidebars have them, and what's selected a quiet tint ── */
+.side .row { height: 28px; border-radius: 14px; padding: 0 8px 0 6px; gap: 6px; color: #2c3036; }
+.side .row .sf { width: 24px; font-size: 15px; color: var(--aqua); }
+.side .row[data-on] {
+  background: rgb(31 124 245 / 0.12);
+  box-shadow: inset 0 0 0 0.5px rgb(31 124 245 / 0.1);
+  color: #15181c;
+  font-weight: var(--weight-normal);
+}
+
+/* Unread counts: plain numbers on a faint capsule. */
+.side .row b {
+  min-width: 22px;
+  height: 18px;
+  padding: 0 7px;
+  display: grid;
+  place-items: center;
+  border-radius: 9px;
+  background: rgb(30 44 70 / 0.07);
+  color: #6b717b;
+  font-size: 11px;
+  font-weight: var(--weight-medium);
+}
+
+/* ── Glassy white capsules: the toolbar buttons, alone or as a segmented pair, and the contact buttons ── */
+.island .tb,
+.seg,
+.person__acts span {
+  position: relative;
+  isolation: isolate;
+  height: 26px;
+  border-radius: 13px;
+  background: var(--glass);
+  box-shadow: var(--glass-edge);
+  color: #545b66;
+}
+.island .tb { width: 34px; }
+.island .tb .sf { font-size: 15px; }
+.seg { display: flex; }
+.seg .tb { background: none; box-shadow: none; border-radius: 0; isolation: auto; }
+.seg .tb + .tb::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 5px;
+  bottom: 5px;
+  width: 0.5px;
+  background: rgb(20 30 50 / 0.2);
+}
+.person__acts { gap: 8px; }
+.person__acts span { width: 40px; color: var(--aqua); }
+.person__acts .sf { font-size: 14px; }
+
+/* ── Avatars: each person's initials on a soft gradient of their own colour ── */
+.island .avatar {
+  color: #fff;
+  font-weight: var(--weight-semibold);
+  letter-spacing: normal;
+  background: linear-gradient(180deg, var(--top), var(--bottom));
+  box-shadow: inset 0 0 0 0.5px rgb(0 0 0 / 0.06);
+}
+.avatar[data-hue='orange'] { --top: #f6b37c; --bottom: #e98a45; }
+.avatar[data-hue='blue'] { --top: #8cc1f7; --bottom: #4b8fe6; }
+.avatar[data-hue='green'] { --top: #8ed69a; --bottom: #4bae60; }
+.avatar[data-hue='purple'] { --top: #c6aaf3; --bottom: #9370de; }
+.person__avatar { font-size: 17px; }
+/* The people it went to, side by side. */
+.island .people .avatar { width: 24px; height: 24px; font-size: 9.5px; }
+.people .avatar + .avatar { margin-left: 4px; }
+
+/* ── Documents, as Aqua drew them: a white page with its corner folded over, lines of text, its kind on a red gel
+   label; on a glossy chip in the message, and in the details as its first page in an image well ── */
+.file {
+  position: relative;
+  isolation: isolate;
+  margin-top: 10px;
+  padding: 8px 16px 8px 10px;
+  gap: 10px;
+  background: var(--glass);
+  box-shadow: var(--glass-edge);
+}
+.file__name { font-weight: var(--weight-medium); }
+.file__size { font-size: 12px; color: #8e939b; }
+
+.doc {
+  position: relative;
+  flex: none;
+  width: 24px;
+  height: 30px;
+  filter: drop-shadow(0 0 0.35px rgb(20 30 50 / 0.7)) drop-shadow(0 1px 1px rgb(20 30 50 / 0.16));
+}
+.doc::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    repeating-linear-gradient(180deg, #c3cad5 0 1px, transparent 1px 3px) 4px 5px / 10px 9px no-repeat,
+    repeating-linear-gradient(180deg, #c3cad5 0 1px, transparent 1px 3px) 4px 14px / 16px 3px no-repeat,
+    linear-gradient(180deg, #ffffff, #edf0f4);
+  clip-path: polygon(0 0, 17px 0, 24px 7px, 24px 30px, 0 30px);
+}
+.doc::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  top: 0;
+  width: 7px;
+  height: 7px;
+  border-bottom-left-radius: 1.5px;
+  background: linear-gradient(225deg, rgb(0 0 0 / 0) 50%, #d7dce4 50%, #f9fafc 100%);
+}
+.doc b {
+  position: absolute;
+  left: 2.5px;
+  right: 2.5px;
+  bottom: 3.5px;
+  height: 9px;
+  display: grid;
+  place-items: center;
+  border-radius: 2.5px;
+  font-size: 6.5px;
+  font-weight: var(--weight-bold);
+  color: #fff;
+  text-shadow: 0 -0.5px 0 rgb(110 10 0 / 0.4);
+  background:
+    linear-gradient(180deg, rgb(255 255 255 / 0.42), rgb(255 255 255 / 0) 55%),
+    linear-gradient(180deg, #f2675a, #d9372b 60%, #e5503f);
+  box-shadow: inset 0 0 0 0.5px rgb(120 14 4 / 0.55);
+}
+.doc--small { zoom: 0.75; }
+
+.thumb { margin-top: 4px; padding: 8px 8px 10px; }
+.well {
+  position: relative;
+  height: 112px;
+  overflow: hidden;
+  border-radius: var(--well-r);
+  corner-shape: var(--cont);
+  background: linear-gradient(180deg, #dde4ee, #ebf0f6 55%, #f2f5f9);
+  box-shadow: inset 0 0 0 0.5px rgb(20 40 80 / 0.16), inset 0 1.5px 3px rgb(20 40 80 / 0.16);
+}
+.sheet {
+  position: absolute;
+  left: 50%;
+  top: 14px;
+  width: 116px;
+  height: 160px;
+  margin-left: -58px;
+  padding: 12px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  background: linear-gradient(180deg, #fff, #fbfcfd);
+  box-shadow: 0 0 0 0.5px rgb(20 30 50 / 0.16), 0 1px 2px rgb(20 30 50 / 0.12), 0 4px 10px -4px rgb(20 30 50 / 0.24);
+}
+.sheet--under { transform: translate(5px, 4px) rotate(3deg); background: #f4f6f9; }
+.sheet i { display: block; flex: none; height: 3px; border-radius: 1.5px; background: #d4d9e1; }
+.sheet .sheet__title { width: 64%; height: 5px; border-radius: 2.5px; background: #3e4a5b; }
+.sheet .sheet__sub { width: 42%; margin-bottom: 3px; background: #a3adbb; }
+/* A photo of the river on the page. */
+.sheet__pic {
+  flex: none;
+  height: 30px;
+  margin-bottom: 3px;
+  border-radius: 3px;
+  background:
+    radial-gradient(60% 40% at 30% 72%, rgb(255 255 255 / 0.55), rgb(255 255 255 / 0)),
+    linear-gradient(180deg, #a9d3ff 0%, #dceeff 44%, #6aa8e8 46%, #2f76c8 100%);
+  box-shadow: inset 0 0 0 0.5px rgb(20 50 100 / 0.2);
+}
+.thumb__foot { display: flex; align-items: center; gap: 8px; margin-top: 10px; padding: 0 2px; }
+.thumb__name { margin-top: 0; font-weight: var(--weight-medium); }
+.thumb__size { font-size: 12px; color: #8e939b; }
+
+/* ── Blue gel: the default button ──
+   Its own stacking context, so its highlight (::before, z-index -1) sits over its body and under its text. */
+.add__a {
+  isolation: isolate;
+  background: var(--gel-blue);
+  box-shadow: var(--gel-blue-edge);
+  color: #fff;
+  text-shadow: 0 -0.5px 0 rgb(0 36 110 / 0.5);
+}
+.add__a::before,
+.add__b::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  border-radius: 999px;
+  background: var(--gel-shine);
+  pointer-events: none;
+}
+/* Each highlight hugs its gel's curve: about 2px in from the rim at the top, a third of the radius in at the ends,
+   over a little less than the top half. */
+.add { width: 74px; height: 24px; }
+.add > span { border-radius: 12px; font-size: 12px; }
+.add__a { font-weight: var(--weight-semibold); }
+.add__a::before, .add__b::before { left: 4.5px; right: 4.5px; top: 1.5px; height: 10.5px; }
+.add__b {
+  isolation: isolate;
+  gap: 3px;
+  background: var(--gel-green);
+  box-shadow: var(--gel-green-edge);
+  color: #fff;
+  font-weight: var(--weight-semibold);
+  text-shadow: 0 -0.5px 0 rgb(0 60 16 / 0.45);
+}
+.add__b .sf { position: relative; font-size: 11px; font-weight: var(--weight-bold); }
+
+/* The event card's details. */
+.evcard__top b { font-weight: var(--weight-semibold); }
+.evcard__line { gap: 5px; font-size: 12px; }
+.evcard__line .sf { width: 16px; font-size: 12px; color: #9aa0a8; }
+
+/* The peek's button: a small disc of frosted glass on the peeking island, with an arrow the way it goes. */
+.label {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  gap: 0;
+  justify-content: center;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.62);
+  -webkit-backdrop-filter: blur(14px) saturate(1.6);
+  backdrop-filter: blur(14px) saturate(1.6);
+  box-shadow:
+    inset 0 0 0 0.5px rgb(255 255 255 / 0.7),
+    0 0 0 0.5px rgb(20 32 56 / 0.16),
+    0 2px 4px rgb(20 32 56 / 0.08),
+    0 6px 16px -6px rgb(20 32 56 / 0.24);
+  color: #3a404b;
+}
+.label .sf { font-size: 14px; font-weight: var(--weight-semibold); }
+
+/* The focused list's selection: a pale wash of the same blue with a crisp edge, and blue dots for unread. */
+.island .msg[data-on] {
+  background: linear-gradient(180deg, #edf5ff, #e1eeff);
+  box-shadow: inset 0 0 0 0.5px rgb(31 124 245 / 0.3), inset 0 1px 0 rgb(255 255 255 / 0.9);
+}
+.island .msg[data-unread]::before {
+  width: 7px;
+  height: 7px;
+  left: 8.5px;
+  top: 15.5px;
+  background: var(--aqua);
+}
+
+.ripple {
+  background: radial-gradient(circle, rgb(30 44 70 / 0.1) 0 55%, rgb(30 44 70 / 0) 70%);
+  box-shadow: 0 0 0 1px rgb(30 44 70 / 0.22);
+}
+
+/* The cursor sits at its hotspot; each shape is placed so its own hotspot lands there. */
+.cursor svg { position: absolute; width: 36px; height: 36px; }
+.cursor .cursor__arrow { left: -11.25px; top: -8.3px; transform-origin: 11.25px 8.3px; }
+.cursor .cursor__hand { left: -14.2px; top: -2.9px; transform-origin: 14.2px 2.9px; display: none; }

@@ -2,7 +2,7 @@
  * The maps screen's columns sit in one fixed order: the sidebar (the notes), the note, the graph and the docked
  * Delegate. When the window has room for all four they all show. When it doesn't, the two ends take turns instead
  * of everything being squeezed: the columns slide one way or the other, and the one that's out of view waits at
- * its edge as a thin lip you can click or pull. Nothing new to learn: ⌘\ and ⌘J, which show the sidebar and the
+ * its edge, a little of it peeking in, and leans further in under the pointer; click or pull it. Nothing new to learn: ⌘\ and ⌘J, which show the sidebar and the
  * Delegate, slide to them when they're waiting at an edge. The view only moves when you ask for something.
  * See knowledge/design/sliding-columns.md.
  */
@@ -46,7 +46,7 @@ export function parkedEnd({ active, end }: StripState): StripEnd | undefined {
 }
 
 
-/** How far a lip leans out as you pull it: 1:1 at first, then it resists, the way an edge rubber-bands. */
+/** How far a waiting column leans in further as you pull its edge: 1:1 at first, then it resists, the way an edge rubber-bands. */
 export function lipStretch(pulled: number, limit = 40): number {
   if (pulled <= 0) return 0
   return limit * (1 - 1 / (pulled / limit + 1))
@@ -56,7 +56,7 @@ export function lipStretch(pulled: number, limit = 40): number {
 const DECELERATION = 0.998
 
 /**
- * Letting go of a pulled lip: it slides the columns over when the pull, carried on by its speed (px/ms, inward
+ * Letting go of a pulled edge: it slides the columns over when the pull, carried on by its speed (px/ms, inward
  * positive), would come to rest past `threshold`; otherwise it settles back. A quick flick counts as much as a long pull.
  */
 export function pullSlides(pulled: number, velocity: number, threshold = 32): boolean {

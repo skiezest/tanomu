@@ -15,7 +15,7 @@
 
 [data-panel]:has(> .maps-view__sidebar) + .ds-splitter { transition: width var(--duration-normal) var(--ease-out); }
 /* Collapsed, its gap goes too, so the first pane starts where the board's does. Dragging that edge still brings it back. */
-.maps-view[data-sidebar='collapsed'] [data-panel]:has(> .maps-view__sidebar) + .ds-splitter { width: 0; }
+.maps-view[data-sidebar='collapsed']:not([data-parked], [data-lane]) [data-panel]:has(> .maps-view__sidebar) + .ds-splitter { width: 0; }
 
 .maps-view[data-sliding] .maps-view__layout > [data-panel] {
   transition: flex-grow var(--duration-normal) var(--ease-out);
@@ -23,6 +23,43 @@
 /* Sliding, the sidebar keeps its width and rides its panel's right edge, so it leaves to the left and comes back from there. */
 .maps-view[data-sliding] .maps-view__sidebar { display: flex; justify-content: flex-end; }
 .maps-view[data-sliding] .maps-view__sidebar > .sidebar { flex: none; width: var(--maps-sidebar-slide-width); }
+/* Waiting at the left edge while the Delegate has the room (state/strip.ts), it peeks in from a lane of its own, as
+   the Delegate does at the right (App.css): out of its panel, which stays collapsed while it waits and slides, where
+   it would be in view, pushed out by all but what shows; the window's frame fades it out at the side. The lane
+   (data-lane, ds/slide.ts) holds its room, peek or full, so a slide is the lane and its transform moving together.
+   The row leaning toward it under the pointer carries it along with everything else. */
+.maps-view { padding-left: var(--strip-lane); transition: --strip-lane var(--duration-slide) var(--ease-slide); }
+.maps-view[data-lane='peek'] { --strip-lane: var(--strip-peek); }
+.maps-view[data-lane='full'] { --strip-lane: var(--maps-sidebar-slide-width); }
+.maps-view__sidebar > .sidebar { --strip-shown: var(--maps-sidebar-slide-width); transition: --strip-shown var(--duration-slide) var(--ease-slide); }
+.maps-view[data-lane-jump],
+.maps-view[data-lane-jump] .maps-view__sidebar > .sidebar { transition: none; }
+.maps-view[data-lane] .maps-view__sidebar > .sidebar {
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: var(--maps-sidebar-slide-width);
+  transform: translateX(calc(var(--strip-shown) - var(--maps-sidebar-slide-width)));
+}
+.maps-view[data-lane='peek'] .maps-view__sidebar > .sidebar { --strip-shown: var(--strip-peek); }
+/* Veiled while it waits, as the Delegate is (App.css). Always there, clear while it's in view, so it can fade in. */
+.maps-view__sidebar > .sidebar::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  background: var(--strip-veil);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity var(--duration-veil-lift) var(--ease-settle);
+}
+.maps-view[data-parked] .maps-view__sidebar > .sidebar::before { opacity: 1; transition-duration: var(--duration-veil-fall); }
+.app__frame[data-peeking] .maps-view[data-parked] .maps-view__sidebar > .sidebar::before { opacity: var(--strip-veil-leaning); transition-duration: var(--duration-veil-thin); }
+/* Its peek isn't a place to drag the window from: the edge over it takes the click. */
+.maps-view[data-parked] .maps-view__sidebar,
+.maps-view[data-parked] .maps-view__sidebar * { -webkit-app-region: no-drag; }
 @media (prefers-reduced-motion: reduce) {
   [data-panel]:has(> .maps-view__sidebar) + .ds-splitter,
   .maps-view[data-sliding] .maps-view__layout > [data-panel] { transition: none; }

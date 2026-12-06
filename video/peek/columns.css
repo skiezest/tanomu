@@ -1,0 +1,54 @@
+/* The columns cut: one Mail window, its four columns in a strip that slides under a fixed title bar. Geometry is
+   mirrored in columns.js (W, H, the column widths). */
+
+.app {
+  position: absolute;
+  left: 60px;
+  top: 140px;
+  width: 960px;
+  height: 800px;
+  overflow: hidden;
+  border-radius: var(--window-radius);
+  background: var(--bg-window);
+  box-shadow: 0 0 0 0.5px #00000024, 0 30px 70px -18px #00000047, 0 10px 24px -8px #0000001a;
+}
+.app .lights i:nth-child(1) { background: var(--light-close); box-shadow: inset 0 0 0 0.5px #e0443e; }
+.app .lights i:nth-child(2) { background: var(--light-min); box-shadow: inset 0 0 0 0.5px #dea123; }
+.app .lights i:nth-child(3) { background: var(--light-zoom); box-shadow: inset 0 0 0 0.5px #1aab29; }
+
+/* The title bar stays put; only the columns under it take turns. */
+.app__bar {
+  position: relative;
+  z-index: 2;
+  height: 46px;
+  display: flex;
+  align-items: center;
+  border-bottom: 1px solid var(--border-subtle);
+  background: #fbfbfb;
+}
+.app__bar .lights { height: 46px; }
+.app__title {
+  position: absolute;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-weight: var(--weight-semibold);
+  color: var(--fg-secondary);
+  pointer-events: none;
+}
+.app__search { margin: 0 12px 0 auto; width: 200px; position: relative; }
+
+.cols { position: absolute; left: 0; right: 0; top: 46px; bottom: 0; overflow: hidden; }
+.track { display: flex; height: 100%; will-change: transform; }
+.track > * { flex: none; height: 100%; overflow: hidden; }
+
+.track .side { width: 224px; padding-top: 6px; }
+.track .mail-list { width: 300px; }
+.track .mail-list .toolbar { margin-bottom: 2px; }
+.track .reader { width: 406px; flex: none; border-right: 1px solid var(--border-subtle); }
+.track .letter { padding-right: 26px; }
+
+/* ── Details ──────────────────────────────────────── */
+.details { width: 224px; background: var(--bg-sidebar); padding: 0 14px; }
+.details .toolbar { padding: 0 0 0 4px; margin-right: -6px; }
+.details .group__label { padding: 0 4px; margin-top: 14px; }

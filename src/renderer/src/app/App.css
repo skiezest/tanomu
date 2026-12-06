@@ -4,23 +4,108 @@
   height: 100%;
 }
 /* The top bar spans the window; the panes below sit --window-inset from its edges. */
-.app__body { display: flex; flex: 1; min-height: 0; padding: 0 var(--window-inset) var(--window-inset); }
+.app__frame { position: relative; display: flex; flex: 1; min-height: 0; }
+.app__body { display: flex; flex: 1; min-width: 0; min-height: 0; padding: 0 var(--window-inset) var(--window-inset); }
 .app__group { flex: 1; min-width: 0; min-height: 0; }
 .app__panel { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
 .app__main { position: relative; }
 
-/* While the maps' two ends take turns (state/strip.ts), the one waiting at an edge keeps a lane there for its lip
-   (StripLip), and both ends slide together: the Delegate's panel narrows to nothing while its island keeps its width. */
-.app__body { position: relative; transition: padding var(--duration-normal) var(--ease-out); }
-.app__body[data-parked='sidebar'] { padding-left: var(--strip-lane); }
-.app__body[data-parked='delegate'] { padding-right: var(--strip-lane); }
-.app__body[data-sliding] .app__group > [data-panel] { transition: flex-grow var(--duration-normal) var(--ease-out); }
-.app__group > .ds-splitter { transition: width var(--duration-normal) var(--ease-out); }
-.app__body[data-parked='delegate'] .app__group > .ds-splitter { width: 0; }
-.app__dock { overflow: hidden !important; }
-.app__body[data-sliding] .delegate-dock { min-width: var(--dock-slide-width); }
-@media (prefers-reduced-motion: reduce) {
-  .app__body,
-  .app__group > .ds-splitter,
-  .app__body[data-sliding] .app__group > [data-panel] { transition: none; }
+/* While the maps' two ends take turns (state/strip.ts), the one out of view peeks in at its edge (StripEdge): a lane
+   keeps --strip-peek of it showing beyond the usual gap. The Delegate's island leaves its panel for that, to sit where
+   it would be in view, pushed out by all but what shows. Its panel stays collapsed while it waits and while it
+   slides, and the lane (data-lane, ds/slide.ts) holds its room, peek or full, so a slide is the lane widening or
+   narrowing in step with the island's transform. Settled in view, it's back in its panel.
+
+   Under the pointer the whole row of columns (the body) leans toward the peek, gaps and all, so more of it shows and
+   the column at the far end goes under the window's side; nothing covers a neighbour. The frame, which stays put,
+   fades out whatever the window's inside edges cut: the peek, and the far end while the row leans. */
+@property --strip-edge-left {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
 }
+@property --strip-edge-right {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+.app__frame {
+  transition:
+    --strip-edge-left var(--duration-lean) var(--ease-settle),
+    --strip-edge-right var(--duration-lean) var(--ease-settle);
+}
+.app__frame[data-strip-sliding] { transition-duration: var(--duration-slide); transition-timing-function: var(--ease-slide); }
+.app__frame[data-pulling] { transition: none; }
+/* Each edge's fade is --strip-edge-* wide, from the window's inset: none where nothing is cut, so the islands' own
+   edges stay crisp there. The mask repeats down past the frame, so the islands' top edge isn't clipped. */
+.app__frame[data-parked] {
+  mask-image: linear-gradient(
+    to right,
+    transparent min(var(--window-inset), var(--strip-edge-left)),
+    rgb(0 0 0 / 0.6) calc(min(var(--window-inset), var(--strip-edge-left)) + 0.45 * var(--strip-edge-left)),
+    #000 calc(min(var(--window-inset), var(--strip-edge-left)) + var(--strip-edge-left)),
+    #000 calc(100% - min(var(--window-inset), var(--strip-edge-right)) - var(--strip-edge-right)),
+    rgb(0 0 0 / 0.6) calc(100% - min(var(--window-inset), var(--strip-edge-right)) - 0.45 * var(--strip-edge-right)),
+    transparent calc(100% - min(var(--window-inset), var(--strip-edge-right)))
+  );
+  mask-clip: no-clip;
+}
+.app__frame[data-parked='sidebar'] { --strip-edge-left: var(--strip-peek-fade); }
+.app__frame[data-parked='sidebar'][data-peeking] { --strip-edge-left: var(--strip-peek-fade-lean); --strip-edge-right: var(--strip-peek-fade); }
+.app__frame[data-parked='delegate'] { --strip-edge-right: var(--strip-peek-fade); }
+.app__frame[data-parked='delegate'][data-peeking] { --strip-edge-right: var(--strip-peek-fade-lean); --strip-edge-left: var(--strip-peek-fade); }
+
+/* The row: its lanes open and close with the slide; it leans on the settle spring and carries that on into a slide,
+   from wherever the lean is. --strip-pull is a pull on the peek past the lean (StripEdge). The frame says a slide
+   has begun (data-strip-sliding, useStripLayout) as soon as it's asked for, before the columns are redrawn, so every
+   transition in it starts on the slide's spring even if something reads the layout halfway through the redraw. */
+.app__body {
+  position: relative;
+  padding-right: calc(var(--window-inset) + var(--strip-lane));
+  transition:
+    --strip-lane var(--duration-slide) var(--ease-slide),
+    translate var(--duration-lean) var(--ease-settle);
+}
+.app__body[data-lane='peek'] { --strip-lane: var(--strip-peek); }
+.app__body[data-lane='full'] { --strip-lane: var(--dock-slide-width); }
+.app__frame[data-strip-sliding] > .app__body { transition-duration: var(--duration-slide); transition-timing-function: var(--ease-slide); }
+/* The lane taking the panel's room as the island leaves it: at once (laneToPeek). */
+.app__body[data-lane-jump] { transition: translate var(--duration-slide) var(--ease-slide); }
+.app__frame[data-pulling] > .app__body { transition: none; }
+.app__frame[data-parked='sidebar'][data-peeking] > .app__body { translate: calc(var(--strip-peek-lean) + var(--strip-pull, 0px)) 0; }
+.app__frame[data-parked='delegate'][data-peeking] > .app__body { translate: calc(-1 * (var(--strip-peek-lean) + var(--strip-pull, 0px))) 0; }
+.app__dock { overflow: hidden !important; }
+/* The sidebar waiting at the left edge hangs out past the main panel's left side, which the row's lean brings into
+   the window: the group and the panel (overflow from the panels' library) let it show, and the frame's fade clips it
+   at the window's side instead. The strip is only on with the maps in the main panel, which never overflow it. */
+.app__frame[data-parked] :is(.app__group, .app__main) { overflow: visible !important; }
+.delegate-dock { --strip-shown: var(--dock-slide-width); transition: --strip-shown var(--duration-slide) var(--ease-slide); }
+.app__body[data-lane-jump] .delegate-dock { transition: none; }
+.app__body[data-lane] .delegate-dock {
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  right: var(--window-inset);
+  bottom: var(--window-inset);
+  width: var(--dock-slide-width);
+  transform: translateX(calc(var(--dock-slide-width) - var(--strip-shown)));
+}
+.app__body[data-lane='peek'] .delegate-dock { --strip-shown: var(--strip-peek); }
+
+/* Waiting, a column is veiled like a closed drawer, so a click there reads as bringing it in rather than pressing
+   what's in it: the window's colour over it, thinner while the row leans toward it, lifting as it comes in and
+   falling on the one that goes. MapsView.css veils the sidebar the same way. */
+/* Always there, clear while it's in view, so it can fade in as the island goes. */
+.delegate-dock::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  border-radius: inherit;
+  background: var(--strip-veil);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity var(--duration-veil-lift) var(--ease-settle);
+}
+.app__body[data-parked='delegate'] .delegate-dock::after { opacity: 1; transition-duration: var(--duration-veil-fall); }
+.app__frame[data-peeking] > .app__body[data-parked='delegate'] .delegate-dock::after { opacity: var(--strip-veil-leaning); transition-duration: var(--duration-veil-thin); }

@@ -1,6 +1,6 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useLayoutEffect, useRef } from 'react'
 import { usePanelRef, type PanelSize } from 'react-resizable-panels'
-import { PANE_ROOM, closePeek, slidePanels, useNarrowPane } from '@/ds'
+import { PANE_ROOM, closePeek, laneToPanel, laneToPeek, slidePanels, useNarrowPane } from '@/ds'
 import { useScop } from '@/state/store'
 import { loadSidebarLayout, saveSidebarLayout } from '@/state/sidebarLayout'
 import { parkedEnd, useStrip } from '@/state/strip'
@@ -34,12 +34,45 @@ export function useCollapsibleSidebar(mapId?: string, path?: string) {
   // Opening a note (or a map, which opens on its entry note) from the sidebar over the content puts it away.
   useEffect(() => closePeek(MAPS_SIDEBAR_PANE), [mapId, path])
 
-  useEffect(() => {
+  // Its width, for the slide and for its peek while it waits at the edge (MapsView.css): kept as it changes.
+  const setSlideWidth = (px: number) => rootRef.current?.style.setProperty('--maps-sidebar-slide-width', `${px}px`)
+  useLayoutEffect(() => setSlideWidth(width.current), [])
+
+  // Waiting at the edge or coming back from it (the strip), it slides as one piece with its peek while its panel
+  // stays collapsed and the maps' lane holds its room (laneToPeek, laneToPanel, MapsView.css). Before paint, so the
+  // lane changes in the same frame as data-parked and the panel do. Declared before the effect below, which leaves
+  // the panel alone while a lane is there.
+  const mounted = useRef(false)
+  const openNow = useRef(open)
+  openNow.current = open
+  useLayoutEffect(() => {
     const panel = panelRef.current
-    if (!panel || panel.isCollapsed() === !open) return
     const root = rootRef.current
+    const first = !mounted.current
+    mounted.current = true
+    if (!panel || !root) return
+    if (parked) {
+      if (root.getAttribute('data-lane') === 'peek') return
+      setSlideWidth(width.current)
+      laneToPeek(root, !panel.isCollapsed(), !first)
+      panel.collapse()
+      return
+    }
+    if (!root.hasAttribute('data-lane')) return
     sliding.current = true
-    root?.style.setProperty('--maps-sidebar-slide-width', `${width.current}px`)
+    return laneToPanel(root, () => {
+      if (openNow.current) panel.resize(width.current)
+      sliding.current = false
+    })
+  }, [parked, panelRef])
+
+  // Opening and closing it otherwise (⌘\, the top bar's button, a narrow window) slides its panel.
+  useLayoutEffect(() => {
+    const panel = panelRef.current
+    const root = rootRef.current
+    if (!panel || parked || root?.hasAttribute('data-lane') || panel.isCollapsed() === !open) return
+    sliding.current = true
+    if (open) setSlideWidth(width.current)
     const settle = slidePanels(root, () => (sliding.current = false))
     if (open) panel.resize(width.current)
     else panel.collapse()
@@ -54,6 +87,7 @@ export function useCollapsibleSidebar(mapId?: string, path?: string) {
     window.clearTimeout(resting.current)
     if (!collapsed) {
       const next = Math.round(size.inPixels)
+      setSlideWidth(next)
       resting.current = window.setTimeout(() => {
         width.current = next
         saveSidebarLayout({ width: next })

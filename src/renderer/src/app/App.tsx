@@ -20,7 +20,7 @@ import { InstallPrompt, UpdatePrompt } from '@/features/shipping'
 import { useLimitNotices } from '@/features/limits'
 import { CleanupDialog, useDiskNotices } from '@/features/cleanup'
 import { TopBar } from './TopBar'
-import { StripLips } from './StripLip'
+import { StripEdges } from './StripEdge'
 import { useStripLayout } from './useStripLayout'
 import { DelegateDock, DelegateWindow } from './DelegateWindow'
 import { CommandPalette } from './CommandPalette'
@@ -41,7 +41,7 @@ import './App.css'
  * The main island follows the current view; the Delegate floats at the bottom right, like Linear's agent, or
  * docks as a panel on the right. Every split is resizable. On the maps, the sidebar and a docked Delegate take turns
  * when the window has no room for both beside the note and the graph (state/strip.ts): the columns slide, and the
- * one out of view waits at its edge (StripLip).
+ * one out of view peeks in at its edge (StripEdge).
  */
 export function App() {
   useShortcuts()
@@ -66,32 +66,38 @@ export function App() {
   return (
     <div className="app">
       <TopBar />
-      <div ref={body} className="app__body" data-parked={parked}>
-        <Group orientation="horizontal" className="app__group" id="scop-layout">
-          <Panel id="main" minSize={420} className="app__panel app__main">
-            <MainView />
-          </Panel>
-          {docked && (
-            <>
-              <Splitter disabled={strip.dock.parked} />
-              <Panel
-                id="delegate"
-                panelRef={strip.dock.panelRef}
-                defaultSize={380}
-                minSize={320}
-                maxSize={560}
-                collapsible
-                collapsedSize={0}
-                onResize={strip.dock.onResize}
-                inert={strip.dock.parked || undefined}
-                className="app__panel app__dock"
-              >
-                <DelegateDock />
-              </Panel>
-            </>
-          )}
-        </Group>
-        <StripLips />
+      {/* The frame stays put and fades the columns out at the window's sides; the body is the row of columns, which
+          leans toward a waiting end under the pointer (App.css, StripEdge). */}
+      <div className="app__frame" data-parked={parked}>
+        <div ref={body} className="app__body" data-parked={parked}>
+          <Group orientation="horizontal" className="app__group" id="scop-layout">
+            <Panel id="main" minSize={420} className="app__panel app__main">
+              <MainView />
+            </Panel>
+            {docked && (
+              <>
+                <Splitter disabled={strip.dock.parked} />
+                <Panel
+                  id="delegate"
+                  panelRef={strip.dock.panelRef}
+                  defaultSize={380}
+                  minSize={320}
+                  maxSize={560}
+                  collapsible
+                  collapsedSize={0}
+                  // Keeps its width as the window or the strip's lanes change, as an inspector does; the main view takes the difference.
+                  groupResizeBehavior="preserve-pixel-size"
+                  onResize={strip.dock.onResize}
+                  inert={strip.dock.parked || undefined}
+                  className="app__panel app__dock"
+                >
+                  <DelegateDock />
+                </Panel>
+              </>
+            )}
+          </Group>
+        </div>
+        <StripEdges />
       </div>
 
       {delegate && <DelegateWindow />}

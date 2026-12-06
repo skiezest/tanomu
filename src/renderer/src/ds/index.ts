@@ -33,4 +33,4 @@ export { matchDevice, deviceGeometry, type DeviceMatch, type DeviceProfile } fro
 export { Peek } from './Peek'
 export { usePanes, usePane, useNarrowPane, useWidth, togglePane, peekPane, closePeek, isPaneNarrow, isPeeking } from './useNarrow'
 export { PANE_ROOM, paneMode, isNarrow, type PaneMode } from './narrow'
-export { slidePanels } from './slide'
+export { laneToPanel, laneToPeek, slidePanels } from './slide'

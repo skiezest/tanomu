@@ -49,3 +49,47 @@ python3 video/demo/compose.py out/demo-rec out/demo-cards out/stills 3.5,12.8   
 Shots are timed from the demo's beats (`a.mark` in `site/demo/Demo.tsx`), so they follow when the demo's
 timing changes; the shots themselves are in `compose.py`. Record at least two runs and a bit: the cut uses the second,
 which starts in the state the first ended in, so the loop is seamless.
+
+## Peeking columns and windows
+
+`peek/` makes square loops (1080x1080, 60 fps) showing off a way to switch between things without a handle: what
+doesn't fit peeks in about 30px at an edge under a gradient mask. Rest the pointer on a peek and it leans 70px further
+in, with a label saying where it goes; click and everything slides over on a spring, and what you left becomes the
+peek at the other edge. It isn't Tanomu's UI, and there are three scenes, all light, in Tanomu's type and light tokens:
+
+- `columns.html` (the default): one Mail window, too narrow for its four columns (mailboxes, list, message, details).
+  The details column peeks in at the window's right edge under the title bar; after the switch the mailboxes peek at
+  the left.
+- `aqua.html`: the same Mail window as islands in a padded window, like Tanomu's, in a modern take on Aqua kept to
+  where it counts: SF Pro and SF Symbols, continuous corners, gel lights and a gel default button, glassy capsule
+  toolbar buttons, documents drawn as Aqua drew them, pinstripes in the chrome, a blue swoosh on the desktop. The
+  title bar shows which columns are in view: a bar for each, filled as far as it shows. 60px of the island that
+  doesn't fit peeks in under a veil, like a closed drawer; point at it and the pointing hand comes up, the whole row
+  slides 100px toward it, nothing overlapping, and a small glass button with an arrow fades in on the island; click
+  and it slides in and the veil lifts. It needs SF Pro from developer.apple.com/fonts installed, which carries the SF
+  Symbols as glyphs: the scene sets them as text and centres each on its ink, so the repo holds only their code
+  points (`sf-codepoints.swift` finds one from a symbol's name). (Earlier Aqua cuts: the island sliding out over its
+  neighbour at bb91765, the row sliding with a label beside it at 4e2f28d, Inter and drawn icons at b093d2a, gel
+  avatars and a named gel pill at 945173d.)
+- `windows.html`: four made-up apps (Notes, Mail, Calendar, Reminders) in a strip across a desktop, the current one in
+  the middle and its neighbours peeking in at the screen's edges.
+
+`columns.js`, `aqua.js` and `windows.js` drive them on springs from a scripted cursor, in a loop that ends where it
+began; `peek.css` is their shared look and content styles. It needs Google Chrome, Python 3 with Pillow, and ffmpeg.
+
+```sh
+node video/peek/record.mjs out/peek-rec                            # one loop of the columns, and log.json (under a minute)
+node video/peek/record.mjs out/peek-rec aqua                       # the same for the Aqua cut (or windows)
+python3 video/peek/compose.py out/peek-rec out/peek-columns-x.mp4  # the cut, with its camera; prints how well the seam matches
+node video/peek/record.mjs out/peek-stills columns --at 2.3,4.9    # the scene alone at those times, to check a layout
+python3 video/peek/compose.py out/peek-rec out/stills 2.3          # frames of the cut at those times
+```
+
+The numbers (peek, lean, mask, widths) are at the top of each scene's script, with the cursor's script and
+the loop's length just below them. The camera's shots are in `compose.py`, timed from the scene's beats and placed
+from what the scene reports (its edges, its middle shot). A scene with no middle shot gets a camera that holds still
+while things slide: a camera move that starts with a slide pans against it, and what slid seems to come back.
+
+Now and then headless Chrome hands back a frame drawn wrong, every tile showing the same piece of the page: a cut of
+a frame or two in the video (every cut up to b093d2a has one, near the middle). `cuts.py` finds them; the recorder
+runs it and captures those frames again, and `compose.py` stops on any recording that still has one.

@@ -26,7 +26,7 @@ test('the end that is not in view waits at its edge', () => {
   assert.equal(parkedEnd({ active: false, end: 'delegate' }), undefined)
 })
 
-test('a pulled lip follows the pointer at first, then resists, and never runs past its limit', () => {
+test('a pulled edge follows the pointer at first, then resists, and never runs past its limit', () => {
   assert.equal(lipStretch(-10), 0)
   assert.ok(lipStretch(4) > 3.5)
   assert.ok(lipStretch(400) < 40)

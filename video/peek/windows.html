@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=1080" />
+    <meta name="color-scheme" content="light" />
+    <title>Peeking windows</title>
+    <!-- The peeking-windows showcase: four windows in a strip on a light desktop. The current one sits in the middle;
+         30px of each neighbour peeks in at the screen's edge under a gradient mask. Hover an edge and the strip leans
+         that way and says where it goes; click and it slides over. windows.js drives it and plays its script in a loop;
+         record.mjs records it on a virtual clock. Placeholder content only. -->
+    <link rel="stylesheet" href="peek.css" />
+  </head>
+  <body>
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+      <defs>
+        <symbol id="i-inbox" viewBox="0 0 16 16"><path class="icon" d="M2 9.5h3.2l1 1.6h3.6l1-1.6H14M2 9.5l1.7-5.3a1 1 0 0 1 1-.7h6.6a1 1 0 0 1 1 .7L14 9.5V12a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 2 12Z" /></symbol>
+        <symbol id="i-star" viewBox="0 0 16 16"><path class="icon" d="m8 2.2 1.8 3.7 4 .6-2.9 2.8.7 4L8 11.4l-3.6 1.9.7-4-2.9-2.8 4-.6Z" /></symbol>
+        <symbol id="i-flag" viewBox="0 0 16 16"><path class="icon" d="M3.5 14V2.5M3.5 3h8.2l-1.6 3 1.6 3H3.5" /></symbol>
+        <symbol id="i-draft" viewBox="0 0 16 16"><path class="icon" d="M9.2 2H4.5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h7a1 1 0 0 0 1-1V5.3ZM9.2 2v3.3h3.3M5.8 8.5h4.4M5.8 11h3" /></symbol>
+        <symbol id="i-send" viewBox="0 0 16 16"><path class="icon" d="m13.8 2.2-6.6 6.6M13.8 2.2 9.6 13.8l-2.4-5-5-2.4Z" /></symbol>
+        <symbol id="i-archive" viewBox="0 0 16 16"><path class="icon" d="M2.2 3h11.6v3H2.2ZM3.2 6v6.5a1 1 0 0 0 1 1h7.6a1 1 0 0 0 1-1V6M6.5 8.7h3" /></symbol>
+        <symbol id="i-trash" viewBox="0 0 16 16"><path class="icon" d="M2.5 4.2h11M6.2 4.2V2.6h3.6v1.6M3.9 4.2l.7 8.8a1 1 0 0 0 1 .9h4.8a1 1 0 0 0 1-.9l.7-8.8" /></symbol>
+        <symbol id="i-folder" viewBox="0 0 16 16"><path class="icon" d="M2 4.6a1 1 0 0 1 1-1h3.1l1.5 1.6H13a1 1 0 0 1 1 1V12a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1Z" /></symbol>
+        <symbol id="i-search" viewBox="0 0 16 16"><circle class="icon" cx="7.2" cy="7.2" r="4.4" /><path class="icon" d="m10.5 10.5 3 3" /></symbol>
+        <symbol id="i-filter" viewBox="0 0 16 16"><path class="icon" d="M2.5 4.5h11M4.5 8h7M6.5 11.5h3" /></symbol>
+        <symbol id="i-compose" viewBox="0 0 16 16"><path class="icon" d="M7.5 2.8h-4a1 1 0 0 0-1 1v8.7a1 1 0 0 0 1 1h8.7a1 1 0 0 0 1-1v-4M11.7 2.3l2 2L8.4 9.6l-2.6.6.6-2.6Z" /></symbol>
+        <symbol id="i-reply" viewBox="0 0 16 16"><path class="icon" d="M6.5 3.8 2.8 7.5l3.7 3.7M2.8 7.5h6.7a3.7 3.7 0 0 1 3.7 3.7v1" /></symbol>
+        <symbol id="i-forward" viewBox="0 0 16 16"><path class="icon" d="m9.5 3.8 3.7 3.7-3.7 3.7M13.2 7.5H6.5a3.7 3.7 0 0 0-3.7 3.7v1" /></symbol>
+        <symbol id="i-left" viewBox="0 0 16 16"><path class="icon" d="M10 3.5 5.5 8l4.5 4.5" /></symbol>
+        <symbol id="i-right" viewBox="0 0 16 16"><path class="icon" d="M6 3.5 10.5 8 6 12.5" /></symbol>
+        <symbol id="i-plus" viewBox="0 0 16 16"><path class="icon" d="M8 3v10M3 8h10" /></symbol>
+        <symbol id="i-sidebar" viewBox="0 0 16 16"><rect class="icon" x="2" y="3" width="12" height="10" rx="2" /><path class="icon" d="M6 3v10" /></symbol>
+        <symbol id="i-share" viewBox="0 0 16 16"><path class="icon" d="M8 2.3v8M5.2 5 8 2.3 10.8 5M4.5 7.5H4a1 1 0 0 0-1 1v4.3a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V8.5a1 1 0 0 0-1-1h-.5" /></symbol>
+        <symbol id="i-clock" viewBox="0 0 16 16"><circle class="icon" cx="8" cy="8" r="5.6" /><path class="icon" d="M8 5v3.2l2 1.3" /></symbol>
+        <symbol id="i-pin" viewBox="0 0 16 16"><path class="icon" d="M8 14s4.6-4 4.6-7.6a4.6 4.6 0 0 0-9.2 0C3.4 10 8 14 8 14Z" /><circle class="icon" cx="8" cy="6.4" r="1.6" /></symbol>
+        <symbol id="i-bell" viewBox="0 0 16 16"><path class="icon" d="M4 10.8V7a4 4 0 0 1 8 0v3.8l1.2 1.4H2.8ZM6.6 13.6a1.5 1.5 0 0 0 2.8 0" /></symbol>
+        <symbol id="i-tick" viewBox="0 0 16 16"><path d="m3.5 8.3 3 3 6-6.3" /></symbol>
+        <symbol id="i-cal" viewBox="0 0 16 16"><rect x="2.5" y="3.5" width="11" height="10" rx="2" /><path d="M2.5 7h11M5.5 2v3M10.5 2v3" /></symbol>
+        <symbol id="i-tray" viewBox="0 0 16 16"><path d="M3 5h10M3 8h10M3 11h6" /></symbol>
+        <symbol id="i-flagw" viewBox="0 0 16 16"><path d="M4 13.5V3M4 3.5h7.5l-1.5 2.8 1.5 2.8H4" /></symbol>
+        <symbol id="i-arrow-right" viewBox="0 0 16 16"><path d="M3 8h10M9 4l4 4-4 4" /></symbol>
+        <symbol id="i-arrow-left" viewBox="0 0 16 16"><path d="M13 8H3M7 4 3 8l4 4" /></symbol>
+      </defs>
+    </svg>
+
+    <div class="screen">
+      <div class="strip">
+        <!-- 0 · Notes (peeks in at the left) -->
+        <div class="slot" data-i="0" data-name="Notes">
+          <div class="slot__shadow slot__shadow--rest"></div>
+          <div class="slot__shadow slot__shadow--focus"></div>
+          <div class="win">
+            <aside class="side">
+              <div class="lights"><i></i><i></i><i></i></div>
+              <div class="group">
+                <div class="group__label">Folders</div>
+                <div class="row" data-on><svg><use href="#i-folder" /></svg><span>All notes</span><b>24</b></div>
+                <div class="row"><svg><use href="#i-folder" /></svg><span>Ideas</span><b>6</b></div>
+                <div class="row"><svg><use href="#i-folder" /></svg><span>Work</span><b>9</b></div>
+                <div class="row"><svg><use href="#i-folder" /></svg><span>Recipes</span><b>5</b></div>
+                <div class="row"><svg><use href="#i-folder" /></svg><span>Travel</span><b>4</b></div>
+              </div>
+              <div class="group">
+                <div class="group__label">Tags</div>
+                <div class="row"><svg><use href="#i-flag" /></svg><span>home</span></div>
+                <div class="row"><svg><use href="#i-flag" /></svg><span>someday</span></div>
+              </div>
+            </aside>
+            <section class="col note-list">
+              <div class="toolbar"><h1>All notes</h1><div class="grow"></div><div class="tb"><svg><use href="#i-filter" /></svg></div></div>
+              <div class="search"><svg><use href="#i-search" /></svg>Search</div>
+              <div class="note" data-on><b>Kitchen shelves</b><span><em>Today</em>Oak, three shelves, 90 cm wide</span></div>
+              <div class="note"><b>Weekend</b><span><em>Sat</em>Farmers market, return the drill</span></div>
+              <div class="note"><b>Book notes</b><span><em>Fri</em>The part about attention and rest</span></div>
+              <div class="note"><b>Interview questions</b><span><em>Thu</em>What would you cut first?</span></div>
+              <div class="note"><b>Gift ideas</b><span><em>1 Dec</em>Ceramic mug, the blue one</span></div>
+              <div class="note"><b>Train times</b><span><em>28 Nov</em>08:14 from the main station</span></div>
+              <div class="note"><b>Garden</b><span><em>25 Nov</em>Bulbs in before the frost</span></div>
+            </section>
+            <section class="col page">
+              <div class="toolbar" style="padding: 0 0 0 0; margin: 0 -14px 0 -10px"><div class="tb"><svg><use href="#i-sidebar" /></svg></div><div class="grow"></div><div class="tb"><svg><use href="#i-share" /></svg></div><div class="tb"><svg><use href="#i-compose" /></svg></div></div>
+              <h2>Kitchen shelves</h2>
+              <div class="meta">Today at 08:30</div>
+              <p>Three oak shelves above the counter, 90 cm wide and 24 cm deep. Leave a hand's width between the top one and the ceiling so the light still reaches the corner.</p>
+              <ul>
+                <li>Brackets in matte black, hidden screws</li>
+                <li>Oil the boards twice before mounting them</li>
+                <li>Check the wall for pipes first</li>
+              </ul>
+              <p>Ask Jonas whether he still has the long level and the stud finder from the bathroom job, and if he's free on Saturday morning.</p>
+            </section>
+          </div>
+        </div>
+
+        <!-- 1 · Mail (where it starts) -->
+        <div class="slot" data-i="1" data-name="Mail">
+          <div class="slot__shadow slot__shadow--rest"></div>
+          <div class="slot__shadow slot__shadow--focus"></div>
+          <div class="win">
+            <aside class="side">
+              <div class="lights"><i></i><i></i><i></i></div>
+              <div class="group">
+                <div class="group__label">Favorites</div>
+                <div class="row" data-on><svg><use href="#i-inbox" /></svg><span>Inbox</span><b>4</b></div>
+                <div class="row"><svg><use href="#i-star" /></svg><span>VIP</span></div>
+                <div class="row"><svg><use href="#i-flag" /></svg><span>Flagged</span></div>
+                <div class="row"><svg><use href="#i-draft" /></svg><span>Drafts</span><b>1</b></div>
+                <div class="row"><svg><use href="#i-send" /></svg><span>Sent</span></div>
+                <div class="row"><svg><use href="#i-archive" /></svg><span>Archive</span></div>
+                <div class="row"><svg><use href="#i-trash" /></svg><span>Trash</span></div>
+              </div>
+              <div class="group">
+                <div class="group__label">Mailboxes</div>
+                <div class="row"><svg><use href="#i-folder" /></svg><span>Projects</span></div>
+                <div class="row"><svg><use href="#i-folder" /></svg><span>Receipts</span></div>
+                <div class="row"><svg><use href="#i-folder" /></svg><span>Travel</span></div>
+                <div class="row"><svg><use href="#i-folder" /></svg><span>Newsletters</span><b>12</b></div>
+              </div>
+            </aside>
+            <section class="col mail-list">
+              <div class="toolbar"><h1>Inbox</h1><small>4 unread</small><div class="grow"></div><div class="tb"><svg><use href="#i-filter" /></svg></div></div>
+              <div class="search"><svg><use href="#i-search" /></svg>Search</div>
+              <div class="msg" data-on data-unread>
+                <div class="msg__top"><span class="msg__from">Maya Lindqvist</span><span class="msg__time">9:41</span></div>
+                <div class="msg__subject">Offsite agenda, final</div>
+                <div class="msg__preview">Here's the plan for Thursday. We start at ten with a short walk along the river, then split up.</div>
+              </div>
+              <div class="msg" data-unread>
+                <div class="msg__top"><span class="msg__from">Northwind Studio</span><span class="msg__time">8:12</span></div>
+                <div class="msg__subject">Invoice 2041</div>
+                <div class="msg__preview">Thanks for the quick turnaround on the refresh. November's invoice is attached.</div>
+              </div>
+              <div class="msg" data-unread>
+                <div class="msg__top"><span class="msg__from">Theo Park</span><span class="msg__time">Yesterday</span></div>
+                <div class="msg__subject">Re: Q1 roadmap</div>
+                <div class="msg__preview">Agreed on the first two. Let's push the third to February and see where we are.</div>
+              </div>
+              <div class="msg">
+                <div class="msg__top"><span class="msg__from">Ana Ruiz</span><span class="msg__time">Yesterday</span></div>
+                <div class="msg__subject">Photos from Lisbon</div>
+                <div class="msg__preview">Finally sorted through them. The one from the tram is still my favourite.</div>
+              </div>
+              <div class="msg" data-unread>
+                <div class="msg__top"><span class="msg__from">Field Notes Weekly</span><span class="msg__time">Mon</span></div>
+                <div class="msg__subject">Issue 112: Small tools</div>
+                <div class="msg__preview">Why the best tools are the ones you forget are there, and three that we use daily.</div>
+              </div>
+              <div class="msg">
+                <div class="msg__top"><span class="msg__from">Jonas Weber</span><span class="msg__time">Mon</span></div>
+                <div class="msg__subject">Lunch Thursday?</div>
+                <div class="msg__preview">There's a new ramen place near the office. Twelve thirty?</div>
+              </div>
+              <div class="msg">
+                <div class="msg__top"><span class="msg__from">Priya Natarajan</span><span class="msg__time">Sun</span></div>
+                <div class="msg__subject">Notes from the call</div>
+                <div class="msg__preview">Three things we agreed on, and one we didn't.</div>
+              </div>
+            </section>
+            <section class="col reader">
+              <div class="toolbar"><div class="grow"></div><div class="tb"><svg><use href="#i-archive" /></svg></div><div class="tb"><svg><use href="#i-trash" /></svg></div><div class="tb"><svg><use href="#i-reply" /></svg></div><div class="tb"><svg><use href="#i-forward" /></svg></div><div class="tb"><svg><use href="#i-compose" /></svg></div></div>
+              <div class="letter">
+                <h2>Offsite agenda, final</h2>
+                <div class="who">
+                  <div class="avatar">ML</div>
+                  <div><div class="who__name">Maya Lindqvist</div><div class="who__to">To: Team</div></div>
+                  <div class="who__date">Today, 9:41</div>
+                </div>
+                <p>Hi all,</p>
+                <p>Here's the plan for Thursday. We start at ten with a short walk along the river, then split into three groups for the morning sessions.</p>
+                <p>After lunch we regroup to share what each group found, and finish early so nobody misses their train.</p>
+                <p>Bring something to write on. Laptops stay closed until two.</p>
+                <p>Maya</p>
+                <div class="file"><div class="file__mark">PDF</div><div><div class="file__name">Offsite agenda.pdf</div><div class="file__size">248 KB</div></div></div>
+              </div>
+            </section>
+          </div>
+        </div>
+
+        <!-- 2 · Calendar (peeks in at the right) -->
+        <div class="slot" data-i="2" data-name="Calendar">
+          <div class="slot__shadow slot__shadow--rest"></div>
+          <div class="slot__shadow slot__shadow--focus"></div>
+          <div class="win">
+            <aside class="side">
+              <div class="lights"><i></i><i></i><i></i></div>
+              <div class="month">
+                <div class="month__head"><span>December 2026</span><svg class="icon"><use href="#i-left" /></svg><svg class="icon"><use href="#i-right" /></svg></div>
+                <div class="month__grid">
+                  <i class="dow">M</i><i class="dow">T</i><i class="dow">W</i><i class="dow">T</i><i class="dow">F</i><i class="dow">S</i><i class="dow">S</i>
+                  <i class="out">30</i><i>1</i><i>2</i><i>3</i><i>4</i><i>5</i><i>6</i>
+                  <i class="week first">7</i><i class="week">8</i><i class="week today">9</i><i class="week">10</i><i class="week">11</i><i class="week">12</i><i class="week last">13</i>
+                  <i>14</i><i>15</i><i>16</i><i>17</i><i>18</i><i>19</i><i>20</i>
+                  <i>21</i><i>22</i><i>23</i><i>24</i><i>25</i><i>26</i><i>27</i>
+                  <i>28</i><i>29</i><i>30</i><i>31</i><i class="out">1</i><i class="out">2</i><i class="out">3</i>
+                </div>
+              </div>
+              <div class="group" style="margin-top: 18px">
+                <div class="group__label">Calendars</div>
+                <div class="row"><span class="check" style="background: var(--cal-blue)"><svg><use href="#i-tick" /></svg></span><span>Work</span></div>
+                <div class="row"><span class="check" style="background: var(--cal-green)"><svg><use href="#i-tick" /></svg></span><span>Personal</span></div>
+                <div class="row"><span class="check" style="background: var(--cal-orange)"><svg><use href="#i-tick" /></svg></span><span>Team</span></div>
+                <div class="row"><span class="check" style="background: var(--cal-purple)"><svg><use href="#i-tick" /></svg></span><span>Interviews</span></div>
+                <div class="row"><span class="check" style="background: var(--cal-grey)"><svg><use href="#i-tick" /></svg></span><span>Focus</span></div>
+              </div>
+            </aside>
+            <section class="col cal">
+              <div class="toolbar"><h1>December</h1><small>Week 50</small><div class="grow"></div><div class="seg"><span>Day</span><span data-on>Week</span><span>Month</span></div><div class="btn">Today</div><div class="tb"><svg><use href="#i-left" /></svg></div><div class="tb"><svg><use href="#i-right" /></svg></div></div>
+              <div class="days">
+                <div></div>
+                <div class="day">Mon <b>7</b></div>
+                <div class="day">Tue <b>8</b></div>
+                <div class="day" data-today>Wed <b>9</b></div>
+                <div class="day">Thu <b>10</b></div>
+                <div class="day">Fri <b>11</b></div>
+              </div>
+              <div class="grid">
+                <div class="hours"><i></i><i>9 AM</i><i>10 AM</i><i>11 AM</i><i>Noon</i><i>1 PM</i><i>2 PM</i><i>3 PM</i><i>4 PM</i><i>5 PM</i><i>6 PM</i></div>
+                <div class="lane">
+                  <div class="ev" data-c="blue" style="top: 62px; height: 29px"><div class="ev__text"><b>Standup</b></div></div>
+                  <div class="ev" data-c="green" style="top: 248px; height: 60px"><div class="ev__text"><b>Lunch with Sam</b><small>12:00</small></div></div>
+                  <div class="ev" data-c="blue" style="top: 372px; height: 91px"><div class="ev__text"><b>Roadmap review</b><small>2:00 – 3:30</small></div></div>
+                </div>
+                <div class="lane">
+                  <div class="ev" data-c="blue" style="top: 62px; height: 29px"><div class="ev__text"><b>Standup</b></div></div>
+                  <div class="ev" data-c="purple" style="top: 124px; height: 60px"><div class="ev__text"><b>1:1 with Priya</b><small>10:00</small></div></div>
+                  <div class="ev" data-c="blue" style="top: 310px; height: 60px"><div class="ev__text"><b>Design crit</b><small>1:00</small></div></div>
+                  <div class="ev" data-c="green" style="top: 558px; height: 60px"><div class="ev__text"><b>Gym</b><small>5:00</small></div></div>
+                </div>
+                <div class="lane">
+                  <div class="ev" data-c="blue" style="top: 62px; height: 29px"><div class="ev__text"><b>Standup</b></div></div>
+                  <div class="now" style="top: 113px"></div>
+                  <div class="ev" data-c="orange" data-pick style="top: 155px; height: 91px"><div class="ev__fill"></div><div class="ev__text"><b>Offsite planning</b><small>10:30 – 12:00</small></div></div>
+                  <div class="ev" data-c="purple" style="top: 434px; height: 60px"><div class="ev__text"><b>Interview</b><small>3:00</small></div></div>
+                </div>
+                <div class="lane">
+                  <div class="ev" data-c="blue" style="top: 62px; height: 29px"><div class="ev__text"><b>Standup</b></div></div>
+                  <div class="ev" data-c="green" style="top: 248px; height: 60px"><div class="ev__text"><b>Team lunch</b><small>12:00</small></div></div>
+                  <div class="ev" data-c="grey" style="top: 372px; height: 153px"><div class="ev__text"><b>Focus time</b><small>2:00 – 4:30</small></div></div>
+                </div>
+                <div class="lane">
+                  <div class="ev" data-c="blue" style="top: 62px; height: 29px"><div class="ev__text"><b>Standup</b></div></div>
+                  <div class="ev" data-c="orange" style="top: 186px; height: 60px"><div class="ev__text"><b>Demo day</b><small>11:00</small></div></div>
+                  <div class="ev" data-c="green" style="top: 527px; height: 60px"><div class="ev__text"><b>Drinks</b><small>4:30</small></div></div>
+                </div>
+                <div class="pop">
+                  <h3><i></i>Offsite planning</h3>
+                  <div class="pop__line"><svg class="icon"><use href="#i-clock" /></svg>Wed 9 Dec · 10:30 – 12:00</div>
+                  <div class="pop__line"><svg class="icon"><use href="#i-pin" /></svg>Room 4, north building</div>
+                  <div class="pop__line"><svg class="icon"><use href="#i-bell" /></svg>15 minutes before</div>
+                  <div class="pop__people">
+                    <div class="avatar">ML</div><div class="avatar" style="background: #dfe9f5; color: #2f4f73">TP</div><div class="avatar" style="background: #e3f1e7; color: #2c5b3b">AR</div>
+                    <span>4 going</span>
+                    <div class="pop__join">Join</div>
+                  </div>
+                </div>
+              </div>
+            </section>
+          </div>
+        </div>
+
+        <!-- 3 · Reminders (peeks in at the right once Calendar is in the middle) -->
+        <div class="slot" data-i="3" data-name="Reminders">
+          <div class="slot__shadow slot__shadow--rest"></div>
+          <div class="slot__shadow slot__shadow--focus"></div>
+          <div class="win">
+            <aside class="side">
+              <div class="lights"><i></i><i></i><i></i></div>
+              <div class="search" style="margin: 0 0 10px"><svg><use href="#i-search" /></svg>Search</div>
+              <div class="tiles">
+                <div class="tile"><i style="background: var(--cal-blue)"><svg><use href="#i-cal" /></svg></i><b>3</b><span>Today</span></div>
+                <div class="tile"><i style="background: #d9534a"><svg><use href="#i-cal" /></svg></i><b>7</b><span>Scheduled</span></div>
+                <div class="tile"><i style="background: #3a3a3c"><svg><use href="#i-tray" /></svg></i><b>18</b><span>All</span></div>
+                <div class="tile"><i style="background: var(--cal-orange)"><svg><use href="#i-flagw" /></svg></i><b>2</b><span>Flagged</span></div>
+              </div>
+              <div class="group">
+                <div class="group__label">My lists</div>
+                <div class="row"><span class="dot" style="background: var(--cal-green)"><svg><use href="#i-tray" /></svg></span><span>Groceries</span><b>6</b></div>
+                <div class="row"><span class="dot" style="background: var(--cal-orange)"><svg><use href="#i-tray" /></svg></span><span>Errands</span><b>4</b></div>
+                <div class="row"><span class="dot" style="background: var(--cal-blue)"><svg><use href="#i-tray" /></svg></span><span>Work</span><b>5</b></div>
+                <div class="row"><span class="dot" style="background: var(--cal-purple)"><svg><use href="#i-tray" /></svg></span><span>Home</span><b>3</b></div>
+              </div>
+            </aside>
+            <section class="col todo">
+              <div class="toolbar"><div class="grow"></div><div class="tb"><svg><use href="#i-share" /></svg></div><div class="tb"><svg><use href="#i-plus" /></svg></div></div>
+              <h2>Today</h2>
+              <div class="task"><i></i><div><span>Book the train to Hamburg</span><small>Today, 10:00</small></div></div>
+              <div class="task"><i></i><div><span>Call the plumber about the kitchen tap</span></div></div>
+              <div class="task"><i></i><div><span>Pick up the dry cleaning</span><small>Today, 17:30</small></div></div>
+              <div class="task"><i></i><div><span>Water the plants</span></div></div>
+              <div class="task"><i></i><div><span>Renew passport</span><small>Due Friday</small></div></div>
+            </section>
+          </div>
+        </div>
+      </div>
+
+      <div class="label"><svg class="label__back"><use href="#i-arrow-left" /></svg><span class="label__text"></span><svg class="label__go"><use href="#i-arrow-right" /></svg></div>
+      <div class="ripple"></div>
+      <div class="cursor">
+        <svg viewBox="0 0 32 32" fill="none">
+          <g transform="translate(10 7)">
+            <path d="m6.148 18.473 1.863-1.003 1.615-.839-2.568-4.816h4.332l-11.379-11.408v16.015l3.316-3.221z" fill="#fff" />
+            <path d="m6.431 17 1.765-.941-2.775-5.202h3.604l-8.025-8.043v11.188l2.53-2.442z" fill="#000" />
+          </g>
+        </svg>
+      </div>
+    </div>
+    <script src="windows.js"></script>
+  </body>
+</html>
